@@ -1,0 +1,90 @@
+{
+    "updated_at":  "2026-12-17T10:55:03Z",
+    "source":  "huggingface/ai-deadlines",
+    "conferences":  [
+                        {
+                            "id":  "aaai27",
+                            "title":  "AAAI",
+                            "year":  2027,
+                            "full_name":  "AAAI Conference on Artificial Intelligence",
+                            "field":  "AI",
+                            "start":  "2027-02-16",
+                            "end":  "2027-02-23",
+                            "date_text":  "February 16 - 23, 2027",
+                            "location":  "Montréal, Canada",
+                            "deadline_date":  "2026-12-14",
+                            "deadline_label":  "Camera-ready deadline",
+                            "link":  "https://aaai.org/conference/aaai/aaai-27/"
+                        },
+                        {
+                            "id":  "siggraph27",
+                            "title":  "SIGGRAPH",
+                            "year":  2027,
+                            "full_name":  "Conference on Computer Graphics and Interactive Techniques",
+                            "field":  "CV",
+                            "start":  "2027-08-08",
+                            "end":  "2027-08-12",
+                            "date_text":  "August 8-12, 2027",
+                            "location":  "Anaheim, United States",
+                            "deadline_date":  "",
+                            "deadline_label":  "",
+                            "link":  "https://www.siggraph.org/"
+                        },
+                        {
+                            "id":  "www27",
+                            "title":  "WWW",
+                            "year":  2027,
+                            "full_name":  "The Web Conference",
+                            "field":  "ML",
+                            "start":  "2027-05-10",
+                            "end":  "2027-05-14",
+                            "date_text":  "May 10-14, 2027",
+                            "location":  "Dublin, Ireland",
+                            "deadline_date":  "2026-12-21",
+                            "deadline_label":  "Rebuttal Period Start",
+                            "link":  "https://www2027.thewebconf.org/"
+                        },
+                        {
+                            "id":  "iclr27",
+                            "title":  "ICLR",
+                            "year":  2027,
+                            "full_name":  "The Fifteenth International Conference on Learning Representations",
+                            "field":  "ML",
+                            "start":  "2027-04-26",
+                            "end":  "2027-04-30",
+                            "date_text":  "April 26-30, 2027",
+                            "location":  "San Francisco, United States",
+                            "deadline_date":  "2026-12-16",
+                            "deadline_label":  "Final Decisions",
+                            "link":  "https://iclr.cc/Conferences/2027"
+                        },
+                        {
+                            "id":  "cvpr27",
+                            "title":  "CVPR",
+                            "year":  2027,
+                            "full_name":  "IEEE/CVF Conference on Computer Vision and Pattern Recognition",
+                            "field":  "CV",
+                            "start":  "2027-06-19",
+                            "end":  "2027-06-26",
+                            "date_text":  "June 19-26, 2027",
+                            "location":  "Seattle, USA",
+                            "deadline_date":  "",
+                            "deadline_label":  "",
+                            "link":  "https://cvpr.thecvf.com/"
+                        },
+                        {
+                            "id":  "naacl27",
+                            "title":  "NAACL",
+                            "year":  2027,
+                            "full_name":  "The Annual Conference of the Nations of the Americas Chapter of the Association",
+                            "field":  "NLP",
+                            "start":  "2027-06-01",
+                            "end":  "2027-06-05",
+                            "date_text":  "June 1-5, 2027",
+                            "location":  "San Francisco, USA",
+                            "deadline_date":  "2026-10-12",
+                            "deadline_label":  "Paper submission",
+                            "link":  "https://2027.naacl.org/"
+                        }
+                    ]
+}

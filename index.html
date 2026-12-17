@@ -65,7 +65,8 @@
       <a href="about.html">운영 원칙</a>
     </nav>  </header>
 
-  <main class="hero-stage">
+  <main>
+    <section class="hero-stage" aria-label="소개 및 아카이브">
     <canvas class="hero-globe-canvas" id="hero-globe" aria-hidden="true"></canvas>
     <div class="container">
       <h1>과장 없이 1차 자료로 읽는<br />AI 논문과 거시경제 지표</h1>
@@ -85,7 +86,7 @@
           </a>
 
           <a class="card card--link" href="https://sentryradar.github.io/macro/">
-            <div><span class="badge badge--macro">거시경제 &middot; US · KR · JP · CN</span></div>
+            <div><span class="badge badge--macro">거시경제</span></div>
             <h2 class="card-title">주요 거시지표 브리핑</h2>
             <p class="card-desc">
               미국·한국·일본·중국의 물가, 고용, 금리, 무역 발표를 실제치·예상치·이전치 기준으로 정리하고 환율·채권·증시 영향을 살펴봅니다.
@@ -94,7 +95,35 @@
           </a>
         </div>
       </section>
+    </div>
+    </section>
 
+    <div class="container home-widgets">
+      <section class="home-section" id="market-chart-section" aria-label="글로벌 대표지수 30영업일 일봉 차트">
+        <div class="widget-card">
+          <div class="widget-head">
+            <h2 class="widget-title">글로벌 대표지수 · 30영업일 1일봉</h2>
+            <div class="filter-pills" id="index-tabs" role="tablist" aria-label="국가별 대표지수 선택"></div>
+          </div>
+          <div class="index-stats" id="index-stats">지수 데이터를 불러오는 중입니다…</div>
+          <div class="chart-box" id="index-chart-canvas" role="img" aria-label="선택된 대표지수의 30영업일 1일봉 캔들차트"></div>
+          <p class="widget-note">Yahoo Finance 일봉 기준 &middot; 영업일 자동 갱신 &middot; 투자 판단과 책임은 본인에게 있습니다.</p>
+        </div>
+      </section>
+
+      <section class="home-section" id="ai-calendar-section" aria-label="다가올 탑티어 AI 컨퍼런스 캘린더">
+        <div class="widget-head">
+          <h2 class="widget-title">다가올 탑티어 AI 컨퍼런스</h2>
+          <div class="filter-pills" id="conf-filters" role="group" aria-label="학회 분야 필터">
+            <button class="pill is-active" type="button" data-field="전체">전체</button>
+            <button class="pill" type="button" data-field="ML">ML</button>
+            <button class="pill" type="button" data-field="CV">CV</button>
+            <button class="pill" type="button" data-field="NLP">NLP</button>
+            <button class="pill" type="button" data-field="AI">AI</button>
+          </div>
+        </div>
+        <div class="conf-grid" id="conf-grid"></div>
+      </section>
     </div>
   </main>
 
@@ -110,5 +139,7 @@
 
   <script src="assets/theme.js"></script>
   <script src="assets/globe.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js" crossorigin="anonymous"></script>
+  <script src="assets/widgets.js"></script>
 </body>
 </html>

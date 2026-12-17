@@ -1,0 +1,37 @@
+name: Update Global Indices & AI Conferences
+
+on:
+  schedule:
+    # Weekdays after Asia (07:30 UTC), Europe (15:30 UTC), and US (22:30 UTC) closes
+    - cron: "30 7,15,22 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch latest 30-day OHLC and AI conferences
+        run: python scripts/update_home_data.py
+
+      - name: Commit and push updated data files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/indices.json data/conferences.json
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
+            exit 0
+          fi
+          git commit -m "[Update] Refresh daily index OHLC and AI conferences"
+          git push
