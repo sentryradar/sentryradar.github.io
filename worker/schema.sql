@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS visitor_counts (
+  day TEXT PRIMARY KEY,
+  count INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS total_counter (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  count INTEGER NOT NULL DEFAULT 0
+);
+
+INSERT OR IGNORE INTO total_counter (id, count) VALUES (1, 0);

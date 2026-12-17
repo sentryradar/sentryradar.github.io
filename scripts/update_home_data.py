@@ -1,4 +1,4 @@
-"""Fetch market index daily OHLC data and upcoming AI conferences for SentryRadar."""
+"""Fetch 3-month daily OHLC for 7 global indices and upcoming AI/Health conferences."""
 
 from __future__ import annotations
 
@@ -17,38 +17,275 @@ INDICES_PATH = DATA_DIR / "indices.json"
 CONFERENCES_PATH = DATA_DIR / "conferences.json"
 
 INDEX_SPECS: list[dict[str, str]] = [
-    {"key": "US", "country": "미국", "name": "S&P 500", "symbol": "^GSPC"},
-    {"key": "KR", "country": "한국", "name": "KOSPI", "symbol": "^KS11"},
-    {"key": "JP", "country": "일본", "name": "Nikkei 225", "symbol": "^N225"},
-    {"key": "CN", "country": "중국", "name": "상하이종합", "symbol": "000001.SS"},
+    {"key": "US_SP500", "country": "미국", "name": "S&P 500", "symbol": "^GSPC"},
+    {"key": "US_NASDAQ", "country": "미국", "name": "나스닥", "symbol": "^IXIC"},
+    {"key": "US_RUT", "country": "미국", "name": "러셀 2000", "symbol": "^RUT"},
+    {"key": "KR_KOSPI", "country": "한국", "name": "코스피", "symbol": "^KS11"},
+    {"key": "KR_KOSDAQ", "country": "한국", "name": "코스닥", "symbol": "^KQ11"},
+    {"key": "JP_N225", "country": "일본", "name": "니케이 225", "symbol": "^N225"},
+    {"key": "CN_SSE", "country": "중국", "name": "상하이종합", "symbol": "000001.SS"},
 ]
 
-TOP_CONFERENCE_SLUGS: tuple[str, ...] = (
-    "neurips",
-    "icml",
+DEADLINE_SLUGS: tuple[str, ...] = (
+    "aaai",
+    "icassp",
     "iclr",
     "cvpr",
+    "neurips",
+    "icml",
     "iccv",
     "eccv",
-    "acl",
-    "emnlp",
-    "naacl",
-    "aaai",
-    "kdd",
-    "siggraph",
-    "www",
+    "chil",
+    "miccai",
+    "interspeech",
+    "aistats",
 )
 
-FIELD_MAP: dict[str, str] = {
-    "computer-vision": "CV",
-    "computer-graphics": "CV",
-    "natural-language-processing": "NLP",
-    "machine-learning": "ML",
-    "representation-learning": "ML",
-    "reinforcement-learning": "ML",
-    "data-mining": "AI",
-    "robotics": "AI",
+FIELD_BY_TITLE: dict[str, str] = {
+    "AAAI": "AI·ML",
+    "ICLR": "AI·ML",
+    "NEURIPS": "AI·ML",
+    "ICML": "AI·ML",
+    "AISTATS": "AI·ML",
+    "CVPR": "CV",
+    "ICCV": "CV",
+    "ECCV": "CV",
+    "MICCAI": "CV",
+    "ICASSP": "Signal",
+    "INTERSPEECH": "Signal",
+    "MLHC": "Health AI",
+    "CINC": "Health AI",
+    "EMBC": "Health AI",
+    "CHIL": "Health AI",
+    "IEEE BHI": "Health AI",
 }
+
+CURATED_BASELINES: list[dict[str, Any]] = [
+    {
+        "id": "aaai27",
+        "title": "AAAI",
+        "year": 2027,
+        "full_name": "AAAI Conference on Artificial Intelligence",
+        "field": "AI·ML",
+        "start": "2027-02-16",
+        "end": "2027-02-23",
+        "date_text": "2027-02-16 ~ 2027-02-23",
+        "location": "Montréal, Canada",
+        "deadline_date": "2026-12-14",
+        "deadline_label": "Camera-ready deadline",
+        "link": "https://aaai.org/conference/aaai/aaai-27/",
+    },
+    {
+        "id": "iclr27",
+        "title": "ICLR",
+        "year": 2027,
+        "full_name": "International Conference on Learning Representations",
+        "field": "AI·ML",
+        "start": "2027-04-26",
+        "end": "2027-04-30",
+        "date_text": "2027-04-26 ~ 2027-04-30",
+        "location": "San Francisco, USA",
+        "deadline_date": "2026-12-16",
+        "deadline_label": "Final Decisions",
+        "link": "https://iclr.cc/Conferences/2027",
+    },
+    {
+        "id": "aistats27",
+        "title": "AISTATS",
+        "year": 2027,
+        "full_name": "International Conference on Artificial Intelligence and Statistics",
+        "field": "AI·ML",
+        "start": "2027-05-03",
+        "end": "2027-05-06",
+        "date_text": "2027-05-03 ~ 2027-05-06",
+        "location": "Montreal, Canada",
+        "deadline_date": "",
+        "deadline_label": "",
+        "link": "https://aistats.org/",
+    },
+    {
+        "id": "icassp27",
+        "title": "ICASSP",
+        "year": 2027,
+        "full_name": "IEEE International Conference on Acoustics, Speech, and Signal Processing",
+        "field": "Signal",
+        "start": "2027-05-16",
+        "end": "2027-05-21",
+        "date_text": "2027-05-16 ~ 2027-05-21",
+        "location": "Toronto, Canada",
+        "deadline_date": "",
+        "deadline_label": "",
+        "link": "https://2027.ieeeicassp.org/",
+    },
+    {
+        "id": "cvpr27",
+        "title": "CVPR",
+        "year": 2027,
+        "full_name": "IEEE/CVF Conference on Computer Vision and Pattern Recognition",
+        "field": "CV",
+        "start": "2027-06-19",
+        "end": "2027-06-26",
+        "date_text": "2027-06-19 ~ 2027-06-26",
+        "location": "Seattle, USA",
+        "deadline_date": "",
+        "deadline_label": "",
+        "link": "https://cvpr.thecvf.com/",
+    },
+    {
+        "id": "chil27",
+        "title": "CHIL",
+        "year": 2027,
+        "full_name": "AHLI Conference on Health, Inference, and Learning",
+        "field": "Health AI",
+        "start": "2027-06-28",
+        "end": "2027-06-30",
+        "date_text": "2027-06-28 ~ 2027-06-30",
+        "location": "Chicago, USA",
+        "deadline_date": "",
+        "deadline_label": "",
+        "link": "https://chil.ahli.cc/",
+    },
+    {
+        "id": "embc27",
+        "title": "EMBC",
+        "year": 2027,
+        "full_name": "IEEE Engineering in Medicine and Biology Society Conference",
+        "field": "Health AI",
+        "start": "2027-07-11",
+        "end": "2027-07-15",
+        "date_text": "2027-07-11 ~ 2027-07-15",
+        "location": "Singapore",
+        "deadline_date": "",
+        "deadline_label": "",
+        "link": "https://embc.embs.org/2027/",
+    },
+    {
+        "id": "icml27",
+        "title": "ICML",
+        "year": 2027,
+        "full_name": "International Conference on Machine Learning",
+        "field": "AI·ML",
+        "start": "2027-07-31",
+        "end": "2027-08-06",
+        "date_text": "2027-07-31 ~ 2027-08-06",
+        "location": "Rio de Janeiro, Brazil",
+        "deadline_date": "",
+        "deadline_label": "",
+        "link": "https://icml.cc/",
+    },
+    {
+        "id": "mlhc27",
+        "title": "MLHC",
+        "year": 2027,
+        "full_name": "Machine Learning for Healthcare Conference",
+        "field": "Health AI",
+        "start": "2027-08-11",
+        "end": "2027-08-13",
+        "date_text": "2027-08-11 ~ 2027-08-13",
+        "location": "Zurich, Switzerland",
+        "deadline_date": "",
+        "deadline_label": "",
+        "link": "https://www.mlforhc.org/",
+    },
+    {
+        "id": "interspeech27",
+        "title": "INTERSPEECH",
+        "year": 2027,
+        "full_name": "Annual Conference of the International Speech Communication Association",
+        "field": "Signal",
+        "start": "2027-08-29",
+        "end": "2027-09-02",
+        "date_text": "2027-08-29 ~ 2027-09-02",
+        "location": "São Paulo, Brazil",
+        "deadline_date": "",
+        "deadline_label": "",
+        "link": "https://www.isca-speech.org/",
+    },
+    {
+        "id": "cinc27",
+        "title": "CinC",
+        "year": 2027,
+        "full_name": "Computing in Cardiology",
+        "field": "Health AI",
+        "start": "2027-09-19",
+        "end": "2027-09-22",
+        "date_text": "2027-09-19 ~ 2027-09-22",
+        "location": "Auckland, New Zealand",
+        "deadline_date": "",
+        "deadline_label": "",
+        "link": "https://cinc.org/",
+    },
+    {
+        "id": "miccai27",
+        "title": "MICCAI",
+        "year": 2027,
+        "full_name": "International Conference on Medical Image Computing and Computer-Assisted Intervention",
+        "field": "CV",
+        "start": "2027-09-27",
+        "end": "2027-10-01",
+        "date_text": "2027-09-27 ~ 2027-10-01",
+        "location": "Auckland, New Zealand",
+        "deadline_date": "",
+        "deadline_label": "",
+        "link": "https://conferences.miccai.org/",
+    },
+    {
+        "id": "iccv27",
+        "title": "ICCV",
+        "year": 2027,
+        "full_name": "IEEE/CVF International Conference on Computer Vision",
+        "field": "CV",
+        "start": "2027-10-02",
+        "end": "2027-10-08",
+        "date_text": "2027-10-02 ~ 2027-10-08",
+        "location": "Hong Kong, China",
+        "deadline_date": "",
+        "deadline_label": "",
+        "link": "https://iccv.thecvf.com/",
+    },
+    {
+        "id": "neurips27",
+        "title": "NeurIPS",
+        "year": 2027,
+        "full_name": "Conference on Neural Information Processing Systems",
+        "field": "AI·ML",
+        "start": "",
+        "end": "",
+        "date_text": "2027년 12월 예정 (세부 일정 발표 대기)",
+        "location": "Europe (도시 미정)",
+        "deadline_date": "",
+        "deadline_label": "",
+        "link": "https://neurips.cc/",
+    },
+    {
+        "id": "bhi27",
+        "title": "IEEE BHI",
+        "year": 2027,
+        "full_name": "IEEE-EMBS International Conference on Biomedical and Health Informatics",
+        "field": "Health AI",
+        "start": "",
+        "end": "",
+        "date_text": "2027년 예정 (세부 일정 발표 대기)",
+        "location": "TBA",
+        "deadline_date": "",
+        "deadline_label": "",
+        "link": "https://www.embs.org/",
+    },
+    {
+        "id": "eccv28",
+        "title": "ECCV",
+        "year": 2028,
+        "full_name": "European Conference on Computer Vision",
+        "field": "CV",
+        "start": "",
+        "end": "",
+        "date_text": "2028년 9월 예정 (격년제 · 일정 발표 대기)",
+        "location": "Europe (도시 미정)",
+        "deadline_date": "",
+        "deadline_label": "",
+        "link": "https://ecva.net/",
+    },
+]
 
 
 def fetch_text(url: str, timeout: int = 15) -> str:
@@ -75,8 +312,8 @@ def load_existing_json(path: Path, default: dict[str, Any]) -> dict[str, Any]:
         return default
 
 
-def fetch_index_bars(spec: dict[str, str], bar_limit: int = 30) -> dict[str, Any]:
-    """Fetch recent daily OHLC bars for one index from Yahoo Finance Chart API."""
+def fetch_index_bars(spec: dict[str, str], bar_limit: int = 65) -> dict[str, Any]:
+    """Fetch 3-month daily OHLC bars for one index from Yahoo Finance Chart API."""
     encoded = urllib.parse.quote(spec["symbol"], safe="")
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{encoded}?range=3mo&interval=1d"
     payload: dict[str, Any] = json.loads(fetch_text(url))
@@ -124,8 +361,8 @@ def fetch_index_bars(spec: dict[str, str], bar_limit: int = 30) -> dict[str, Any
         "prev_close": prev_bar["close"],
         "change": change,
         "change_pct": change_pct,
-        "high_30d": max(bar["high"] for bar in bars),
-        "low_30d": min(bar["low"] for bar in bars),
+        "high_3m": max(bar["high"] for bar in bars),
+        "low_3m": min(bar["low"] for bar in bars),
         "bars": bars,
     }
 
@@ -198,21 +435,6 @@ def parse_conference_yaml(raw_yaml: str) -> list[dict[str, Any]]:
     return parsed
 
 
-def classify_field(tags: list[str], title: str) -> str:
-    """Map conference tags or acronym to a concise display field."""
-    for tag in tags:
-        if tag in FIELD_MAP:
-            return FIELD_MAP[tag]
-    upper = title.upper()
-    if upper in {"CVPR", "ICCV", "ECCV", "SIGGRAPH"}:
-        return "CV"
-    if upper in {"ACL", "EMNLP", "NAACL"}:
-        return "NLP"
-    if upper in {"NEURIPS", "ICML", "ICLR"}:
-        return "ML"
-    return "AI"
-
-
 def extract_next_deadline(entry: dict[str, Any], today_str: str) -> tuple[str, str]:
     """Return the nearest upcoming deadline label and ISO date if available."""
     candidates: list[tuple[str, str]] = []
@@ -236,10 +458,13 @@ def extract_next_deadline(entry: dict[str, Any], today_str: str) -> tuple[str, s
     return "", ""
 
 
-def fetch_upcoming_conferences(today_str: str) -> list[dict[str, Any]]:
-    """Fetch upcoming top-tier AI conferences from huggingface/ai-deadlines."""
-    results: list[dict[str, Any]] = []
-    for slug in TOP_CONFERENCE_SLUGS:
+def fetch_merged_conferences(today_str: str) -> list[dict[str, Any]]:
+    """Merge live ai-deadlines data with curated upcoming target conferences."""
+    merged: dict[str, dict[str, Any]] = {
+        item["title"].upper(): dict(item) for item in CURATED_BASELINES
+    }
+
+    for slug in DEADLINE_SLUGS:
         url = f"https://raw.githubusercontent.com/huggingface/ai-deadlines/main/src/data/conferences/{slug}.yml"
         try:
             raw_yaml = fetch_text(url)
@@ -249,37 +474,37 @@ def fetch_upcoming_conferences(today_str: str) -> list[dict[str, Any]]:
         for entry in parse_conference_yaml(raw_yaml):
             start = str(entry.get("start", ""))[:10]
             end = str(entry.get("end", start))[:10]
-            if not re.match(r"^\d{4}-\d{2}-\d{2}$", start):
-                continue
-            if end < today_str:
+            if not re.match(r"^\d{4}-\d{2}-\d{2}$", start) or end < today_str:
                 continue
 
+            title = str(entry["title"]).strip()
+            key = title.upper()
+            year = int(str(entry["year"]).strip())
             dl_date, dl_label = extract_next_deadline(entry, today_str)
             city = str(entry.get("city", "")).strip()
             country = str(entry.get("country", "")).strip()
             location = ", ".join(part for part in (city, country) if part)
-            title = str(entry["title"]).strip()
-            year = int(str(entry["year"]).strip())
 
-            results.append(
-                {
-                    "id": str(entry.get("id", f"{slug}{str(year)[-2:]}")),
-                    "title": title,
-                    "year": year,
-                    "full_name": str(entry.get("full_name", title)),
-                    "field": classify_field(entry.get("tags", []), title),
-                    "start": start,
-                    "end": end,
-                    "date_text": str(entry.get("date", start)),
-                    "location": location or "TBA",
-                    "deadline_date": dl_date,
-                    "deadline_label": dl_label,
-                    "link": str(entry.get("link", "")),
-                }
-            )
+            merged[key] = {
+                "id": str(entry.get("id", f"{slug}{str(year)[-2:]}")),
+                "title": key if key == "INTERSPEECH" else title,
+                "year": year,
+                "full_name": str(entry.get("full_name", title)),
+                "field": FIELD_BY_TITLE.get(key, "AI·ML"),
+                "start": start,
+                "end": end,
+                "date_text": f"{start} ~ {end}",
+                "location": location or "TBA",
+                "deadline_date": dl_date,
+                "deadline_label": dl_label,
+                "link": str(entry.get("link", "")),
+            }
 
-    results.sort(key=lambda item: (item["start"], item["title"]))
-    return results
+    items = [
+        item for item in merged.values() if not item["end"] or item["end"] >= today_str
+    ]
+    items.sort(key=lambda item: (item["start"] or "9999-12-31", item["year"], item["title"]))
+    return items
 
 
 def main() -> None:
@@ -295,37 +520,42 @@ def main() -> None:
     for spec in INDEX_SPECS:
         key = spec["key"]
         try:
-            next_map[key] = fetch_index_bars(spec, bar_limit=30)
+            next_map[key] = fetch_index_bars(spec, bar_limit=65)
         except Exception as exc:  # noqa: BLE001
             print(f"[WARN] Failed to fetch {spec['symbol']}: {exc}")
             if key in prev_map:
                 next_map[key] = prev_map[key]
 
     if next_map:
-        indices_out = {
-            "updated_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "source": "Yahoo Finance",
-            "indices": next_map,
-        }
         INDICES_PATH.write_text(
-            json.dumps(indices_out, ensure_ascii=False, indent=2) + "\n",
+            json.dumps(
+                {
+                    "updated_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "source": "Yahoo Finance",
+                    "indices": next_map,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
             encoding="utf-8",
         )
 
-    existing_confs = load_existing_json(CONFERENCES_PATH, {"conferences": []})
-    conferences = fetch_upcoming_conferences(today_str=today_str)
+    conferences = fetch_merged_conferences(today_str=today_str)
     if conferences:
-        conf_out = {
-            "updated_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "source": "huggingface/ai-deadlines",
-            "conferences": conferences,
-        }
         CONFERENCES_PATH.write_text(
-            json.dumps(conf_out, ensure_ascii=False, indent=2) + "\n",
+            json.dumps(
+                {
+                    "updated_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "source": "huggingface/ai-deadlines + official schedules",
+                    "conferences": conferences,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
             encoding="utf-8",
         )
-    elif existing_confs.get("conferences"):
-        print("[WARN] Kept existing conferences.json because no entries were fetched.")
 
 
 if __name__ == "__main__":

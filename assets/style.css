@@ -310,6 +310,7 @@ code, pre, .mono {
 .hero-stage {
   position: relative;
   overflow: hidden;
+  padding-bottom: 2.25rem;
 }
 
 .hero-stage > .container {
@@ -985,24 +986,43 @@ tr:last-child td {
 }
 
 
+/* Visitor Counter Pill in Footer */
+.footer-visitors {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.22rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-family: var(--font-mono);
+}
+
+.footer-visitors strong {
+  color: var(--ink-secondary);
+  font-weight: 600;
+}
+
 /* Home Widgets: Market Candlestick Charts & AI Conference Calendar */
 .home-widgets {
-  padding: 0 0 3.5rem;
+  padding: 1.75rem 0 3.5rem;
 }
 
 .home-section {
-  margin-top: 2.5rem;
+  margin-top: 2.75rem;
 }
 
 .home-section:first-child {
-  margin-top: 0.75rem;
+  margin-top: 0;
 }
 
 .widget-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1.2rem 1.35rem;
+  padding: 1.25rem 1.4rem;
 }
 
 .widget-head {
@@ -1011,7 +1031,14 @@ tr:last-child td {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.75rem 1rem;
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.95rem;
+}
+
+.widget-title-group {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.65rem;
 }
 
 .widget-title {
@@ -1021,17 +1048,30 @@ tr:last-child td {
   letter-spacing: -0.015em;
 }
 
+.widget-subtitle {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
 .index-stats {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1.25rem;
-  padding: 0.65rem 0.85rem;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.7rem 0.9rem;
   margin-bottom: 0.9rem;
   background: var(--surface-subtle);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
+}
+
+.index-stat-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  width: 100%;
 }
 
 .index-stat-main {
@@ -1039,6 +1079,12 @@ tr:last-child td {
   align-items: baseline;
   flex-wrap: wrap;
   gap: 0.45rem 0.75rem;
+}
+
+.index-stat-date {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
 }
 
 .index-name {

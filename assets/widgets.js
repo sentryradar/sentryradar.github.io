@@ -1,7 +1,15 @@
 (function () {
-  const ORDER = ["US", "KR", "JP", "CN"];
+  const ORDER = [
+    "US_SP500",
+    "US_NASDAQ",
+    "US_RUT",
+    "KR_KOSPI",
+    "KR_KOSDAQ",
+    "JP_N225",
+    "CN_SSE"
+  ];
   let indicesData = null;
-  let activeKey = "US";
+  let activeKey = "US_SP500";
   let chart = null;
   let candleSeries = null;
 
@@ -54,20 +62,22 @@
     const ohlcBar = hoverBar || idxObj.bars[idxObj.bars.length - 1];
 
     statsEl.innerHTML =
-      '<div class="index-stat-main">' +
-        '<span class="index-name">' + escapeHtml(idxObj.country) + " &middot; " + escapeHtml(idxObj.name) + '</span>' +
-        '<strong class="index-price mono">' + formatNum(idxObj.last_close, 2) + '</strong>' +
-        '<span class="index-delta mono ' + deltaClass + '">' +
-          sign + formatNum(idxObj.change, 2) + " (" + sign + formatNum(idxObj.change_pct, 2) + "%)" +
-        '</span>' +
+      '<div class="index-stat-top">' +
+        '<div class="index-stat-main">' +
+          '<span class="index-name">' + escapeHtml(idxObj.country) + " " + escapeHtml(idxObj.name) + '</span>' +
+          '<strong class="index-price mono">' + formatNum(idxObj.last_close, 2) + '</strong>' +
+          '<span class="index-delta mono ' + deltaClass + '">' +
+            sign + formatNum(idxObj.change, 2) + " (" + sign + formatNum(idxObj.change_pct, 2) + "%)" +
+          '</span>' +
+        '</div>' +
+        '<span class="index-stat-date mono">기준 ' + escapeHtml(ohlcBar.time) + '</span>' +
       '</div>' +
       '<div class="index-stat-meta mono">' +
-        '<span>기준 ' + escapeHtml(ohlcBar.time) + '</span>' +
         '<span>시 ' + formatNum(ohlcBar.open, 2) + '</span>' +
         '<span>고 ' + formatNum(ohlcBar.high, 2) + '</span>' +
         '<span>저 ' + formatNum(ohlcBar.low, 2) + '</span>' +
         '<span>종 ' + formatNum(ohlcBar.close, 2) + '</span>' +
-        '<span>30일 범위 ' + formatNum(idxObj.low_30d, 2) + " ~ " + formatNum(idxObj.high_30d, 2) + '</span>' +
+        '<span>3개월 범위 ' + formatNum(idxObj.low_3m, 2) + " ~ " + formatNum(idxObj.high_3m, 2) + '</span>' +
       '</div>';
   }
 
@@ -105,6 +115,17 @@
         timeScale: {
           borderColor: c.border,
           timeVisible: false
+        },
+        handleScroll: {
+          mouseWheel: false,
+          pressedMouseMove: true,
+          horzTouchDrag: true,
+          vertTouchDrag: false
+        },
+        handleScale: {
+          axisPressedMouseMove: false,
+          mouseWheel: false,
+          pinch: false
         },
         crosshair: {
           vertLine: { color: c.crosshair, labelBackgroundColor: c.border },
@@ -232,7 +253,7 @@
   }
 
   function computeDday(isoDate) {
-    if (!isoDate) return { label: "일정 미정", urgent: false };
+    if (!isoDate) return { label: "일정 발표 대기", urgent: false };
     const now = new Date();
     const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
     const parts = isoDate.split("-");
@@ -264,6 +285,7 @@
     grid.innerHTML = filtered.map(function (c) {
       const dday = computeDday(c.start);
       const ddayCls = dday.urgent ? "badge badge--urgent" : "badge badge--dday";
+      const dateStr = c.start ? (c.start + " ~ " + c.end) : c.date_text;
       const dlHtml = c.deadline_date
         ? '<div class="conf-meta-row"><span>주요 일정</span><strong>' + escapeHtml(c.deadline_label) + " (" + escapeHtml(c.deadline_date) + ")</strong></div>"
         : '<div class="conf-meta-row"><span>제출 마감</span><strong>공식 일정 발표 대기</strong></div>';
@@ -280,7 +302,7 @@
           '<h3 class="conf-title">' + escapeHtml(c.title) + " " + escapeHtml(c.year) + '</h3>' +
           '<p class="conf-fullname">' + escapeHtml(c.full_name) + '</p>' +
           '<div class="conf-meta">' +
-            '<div class="conf-meta-row"><span>개최 기간</span><strong class="mono">' + escapeHtml(c.start) + " ~ " + escapeHtml(c.end) + '</strong></div>' +
+            '<div class="conf-meta-row"><span>개최 기간</span><strong class="mono">' + escapeHtml(dateStr) + '</strong></div>' +
             '<div class="conf-meta-row"><span>장소</span><strong>' + escapeHtml(c.location) + '</strong></div>' +
             dlHtml +
           '</div>' +
