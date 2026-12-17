@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentryRadar — Primary-Source AI &amp; Macro Archive</title>
+  <meta name="description" content="SentryRadar is an independent research archive tracking primary-source AI papers and US/KR/JP macroeconomic indicators." />
+  <link rel="canonical" href="https://sentryradar.github.io/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem("sentryradar-theme");
+        if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>SentryRadar</span>
+      </a>
+      <div class="nav-group">
+        <nav aria-label="Primary navigation">
+          <ul class="nav-links">
+            <li><a href="index.html" aria-current="page">Home</a></li>
+            <li><a href="https://sentryradar.github.io/ai-papers/">AI Papers</a></li>
+            <li><a href="https://sentryradar.github.io/macro/">Macro</a></li>
+            <li><a href="about.html">About</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">DARK</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <span class="eyebrow">Primary-Source Research Archive</span>
+      <h1>Clear signal on AI research and global macro data.</h1>
+      <p class="lead">
+        SentryRadar indexes primary releases without hype—pairing structured technical notes on arXiv AI papers with concise US, South Korea, and Japan macroeconomic indicator briefings.
+      </p>
+
+      <section aria-label="Archive channels">
+        <div class="grid-2">
+          <a class="card card--link" href="https://sentryradar.github.io/ai-papers/">
+            <div><span class="badge badge--ai">AI PAPERS</span></div>
+            <h2 class="card-title">Paper Deep-Dives</h2>
+            <p class="card-desc">
+              Structured arXiv notes covering architecture mechanisms, math formulations, benchmark tables, and balanced pros and limitations.
+            </p>
+            <div class="card-footer">Browse /ai-papers/ &rarr;</div>
+          </a>
+
+          <a class="card card--link" href="https://sentryradar.github.io/macro/">
+            <div><span class="badge badge--macro">MACRO &middot; US / KR / JP</span></div>
+            <h2 class="card-title">Indicator Briefings</h2>
+            <p class="card-desc">
+              Release-day notes on inflation, labor, rates, and trade data across the United States, Korea, and Japan with FX, Rates, and Equity context.
+            </p>
+            <div class="card-footer">Browse /macro/ &rarr;</div>
+          </a>
+        </div>
+      </section>
+
+      <section aria-label="Latest updates">
+        <div class="section-header">
+          <h2>Latest Updates</h2>
+          <a href="about.html">Editorial Standard &rarr;</a>
+        </div>
+        <ul class="feed-list">
+          <li class="feed-item">
+            <div class="feed-meta">2026-12-17</div>
+            <div>
+              <span class="badge badge--ai">AI PAPERS</span>
+              <span class="badge badge--sample">SAMPLE</span>
+              <h3 class="feed-title">
+                <a href="https://sentryradar.github.io/ai-papers/posts/sample-paper.html">[Template] Structured arXiv Paper Deep-Dive</a>
+              </h3>
+              <p class="feed-summary">
+                Starter note demonstrating metadata, KaTeX math rendering, benchmark comparison table, optional PDF link, and Pros/Limitations card.
+              </p>
+            </div>
+          </li>
+          <li class="feed-item">
+            <div class="feed-meta">2026-12-17</div>
+            <div>
+              <span class="badge badge--macro">MACRO</span>
+              <span class="badge badge--sample">SAMPLE</span>
+              <h3 class="feed-title">
+                <a href="https://sentryradar.github.io/macro/posts/sample-indicator.html">[Template] US/KR/JP Indicator Explainer</a>
+              </h3>
+              <p class="feed-summary">
+                Starter note featuring Headline vs Forecast vs Previous metric cards, analysis block, FX / Rates / Equity impact cards, and source citations.
+              </p>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 SentryRadar &middot; Primary sources only. Not financial advice.</span>
+      <div class="footer-links">
+        <a href="about.html">Editorial Standard</a>
+        <a href="privacy.html">Privacy &amp; Cookies</a>
+        <a href="sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/theme.js"></script>
+</body>
+</html>

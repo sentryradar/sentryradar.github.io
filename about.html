@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Editorial Standard &amp; About — SentryRadar</title>
+  <meta name="description" content="Editorial methodology, primary-source curation policy, and correction standards for SentryRadar." />
+  <link rel="canonical" href="https://sentryradar.github.io/about.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem("sentryradar-theme");
+        if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>SentryRadar</span>
+      </a>
+      <div class="nav-group">
+        <nav aria-label="Primary navigation">
+          <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="https://sentryradar.github.io/ai-papers/">AI Papers</a></li>
+            <li><a href="https://sentryradar.github.io/macro/">Macro</a></li>
+            <li><a href="about.html" aria-current="page">About</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">DARK</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container container--article">
+      <span class="eyebrow">Methodology</span>
+      <h1>Editorial Standard</h1>
+      <p class="lead">
+        SentryRadar is an independent research archive built to keep technical reading and macro monitoring grounded in primary publications.
+      </p>
+
+      <h2>1. Primary Sources Only</h2>
+      <p>
+        Every note cites the original source document—such as peer-reviewed preprints on arXiv, official central bank statements, and government statistical releases (BLS, BEA, Bank of Korea, Statistics Korea, Bank of Japan, Cabinet Office, or MIC)—rather than secondary commentary.
+      </p>
+
+      <h2>2. Human-Reviewed Notes</h2>
+      <p>
+        Automated scripts may assist with formatting or indexing, but all interpretations, benchmark comparisons, mathematical summaries, and market-impact framing are reviewed before publication. When a source updates or corrects a figure, the affected entry is revised directly with a timestamp note.
+      </p>
+
+      <h2>3. Scope &amp; Non-Advisory Notice</h2>
+      <p>
+        Content across <a href="https://sentryradar.github.io/ai-papers/">AI Papers</a> and <a href="https://sentryradar.github.io/macro/">Macro</a> is published solely for informational and educational purposes. Nothing on this site constitutes investment, legal, tax, or trading advice.
+      </p>
+
+      <h2>4. Corrections &amp; Contact</h2>
+      <p>
+        If you spot a factual discrepancy, broken source link, or formatting error, please reach out via <code>[contact-email]</code> or submit an issue through the public GitHub repository.
+      </p>
+
+      <div class="callout">
+        <p><strong>Transparency note:</strong> SentryRadar publishes no personal profiles, sponsored rankings, or undisclosed affiliate links. Advertising disclosures are documented in the <a href="privacy.html">Privacy &amp; Cookies Policy</a>.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 SentryRadar</span>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="privacy.html">Privacy &amp; Cookies</a>
+        <a href="sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/theme.js"></script>
+</body>
+</html>
