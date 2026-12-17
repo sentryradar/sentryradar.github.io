@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Editorial Standard &amp; About — SentryRadar</title>
-  <meta name="description" content="Editorial methodology, primary-source curation policy, and correction standards for SentryRadar." />
+  <title>운영 원칙 — SentryRadar</title>
+  <meta name="description" content="SentryRadar의 1차 출처 선정 기준, 검수 원칙 및 정정 정책 안내입니다." />
   <link rel="canonical" href="https://sentryradar.github.io/about.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -28,49 +28,56 @@
         <span>SentryRadar</span>
       </a>
       <div class="nav-group">
-        <nav aria-label="Primary navigation">
+        <nav aria-label="주요 메뉴">
           <ul class="nav-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="https://sentryradar.github.io/ai-papers/">AI Papers</a></li>
-            <li><a href="https://sentryradar.github.io/macro/">Macro</a></li>
-            <li><a href="about.html" aria-current="page">About</a></li>
+            <li><a href="index.html">홈</a></li>
+            <li><a href="https://sentryradar.github.io/ai-papers/">AI 논문</a></li>
+            <li><a href="https://sentryradar.github.io/macro/">거시경제</a></li>
+            <li><a href="about.html" aria-current="page">운영 원칙</a></li>
           </ul>
         </nav>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">DARK</button>
+        <button class="theme-switch" type="button" role="switch" aria-checked="false" data-theme-toggle aria-label="화면 테마 전환" title="다크 모드로 전환">
+          <span class="theme-switch__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"></path></svg>
+          </span>
+          <span class="theme-switch__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          </span>
+          <span class="theme-switch__thumb" aria-hidden="true"></span>
+        </button>
       </div>
     </div>
   </header>
 
   <main>
     <div class="container container--article">
-      <span class="eyebrow">Methodology</span>
-      <h1>Editorial Standard</h1>
+      <h1>운영 원칙</h1>
       <p class="lead">
-        SentryRadar is an independent research archive built to keep technical reading and macro monitoring grounded in primary publications.
+        SentryRadar는 2차 해석이나 과장된 헤드라인 대신 원문 논문과 공식 통계 발표를 기준으로 기록을 남깁니다.
       </p>
 
-      <h2>1. Primary Sources Only</h2>
+      <h2>1. 1차 출처 우선</h2>
       <p>
-        Every note cites the original source document—such as peer-reviewed preprints on arXiv, official central bank statements, and government statistical releases (BLS, BEA, Bank of Korea, Statistics Korea, Bank of Japan, Cabinet Office, or MIC)—rather than secondary commentary.
+        모든 글은 arXiv 원문 논문, 각국 중앙은행 발표, 공식 통계 기관(미국 BLS·BEA, 한국은행·통계청, 일본은행·내각부·총무성, 중국 국가통계국·인민은행 등)의 원문 자료를 직접 인용하고 링크합니다.
       </p>
 
-      <h2>2. Human-Reviewed Notes</h2>
+      <h2>2. 균형 잡힌 요약과 검수</h2>
       <p>
-        Automated scripts may assist with formatting or indexing, but all interpretations, benchmark comparisons, mathematical summaries, and market-impact framing are reviewed before publication. When a source updates or corrects a figure, the affected entry is revised directly with a timestamp note.
+        AI 논문 정리는 문제의식과 핵심 방법, 주요 수치와 함께 원문에 담긴 <strong>장점과 한계점</strong>을 함께 다룹니다. 수치 오기나 깨진 링크가 발견되면 수정 일자와 함께 본문에 바로 반영합니다.
       </p>
 
-      <h2>3. Scope &amp; Non-Advisory Notice</h2>
+      <h2>3. 정보 제공 목적 및 유의사항</h2>
       <p>
-        Content across <a href="https://sentryradar.github.io/ai-papers/">AI Papers</a> and <a href="https://sentryradar.github.io/macro/">Macro</a> is published solely for informational and educational purposes. Nothing on this site constitutes investment, legal, tax, or trading advice.
+        <a href="https://sentryradar.github.io/ai-papers/">AI 논문</a> 및 <a href="https://sentryradar.github.io/macro/">거시경제</a>의 모든 글은 학습과 참고 목적의 정보 자료이며, 특정 종목이나 자산에 대한 투자·법률·세무 권유가 아닙니다.
       </p>
 
-      <h2>4. Corrections &amp; Contact</h2>
+      <h2>4. 오류 제보 및 문의</h2>
       <p>
-        If you spot a factual discrepancy, broken source link, or formatting error, please reach out via <code>[contact-email]</code> or submit an issue through the public GitHub repository.
+        사실 오류나 링크 수정 요청은 <code>[contact-email]</code> 또는 공개 GitHub 저장소 이슈로 알려주세요.
       </p>
 
       <div class="callout">
-        <p><strong>Transparency note:</strong> SentryRadar publishes no personal profiles, sponsored rankings, or undisclosed affiliate links. Advertising disclosures are documented in the <a href="privacy.html">Privacy &amp; Cookies Policy</a>.</p>
+        <p><strong>투명성 안내:</strong> SentryRadar는 개인 프로필, 협찬 순위, 미공개 제휴 링크를 게시하지 않습니다. 광고 및 쿠키 관련 내용은 <a href="privacy.html">개인정보처리방침</a>에서 확인할 수 있습니다.</p>
       </div>
     </div>
   </main>
@@ -79,9 +86,9 @@
     <div class="container footer-inner">
       <span>&copy; 2026 SentryRadar</span>
       <div class="footer-links">
-        <a href="index.html">Home</a>
-        <a href="privacy.html">Privacy &amp; Cookies</a>
-        <a href="sitemap.xml">Sitemap</a>
+        <a href="index.html">홈</a>
+        <a href="privacy.html">개인정보처리방침</a>
+        <a href="sitemap.xml">사이트맵</a>
       </div>
     </div>
   </footer>
