@@ -10,6 +10,8 @@
   ];
   let indicesData = null;
   let activeKey = "US_SP500";
+  let activeRange = "3m";
+  let activeBars = [];
   let chart = null;
   let candleSeries = null;
 
@@ -34,23 +36,32 @@
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
     return isDark
       ? {
-          bg: "#121620",
+          bg: "transparent",
           text: "#9ca3b2",
-          grid: "#1d2230",
+          grid: "rgba(35, 40, 54, 0.55)",
           border: "#232836",
+          monthLine: "rgba(148, 163, 184, 0.34)",
           up: "#10b981",
           down: "#ef4444",
-          crosshair: "#475569"
+          crosshair: "#475569",
+          crosshairLabel: "#232836"
         }
       : {
-          bg: "#ffffff",
+          bg: "transparent",
           text: "#5c6472",
-          grid: "#eff1f5",
+          grid: "rgba(227, 230, 237, 0.7)",
           border: "#e3e6ed",
+          monthLine: "rgba(71, 85, 105, 0.26)",
           up: "#059669",
           down: "#dc2626",
-          crosshair: "#94a3b8"
+          crosshair: "#94a3b8",
+          crosshairLabel: "#e3e6ed"
         };
+  }
+
+  function getRangeBars(idxObj) {
+    if (!idxObj || !Array.isArray(idxObj.bars)) return [];
+    return activeRange === "3m" ? idxObj.bars.slice(-64) : idxObj.bars.slice();
   }
 
   function updateIndexStats(idxObj, hoverBar) {
@@ -70,21 +81,61 @@
             sign + formatNum(idxObj.change, 2) + " (" + sign + formatNum(idxObj.change_pct, 2) + "%)" +
           '</span>' +
         '</div>' +
-        '<span class="index-stat-date mono">기준 ' + escapeHtml(ohlcBar.time) + '</span>' +
       '</div>' +
       '<div class="index-stat-meta mono">' +
+        '<span>기준 ' + escapeHtml(ohlcBar.time) + '</span>' +
         '<span>시 ' + formatNum(ohlcBar.open, 2) + '</span>' +
         '<span>고 ' + formatNum(ohlcBar.high, 2) + '</span>' +
         '<span>저 ' + formatNum(ohlcBar.low, 2) + '</span>' +
         '<span>종 ' + formatNum(ohlcBar.close, 2) + '</span>' +
-        '<span>3개월 범위 ' + formatNum(idxObj.low_3m, 2) + " ~ " + formatNum(idxObj.high_3m, 2) + '</span>' +
       '</div>';
+  }
+
+  function drawMonthLines() {
+    const overlay = document.getElementById("chart-month-overlay");
+    if (!overlay || !chart || !activeBars.length) return;
+    const rect = overlay.getBoundingClientRect();
+    const w = Math.max(1, rect.width);
+    const h = Math.max(1, rect.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    overlay.width = Math.round(w * dpr);
+    overlay.height = Math.round(h * dpr);
+    const ctx = overlay.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const c = getThemeColors();
+    const timeScale = chart.timeScale();
+    const priceScaleWidth = chart.priceScale("right").width() || 60;
+    const plotRight = w - priceScaleWidth;
+    const plotBottom = Math.max(0, h - 26);
+
+    ctx.strokeStyle = c.monthLine;
+    ctx.lineWidth = 1.6;
+
+    let prevYm = activeBars[0].time.slice(0, 7);
+    for (let i = 1; i < activeBars.length; i++) {
+      const ym = activeBars[i].time.slice(0, 7);
+      if (ym !== prevYm) {
+        prevYm = ym;
+        const x = timeScale.timeToCoordinate(activeBars[i].time);
+        if (x !== null && x > 2 && x < plotRight - 2) {
+          const px = Math.round(x) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(px, 0);
+          ctx.lineTo(px, plotBottom);
+          ctx.stroke();
+        }
+      }
+    }
   }
 
   function renderChart(key) {
     if (!indicesData || !indicesData.indices || !indicesData.indices[key]) return;
     activeKey = key;
     const idxObj = indicesData.indices[key];
+    activeBars = getRangeBars(idxObj);
     updateIndexStats(idxObj, null);
 
     const container = document.getElementById("index-chart-canvas");
@@ -118,8 +169,8 @@
         },
         handleScroll: {
           mouseWheel: false,
-          pressedMouseMove: true,
-          horzTouchDrag: true,
+          pressedMouseMove: false,
+          horzTouchDrag: false,
           vertTouchDrag: false
         },
         handleScale: {
@@ -128,8 +179,8 @@
           pinch: false
         },
         crosshair: {
-          vertLine: { color: c.crosshair, labelBackgroundColor: c.border },
-          horzLine: { color: c.crosshair, labelBackgroundColor: c.border }
+          vertLine: { color: c.crosshair, labelBackgroundColor: c.crosshairLabel },
+          horzLine: { color: c.crosshair, labelBackgroundColor: c.crosshairLabel }
         }
       });
 
@@ -171,14 +222,16 @@
               height: container.clientHeight || 300
             });
             chart.timeScale().fitContent();
+            window.requestAnimationFrame(drawMonthLines);
           }
         });
         ro.observe(container);
       }
     }
 
-    candleSeries.setData(idxObj.bars);
+    candleSeries.setData(activeBars);
     chart.timeScale().fitContent();
+    window.requestAnimationFrame(drawMonthLines);
   }
 
   function applyChartTheme() {
@@ -196,8 +249,8 @@
       rightPriceScale: { borderColor: c.border },
       timeScale: { borderColor: c.border },
       crosshair: {
-        vertLine: { color: c.crosshair, labelBackgroundColor: c.border },
-        horzLine: { color: c.crosshair, labelBackgroundColor: c.border }
+        vertLine: { color: c.crosshair, labelBackgroundColor: c.crosshairLabel },
+        horzLine: { color: c.crosshair, labelBackgroundColor: c.crosshairLabel }
       }
     });
     candleSeries.applyOptions({
@@ -208,11 +261,26 @@
       wickUpColor: c.up,
       wickDownColor: c.down
     });
+    window.requestAnimationFrame(drawMonthLines);
   }
 
   function initIndices() {
     const tabWrap = document.getElementById("index-tabs");
+    const rangeWrap = document.getElementById("range-toggle");
     if (!tabWrap) return;
+
+    if (rangeWrap) {
+      rangeWrap.querySelectorAll(".pill").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          rangeWrap.querySelectorAll(".pill").forEach(function (b) {
+            b.classList.remove("is-active");
+          });
+          btn.classList.add("is-active");
+          activeRange = btn.getAttribute("data-range") || "3m";
+          renderChart(activeKey);
+        });
+      });
+    }
 
     fetch("data/indices.json")
       .then(function (resp) {

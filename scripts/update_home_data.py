@@ -53,11 +53,11 @@ FIELD_BY_TITLE: dict[str, str] = {
     "MICCAI": "CV",
     "ICASSP": "Signal",
     "INTERSPEECH": "Signal",
-    "MLHC": "Health AI",
-    "CINC": "Health AI",
-    "EMBC": "Health AI",
-    "CHIL": "Health AI",
-    "IEEE BHI": "Health AI",
+    "MLHC": "Healthcare",
+    "CINC": "Healthcare",
+    "EMBC": "Healthcare",
+    "CHIL": "Healthcare",
+    "IEEE BHI": "Healthcare",
 }
 
 CURATED_BASELINES: list[dict[str, Any]] = [
@@ -136,7 +136,7 @@ CURATED_BASELINES: list[dict[str, Any]] = [
         "title": "CHIL",
         "year": 2027,
         "full_name": "AHLI Conference on Health, Inference, and Learning",
-        "field": "Health AI",
+        "field": "Healthcare",
         "start": "2027-06-28",
         "end": "2027-06-30",
         "date_text": "2027-06-28 ~ 2027-06-30",
@@ -150,7 +150,7 @@ CURATED_BASELINES: list[dict[str, Any]] = [
         "title": "EMBC",
         "year": 2027,
         "full_name": "IEEE Engineering in Medicine and Biology Society Conference",
-        "field": "Health AI",
+        "field": "Healthcare",
         "start": "2027-07-11",
         "end": "2027-07-15",
         "date_text": "2027-07-11 ~ 2027-07-15",
@@ -178,7 +178,7 @@ CURATED_BASELINES: list[dict[str, Any]] = [
         "title": "MLHC",
         "year": 2027,
         "full_name": "Machine Learning for Healthcare Conference",
-        "field": "Health AI",
+        "field": "Healthcare",
         "start": "2027-08-11",
         "end": "2027-08-13",
         "date_text": "2027-08-11 ~ 2027-08-13",
@@ -206,7 +206,7 @@ CURATED_BASELINES: list[dict[str, Any]] = [
         "title": "CinC",
         "year": 2027,
         "full_name": "Computing in Cardiology",
-        "field": "Health AI",
+        "field": "Healthcare",
         "start": "2027-09-19",
         "end": "2027-09-22",
         "date_text": "2027-09-19 ~ 2027-09-22",
@@ -262,7 +262,7 @@ CURATED_BASELINES: list[dict[str, Any]] = [
         "title": "IEEE BHI",
         "year": 2027,
         "full_name": "IEEE-EMBS International Conference on Biomedical and Health Informatics",
-        "field": "Health AI",
+        "field": "Healthcare",
         "start": "",
         "end": "",
         "date_text": "2027년 예정 (세부 일정 발표 대기)",
@@ -312,10 +312,10 @@ def load_existing_json(path: Path, default: dict[str, Any]) -> dict[str, Any]:
         return default
 
 
-def fetch_index_bars(spec: dict[str, str], bar_limit: int = 65) -> dict[str, Any]:
+def fetch_index_bars(spec: dict[str, str], bar_limit: int = 135) -> dict[str, Any]:
     """Fetch 3-month daily OHLC bars for one index from Yahoo Finance Chart API."""
     encoded = urllib.parse.quote(spec["symbol"], safe="")
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{encoded}?range=3mo&interval=1d"
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{encoded}?range=6mo&interval=1d"
     payload: dict[str, Any] = json.loads(fetch_text(url))
     result = payload["chart"]["result"][0]
     meta: dict[str, Any] = result.get("meta", {})
@@ -361,8 +361,8 @@ def fetch_index_bars(spec: dict[str, str], bar_limit: int = 65) -> dict[str, Any
         "prev_close": prev_bar["close"],
         "change": change,
         "change_pct": change_pct,
-        "high_3m": max(bar["high"] for bar in bars),
-        "low_3m": min(bar["low"] for bar in bars),
+        "high_6m": max(bar["high"] for bar in bars),
+        "low_6m": min(bar["low"] for bar in bars),
         "bars": bars,
     }
 
@@ -520,7 +520,7 @@ def main() -> None:
     for spec in INDEX_SPECS:
         key = spec["key"]
         try:
-            next_map[key] = fetch_index_bars(spec, bar_limit=65)
+            next_map[key] = fetch_index_bars(spec, bar_limit=135)
         except Exception as exc:  # noqa: BLE001
             print(f"[WARN] Failed to fetch {spec['symbol']}: {exc}")
             if key in prev_map:

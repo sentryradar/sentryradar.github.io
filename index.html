@@ -69,22 +69,13 @@
     <section class="hero-stage" aria-label="소개 및 아카이브">
     <canvas class="hero-globe-canvas" id="hero-globe" aria-hidden="true"></canvas>
     <div class="container">
-      <h1>과장 없이 1차 자료로 읽는<br />AI 논문과 거시경제 지표</h1>
+      <h1>과장 없이 1차 자료로 읽는<br />거시경제 지표와 AI 논문</h1>
       <p class="lead">
-        SENTRYRADAR는 arXiv 원문 논문 요약과 미국·한국·일본·중국(US · KR · JP · CN) 주요 거시경제 지표 해설을 한곳에 모아 정리하는 독립 리서치 아카이브입니다.
+        SENTRYRADAR는 미국·한국·일본·중국(US · KR · JP · CN) 주요 거시경제 지표 해설과 arXiv 원문 논문 요약을 한곳에 모아 정리하는 독립 리서치 아카이브입니다.
       </p>
 
       <section aria-label="아카이브 메뉴">
         <div class="grid-2">
-          <a class="card card--link" href="https://sentryradar.github.io/ai-papers/">
-            <div><span class="badge badge--ai">AI 논문</span></div>
-            <h2 class="card-title">AI 논문 심층 정리</h2>
-            <p class="card-desc">
-              핵심 문제, 작동 원리, 주요 벤치마크 결과와 원문 기반의 장점 및 한계점을 읽기 쉽게 구조화했습니다.
-            </p>
-            <div class="card-footer">AI 논문 아카이브 보기 &rarr;</div>
-          </a>
-
           <a class="card card--link" href="https://sentryradar.github.io/macro/">
             <div><span class="badge badge--macro">거시경제</span></div>
             <h2 class="card-title">주요 거시지표 브리핑</h2>
@@ -92,6 +83,15 @@
               미국·한국·일본·중국의 물가, 고용, 금리, 무역 발표를 실제치·예상치·이전치 기준으로 정리하고 환율·채권·증시 영향을 살펴봅니다.
             </p>
             <div class="card-footer">거시경제 아카이브 보기 &rarr;</div>
+          </a>
+
+          <a class="card card--link" href="https://sentryradar.github.io/ai-papers/">
+            <div><span class="badge badge--ai">AI 논문</span></div>
+            <h2 class="card-title">AI 논문 심층 정리</h2>
+            <p class="card-desc">
+              핵심 문제, 작동 원리, 주요 벤치마크 결과와 원문 기반의 장점 및 한계점을 읽기 쉽게 구조화했습니다.
+            </p>
+            <div class="card-footer">AI 논문 아카이브 보기 &rarr;</div>
           </a>
         </div>
       </section>
@@ -102,11 +102,21 @@
       <section class="home-section" id="market-chart-section" aria-label="글로벌 대표지수 30영업일 일봉 차트">
         <div class="widget-card">
           <div class="widget-head">
-            <div class="widget-title-group"><h2 class="widget-title">글로벌 대표지수</h2><span class="widget-subtitle">3개월 1일봉</span></div>
+            <div class="widget-title-group">
+              <h2 class="widget-title">글로벌 대표지수</h2>
+              <span class="widget-subtitle">1일봉</span>
+              <div class="range-toggle" id="range-toggle" role="group" aria-label="차트 기간 선택">
+                <button class="pill pill--sm is-active" type="button" data-range="3m">3개월</button>
+                <button class="pill pill--sm" type="button" data-range="6m">6개월</button>
+              </div>
+            </div>
             <div class="filter-pills" id="index-tabs" role="tablist" aria-label="국가별 대표지수 선택"></div>
           </div>
           <div class="index-stats" id="index-stats">지수 데이터를 불러오는 중입니다…</div>
-          <div class="chart-box" id="index-chart-canvas" role="img" aria-label="선택된 대표지수의 30영업일 1일봉 캔들차트"></div>
+          <div class="chart-wrap">
+            <canvas class="chart-month-overlay" id="chart-month-overlay" aria-hidden="true"></canvas>
+            <div class="chart-box" id="index-chart-canvas" role="img" aria-label="선택된 대표지수의 1일봉 캔들차트"></div>
+          </div>
           <p class="widget-note">Yahoo Finance 일봉 기준 &middot; 영업일 자동 갱신 &middot; 투자 판단과 책임은 본인에게 있습니다.</p>
         </div>
       </section>
@@ -119,7 +129,7 @@
             <button class="pill" type="button" data-field="AI·ML">AI·ML</button>
             <button class="pill" type="button" data-field="CV">CV</button>
             <button class="pill" type="button" data-field="Signal">Signal</button>
-            <button class="pill" type="button" data-field="Health AI">Health AI</button>
+            <button class="pill" type="button" data-field="Healthcare">Healthcare</button>
           </div>
         </div>
         <div class="conf-grid" id="conf-grid"></div>
