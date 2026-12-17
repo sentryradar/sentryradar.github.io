@@ -344,6 +344,14 @@ code, pre, .mono {
   mask-image: radial-gradient(circle at 74% 48%, rgba(0, 0, 0, 0.96) 24%, rgba(0, 0, 0, 0.44) 58%, transparent 82%);
 }
 
+.hero-korea-canvas {
+  top: 0;
+  height: 100%;
+  opacity: 0.95;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
 /* Main Typography */
 main {
   padding: 2.5rem 0 4rem;
