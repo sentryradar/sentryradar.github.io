@@ -106,6 +106,15 @@
   let height = 0;
   let dpr = 1;
   let angle = 2.2; // Starts facing East Asia / Pacific / Americas edge cleanly
+  let pulsePhase = 0;
+  let lockedCountry = null;
+  let targetAngle = null;
+  const COUNTRY_COORDS = {
+    US: { lat: 38.9, lon: -77.0, label: "US" },
+    KR: { lat: 37.57, lon: 126.98, label: "KR" },
+    JP: { lat: 35.68, lon: 139.69, label: "JP" },
+    CN: { lat: 39.9, lon: 116.4, label: "CN" }
+  };
   const TILT = 21.5 * (Math.PI / 180);
   const cosTilt = Math.cos(TILT);
   const sinTilt = Math.sin(TILT);
@@ -202,9 +211,10 @@
     ctx.clearRect(0, 0, width, height);
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
 
-    const cx = width * 0.62;
-    const cy = height * 0.5;
-    const radius = Math.min(width, height) * 0.44;
+    const isSubHero = !!(canvas.parentElement && canvas.parentElement.classList.contains("hero-stage--sub"));
+    const cx = width >= 760 ? width * 0.74 : width * 0.62;
+    const cy = isSubHero ? height * 0.58 : height * 0.5;
+    const radius = Math.min(width, height) * (isSubHero ? 0.39 : 0.44);
     const fov = radius * 3.2;
 
     const cosA = Math.cos(angle);
@@ -271,13 +281,99 @@
       ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    if (lockedCountry && COUNTRY_COORDS[lockedCountry]) {
+      const target = COUNTRY_COORDS[lockedCountry];
+      const phi = target.lat * (Math.PI / 180);
+      const lam = target.lon * (Math.PI / 180);
+      const pinPt = projectPoint(
+        Math.cos(lam) * Math.cos(phi),
+        -Math.sin(phi),
+        Math.sin(lam) * Math.cos(phi),
+        cosA,
+        sinA,
+        cx,
+        cy,
+        radius,
+        fov
+      );
+
+      if (pinPt.rz > -0.1) {
+        const ringAlpha = Math.max(0, 0.72 * (1 - pulsePhase));
+        const ringRadius = (5 + pulsePhase * 15) * pinPt.scale;
+        const pinColor = isDark ? "56, 189, 248" : "29, 78, 216";
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(" + pinColor + ", " + ringAlpha.toFixed(3) + ")";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(pinPt.sx, pinPt.sy, ringRadius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(" + pinColor + ", 0.24)";
+        ctx.beginPath();
+        ctx.arc(pinPt.sx, pinPt.sy, 6.5 * pinPt.scale, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = isDark ? "#7dd3fc" : "#1d4ed8";
+        ctx.beginPath();
+        ctx.arc(pinPt.sx, pinPt.sy, 3.4 * pinPt.scale, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = isDark ? "#0b0e14" : "#ffffff";
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        const labelX = pinPt.sx + 9;
+        const labelY = pinPt.sy + 4;
+        ctx.fillStyle = isDark ? "rgba(15, 23, 42, 0.78)" : "rgba(255, 255, 255, 0.88)";
+        const textW = ctx.measureText(target.label).width;
+        ctx.fillRect(labelX - 4, labelY - 11, textW + 8, 15);
+        ctx.fillStyle = isDark ? "#e2e8f0" : "#0f172a";
+        ctx.fillText(target.label, labelX, labelY);
+        ctx.restore();
+      }
+    }
+  }
+
+  function shortestAngleDelta(fromAngle, toAngle) {
+    let diff = (toAngle - fromAngle) % (Math.PI * 2);
+    if (diff > Math.PI) diff -= Math.PI * 2;
+    if (diff < -Math.PI) diff += Math.PI * 2;
+    return diff;
   }
 
   function tick() {
-    angle += 0.0018;
+    if (lockedCountry && targetAngle !== null) {
+      const diff = shortestAngleDelta(angle, targetAngle);
+      angle += diff * 0.1;
+      pulsePhase = (pulsePhase + 0.018) % 1;
+    } else {
+      angle += 0.0018;
+    }
     drawFrame();
     window.requestAnimationFrame(tick);
   }
+
+  window.SentryRadarGlobe = {
+    focusCountry: function (code) {
+      if (!code || !COUNTRY_COORDS[code]) {
+        lockedCountry = null;
+        targetAngle = null;
+        drawFrame();
+        return;
+      }
+      lockedCountry = code;
+      const lam = COUNTRY_COORDS[code].lon * (Math.PI / 180);
+      targetAngle = Math.PI / 2 - lam;
+      pulsePhase = 0;
+      if (reducedMotion) {
+        angle = targetAngle;
+      }
+      drawFrame();
+    }
+  };
 
   resize();
   drawFrame();
