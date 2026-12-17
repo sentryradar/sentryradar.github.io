@@ -3,26 +3,26 @@
   if (!canvas || !canvas.getContext) return;
   const ctx = canvas.getContext("2d");
 
-  const MAINLAND_POLY = [
-    [34.32, 126.52],
-    [34.78, 126.35],
-    [35.38, 126.44],
-    [36.02, 126.58],
-    [36.75, 126.15],
+  const RAW_MAINLAND_POLY = [
+    [34.34, 126.52],
+    [34.72, 126.35],
+    [35.28, 126.44],
+    [35.98, 126.58],
+    [36.74, 126.16],
     [37.24, 126.62],
-    [37.75, 126.48],
-    [38.12, 124.92],
+    [37.74, 126.48],
+    [38.12, 124.94],
     [38.74, 125.18],
     [39.48, 124.78],
     [40.06, 124.42],
     [40.66, 125.55],
     [41.45, 126.68],
-    [41.80, 126.94],
+    [41.78, 126.94],
     [41.45, 127.60],
     [42.02, 128.08],
     [42.45, 128.98],
-    [42.94, 129.90],
-    [42.28, 130.68],
+    [42.92, 129.90],
+    [42.28, 130.66],
     [41.76, 129.82],
     [40.70, 129.20],
     [40.00, 127.95],
@@ -38,7 +38,7 @@
     [34.48, 127.15]
   ];
 
-  const JEJU_POLY = [
+  const RAW_JEJU_POLY = [
     [33.52, 126.52],
     [33.46, 126.92],
     [33.24, 126.82],
@@ -47,31 +47,45 @@
     [33.42, 126.25]
   ];
 
+  // Chaikin corner cutting produces organically smooth, non-angular coastlines
+  function chaikinSmooth(poly, iterations) {
+    let pts = poly.slice();
+    for (let it = 0; it < iterations; it++) {
+      const next = [];
+      for (let i = 0; i < pts.length; i++) {
+        const p0 = pts[i];
+        const p1 = pts[(i + 1) % pts.length];
+        next.push([0.75 * p0[0] + 0.25 * p1[0], 0.75 * p0[1] + 0.25 * p1[1]]);
+        next.push([0.25 * p0[0] + 0.75 * p1[0], 0.25 * p0[1] + 0.75 * p1[1]]);
+      }
+      pts = next;
+    }
+    return pts;
+  }
+
+  const MAINLAND_POLY = chaikinSmooth(RAW_MAINLAND_POLY, 2);
+  const JEJU_POLY = chaikinSmooth(RAW_JEJU_POLY, 2);
+
   const SEOUL = { lat: 37.5665, lon: 126.9780 };
   const CENTER_LAT = 38.05;
   const CENTER_LON = 127.55;
   const COS_LAT_REF = Math.cos(CENTER_LAT * (Math.PI / 180));
-  const TILT_ROT_RAD = 44 * (Math.PI / 180);
+  const TILT_ROT_RAD = 42 * (Math.PI / 180);
   const COS_R = Math.cos(TILT_ROT_RAD);
   const SIN_R = Math.sin(TILT_ROT_RAD);
 
   const MOUNTAIN_PEAKS = [
-    // Baekdu & Kaema Plateau (highest relief)
     { lat: 42.00, lon: 128.06, amp: 0.96, sLat: 0.72, sLon: 0.85 },
     { lat: 41.25, lon: 128.35, amp: 0.80, sLat: 0.85, sLon: 1.05 },
     { lat: 40.55, lon: 127.45, amp: 0.76, sLat: 0.80, sLon: 0.95 },
-    // Nangnim & Myohyang Range
     { lat: 40.25, lon: 126.60, amp: 0.66, sLat: 0.75, sLon: 0.70 },
     { lat: 39.20, lon: 126.90, amp: 0.48, sLat: 0.65, sLon: 0.65 },
-    // Taebaek Mountains (East Coast Spine)
     { lat: 38.65, lon: 128.10, amp: 0.74, sLat: 0.65, sLon: 0.55 },
     { lat: 38.12, lon: 128.45, amp: 0.80, sLat: 0.60, sLon: 0.52 },
     { lat: 37.35, lon: 128.85, amp: 0.76, sLat: 0.70, sLon: 0.55 },
     { lat: 36.68, lon: 129.02, amp: 0.64, sLat: 0.65, sLon: 0.52 },
-    // Sobaek & Jirisan Range
     { lat: 36.15, lon: 127.95, amp: 0.50, sLat: 0.55, sLon: 0.55 },
     { lat: 35.34, lon: 127.73, amp: 0.74, sLat: 0.55, sLon: 0.62 },
-    // Hallasan (Jeju)
     { lat: 33.36, lon: 126.53, amp: 0.72, sLat: 0.22, sLon: 0.30 }
   ];
 
@@ -109,8 +123,8 @@
   }
 
   const DOTS = [];
-  const STEP_LAT = 0.16;
-  const STEP_LON = 0.195;
+  const STEP_LAT = 0.125;
+  const STEP_LON = 0.15;
   for (let lat = 33.15; lat <= 43.0; lat += STEP_LAT) {
     const rowIdx = Math.round((lat - 33.15) / STEP_LAT);
     const lonOffset = rowIdx % 2 === 1 ? STEP_LON * 0.5 : 0;
@@ -126,7 +140,6 @@
     }
   }
 
-  // Ulleungdo & Dokdo accent dots
   [
     { lat: 37.50, lon: 130.86, elev: 0.52 },
     { lat: 37.24, lon: 131.86, elev: 0.42 }
@@ -176,46 +189,35 @@
     ctx.clearRect(0, 0, width, height);
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
 
-    const isWide = width >= 760;
-    const cardsEl = canvas.parentElement && canvas.parentElement.querySelector(".grid-2");
-    let openBottom = height * 0.48;
-    if (cardsEl) {
-      const canvasRect = canvas.getBoundingClientRect();
-      const cardsRect = cardsEl.getBoundingClientRect();
-      const relTop = cardsRect.top - canvasRect.top;
-      if (relTop > 120) {
-        openBottom = relTop - 10;
-      }
-    }
-    const boxLeft = isWide ? width * 0.60 : width * 0.16;
-    const boxRight = isWide ? width * 0.97 : width * 0.95;
-    const boxTop = isWide ? 8 : height * 0.08;
-    const boxBottom = isWide ? openBottom : height * 0.90;
+    // Consistent size & right-side placement across both PC and Mobile viewports
+    const boxW = Math.min(340, width * 0.84);
+    const boxH = 205;
+    const boxRight = width - 16;
+    const boxLeft = Math.max(12, boxRight - boxW);
+    const boxTop = 10;
     const availW = Math.max(40, boxRight - boxLeft);
-    const availH = Math.max(40, boxBottom - boxTop);
+    const availH = boxH;
     const scale = Math.min(availW / spanRx, availH / spanRy);
     const originX = boxLeft + (availW - spanRx * scale) * 0.54;
     const originY = boxTop + (availH - spanRy * scale) * 0.5;
-    const liftPx = Math.max(3, Math.min(9, scale * 0.15));
+    const liftPx = Math.max(4, Math.min(9, scale * 0.14));
 
-    // Ambient flowing radial gradient behind the peninsula
     const glowCx = originX + spanRx * scale * 0.5;
     const glowCy = originY + spanRy * scale * 0.5;
     const glowR = Math.max(availW, availH) * 0.65;
     const bgGlow = ctx.createRadialGradient(glowCx, glowCy, glowR * 0.1, glowCx, glowCy, glowR);
     if (isDark) {
-      bgGlow.addColorStop(0, "rgba(56, 189, 248, 0.11)");
+      bgGlow.addColorStop(0, "rgba(56, 189, 248, 0.12)");
       bgGlow.addColorStop(0.55, "rgba(37, 99, 235, 0.045)");
       bgGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
     } else {
-      bgGlow.addColorStop(0, "rgba(37, 99, 235, 0.075)");
+      bgGlow.addColorStop(0, "rgba(37, 99, 235, 0.08)");
       bgGlow.addColorStop(0.55, "rgba(14, 165, 233, 0.03)");
       bgGlow.addColorStop(1, "rgba(255, 255, 255, 0)");
     }
     ctx.fillStyle = bgGlow;
     ctx.fillRect(0, 0, width, height);
 
-    // Draw contour dots sorted back-to-front by ry for clean 2.5D relief overlap
     const rendered = new Array(DOTS.length);
     for (let i = 0; i < DOTS.length; i++) {
       const d = DOTS[i];
@@ -242,22 +244,21 @@
         rCol = Math.round(lerp(115, 56, t));
         gCol = Math.round(lerp(136, 206, t));
         bCol = Math.round(lerp(168, 252, t));
-        alpha = isWide ? (0.34 + pt.elev * 0.44 + diagGrad * 0.16) : (0.18 + pt.elev * 0.24);
+        alpha = 0.34 + pt.elev * 0.44 + diagGrad * 0.16;
       } else {
         rCol = Math.round(lerp(100, 29, t));
         gCol = Math.round(lerp(116, 78, t));
         bCol = Math.round(lerp(139, 216, t));
-        alpha = isWide ? (0.28 + pt.elev * 0.42 + diagGrad * 0.14) : (0.14 + pt.elev * 0.2);
+        alpha = 0.28 + pt.elev * 0.42 + diagGrad * 0.14;
       }
 
-      const dotR = 1.05 + pt.elev * 1.38 + diagGrad * 0.25;
+      const dotR = 0.90 + pt.elev * 1.15 + diagGrad * 0.2;
       ctx.fillStyle = "rgba(" + rCol + "," + gCol + "," + bCol + "," + Math.min(0.95, alpha).toFixed(3) + ")";
       ctx.beginPath();
       ctx.arc(pt.sx, pt.sy, dotR, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Capital Highlight: Seoul in vivid blue
     const seoulX = originX + (seoulRot.rx - minRx) * scale;
     const seoulY = originY + (seoulRot.ry - minRy) * scale - seoulElev * liftPx;
     const pulse = (wavePhase / (Math.PI * 2)) % 1;
