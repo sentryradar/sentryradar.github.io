@@ -289,14 +289,6 @@
     ctx.strokeStyle = isDark ? "#0b0e14" : "#ffffff";
     ctx.lineWidth = 1.4;
     ctx.stroke();
-
-    ctx.font = "600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
-    const lblX = seoulX - 34;
-    const lblY = seoulY - 9;
-    ctx.fillStyle = isDark ? "rgba(15, 23, 42, 0.76)" : "rgba(255, 255, 255, 0.88)";
-    ctx.fillRect(lblX - 4, lblY - 10, 32, 14);
-    ctx.fillStyle = isDark ? "#93c5fd" : "#1d4ed8";
-    ctx.fillText("서울", lblX, lblY);
     ctx.restore();
   }
 
