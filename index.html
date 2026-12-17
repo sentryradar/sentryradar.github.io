@@ -10,8 +10,8 @@
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SentryRadar — AI 논문 · 거시경제 아카이브</title>
-  <meta name="description" content="1차 출처 기반으로 AI 연구 논문과 미국·한국·일본·중국 거시경제 지표를 정리하는 아카이브입니다." />
+  <title>SentryRadar — 거시경제 · 프론티어 AI 뉴스 아카이브</title>
+  <meta name="description" content="1차 출처 기반으로 미국·한국·일본·중국 거시경제 지표와 프론티어 AI 랩 소식을 정리하는 아카이브입니다." />
   <meta name="google-site-verification" content="DBWVD4ZXvwH9Wdnf1i8bTx7-Q3SNcSdjqMOY_ykIEIY" />
   <link rel="canonical" href="https://sentryradar.github.io/" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -41,7 +41,7 @@
           <ul class="nav-links">
             <li><a href="index.html" aria-current="page">홈</a></li>
             <li><a href="https://sentryradar.github.io/macro/">거시경제</a></li>
-            <li><a href="https://sentryradar.github.io/ai-papers/">AI 논문</a></li>
+            <li><a href="https://sentryradar.github.io/ai-news/">AI 뉴스</a></li>
             <li><a href="about.html">운영 원칙</a></li>
           </ul>
         </nav>
@@ -61,7 +61,7 @@
     <nav class="mobile-drawer" data-mobile-drawer aria-label="모바일 메뉴">
       <a href="index.html" aria-current="page">홈</a>
       <a href="https://sentryradar.github.io/macro/">거시경제</a>
-      <a href="https://sentryradar.github.io/ai-papers/">AI 논문</a>
+      <a href="https://sentryradar.github.io/ai-news/">AI 뉴스</a>
       <a href="about.html">운영 원칙</a>
     </nav>  </header>
 
@@ -69,9 +69,9 @@
     <section class="hero-stage" aria-label="소개 및 아카이브">
     <canvas class="hero-globe-canvas" id="hero-globe" aria-hidden="true"></canvas>
     <div class="container">
-      <h1>과장 없이 1차 자료로 읽는<br />거시경제 지표와 AI 논문</h1>
+      <h1>과장 없이 1차 자료로 읽는<br />거시경제 지표와 프론티어 AI 뉴스</h1>
       <p class="lead">
-        SENTRYRADAR는 미국·한국·일본·중국(US · KR · JP · CN) 주요 거시경제 지표 해설과 arXiv 원문 논문 요약을 한곳에 모아 정리하는 독립 리서치 아카이브입니다.
+        SENTRYRADAR는 미국·한국·일본·중국(US · KR · JP · CN) 주요 거시경제 지표 해설과 프론티어 AI 연구소·컴퓨트 인프라 브리핑을 한곳에 모아 정리하는 독립 리서치 아카이브입니다.
       </p>
 
       <section aria-label="아카이브 메뉴">
@@ -85,13 +85,13 @@
             <div class="card-footer">거시경제 아카이브 보기 &rarr;</div>
           </a>
 
-          <a class="card card--link" href="https://sentryradar.github.io/ai-papers/">
-            <div><span class="badge badge--ai">AI 논문</span></div>
-            <h2 class="card-title">AI 논문 심층 정리</h2>
+          <a class="card card--link" href="https://sentryradar.github.io/ai-news/">
+            <div><span class="badge badge--ai">AI 뉴스</span></div>
+            <h2 class="card-title">프론티어 AI 뉴스 브리핑</h2>
             <p class="card-desc">
-              핵심 문제, 작동 원리, 주요 벤치마크 결과와 원문 기반의 장점 및 한계점을 읽기 쉽게 구조화했습니다.
+              OpenAI·Anthropic·Google DeepMind·Nvidia·DeepSeek·Kimi·Meta AI의 파운데이션 모델·추론·에이전트·컴퓨트 인프라 소식을 1카드 1뉴스 원칙으로 정리합니다.
             </p>
-            <div class="card-footer">AI 논문 아카이브 보기 &rarr;</div>
+            <div class="card-footer">AI 뉴스 아카이브 보기 &rarr;</div>
           </a>
         </div>
       </section>
@@ -121,19 +121,6 @@
         </div>
       </section>
 
-      <section class="home-section" id="ai-calendar-section" aria-label="다가올 탑티어 AI 컨퍼런스 캘린더">
-        <div class="widget-head">
-          <h2 class="widget-title">다가올 탑티어 AI 컨퍼런스</h2>
-          <div class="filter-pills" id="conf-filters" role="group" aria-label="학회 분야 필터">
-            <button class="pill is-active" type="button" data-field="전체">전체</button>
-            <button class="pill" type="button" data-field="AI·ML">AI·ML</button>
-            <button class="pill" type="button" data-field="CV">CV</button>
-            <button class="pill" type="button" data-field="Signal">Signal</button>
-            <button class="pill" type="button" data-field="Healthcare">Healthcare</button>
-          </div>
-        </div>
-        <div class="conf-grid" id="conf-grid"></div>
-      </section>
     </div>
   </main>
 

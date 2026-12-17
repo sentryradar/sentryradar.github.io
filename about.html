@@ -11,7 +11,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>운영 원칙 — SentryRadar</title>
-  <meta name="description" content="SentryRadar의 1차 출처 선정 기준, 검수 원칙 및 정정 정책 안내입니다." />
+  <meta name="description" content="SentryRadar의 거시경제 지표 및 프론티어 AI 뉴스 수집 기준, 검수 절차, 정정 정책 안내입니다." />
   <link rel="canonical" href="https://sentryradar.github.io/about.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -40,7 +40,7 @@
           <ul class="nav-links">
             <li><a href="index.html">홈</a></li>
             <li><a href="https://sentryradar.github.io/macro/">거시경제</a></li>
-            <li><a href="https://sentryradar.github.io/ai-papers/">AI 논문</a></li>
+            <li><a href="https://sentryradar.github.io/ai-news/">AI 뉴스</a></li>
             <li><a href="about.html" aria-current="page">운영 원칙</a></li>
           </ul>
         </nav>
@@ -60,7 +60,7 @@
     <nav class="mobile-drawer" data-mobile-drawer aria-label="모바일 메뉴">
       <a href="index.html">홈</a>
       <a href="https://sentryradar.github.io/macro/">거시경제</a>
-      <a href="https://sentryradar.github.io/ai-papers/">AI 논문</a>
+      <a href="https://sentryradar.github.io/ai-news/">AI 뉴스</a>
       <a href="about.html" aria-current="page">운영 원칙</a>
     </nav>  </header>
 
@@ -68,31 +68,33 @@
     <div class="container container--article">
       <h1>운영 원칙</h1>
       <p class="lead">
-        SentryRadar는 2차 해석이나 과장된 헤드라인 대신 원문 논문과 공식 통계 발표를 기준으로 기록을 남깁니다.
+        SentryRadar는 추측성 헤드라인과 근거 없는 전망을 배제하고, 공식 통계 기관의 원문 발표와 프론티어 AI 랩의 확인된 1차 자료만을 기준으로 기록을 남깁니다.
       </p>
 
-      <h2>1. 1차 출처 우선</h2>
+      <h2>1. 다루는 분야와 엄격한 제외 기준</h2>
       <p>
-        모든 글은 arXiv 원문 논문, 각국 중앙은행 발표, 공식 통계 기관(미국 BLS·BEA, 한국은행·통계청, 일본은행·내각부·총무성, 중국 국가통계국·인민은행 등)의 원문 자료를 직접 인용하고 링크합니다.
+        <a href="https://sentryradar.github.io/macro/">거시경제</a>는 미국(Fed·BLS·FRED), 한국(한국은행·통계청), 일본(일본은행·총무성), 중국(국가통계국·인민은행)의 물가·금리·고용·성장·PMI 지표만 다루며 개별 기업 실적이나 주가 리포트는 제외합니다.
+        <a href="https://sentryradar.github.io/ai-news/">AI 뉴스</a>는 OpenAI, Anthropic, Google DeepMind, Nvidia, DeepSeek, Kimi(Moonshot AI), Meta AI 등 프론티어 모델·추론·에이전트·컴퓨트 인프라 소식만 선별하고, 피지컬 AI·로보틱스, 임상·병원 헬스케어 AI, 웨트랩 바이오 소식은 다루지 않습니다.
       </p>
 
-      <h2>2. 균형 잡힌 요약과 검수</h2>
+      <h2>2. 1차 출처·교차 검증 및 1카드 1뉴스 원칙</h2>
       <p>
-        AI 논문 정리는 문제의식과 핵심 방법, 주요 수치와 함께 원문에 담긴 <strong>장점과 한계점</strong>을 함께 다룹니다. 수치 오기나 깨진 링크가 발견되면 수정 일자와 함께 본문에 바로 반영합니다.
+        거시지표 브리핑은 실제치·예상치·이전치를 원문 수치로 대조하고, Reuters·Bloomberg·WSJ·CNBC 등 공신력 있는 매체 2곳 이상이 공통으로 짚은 해석만 요약하며 확인된 당일 수치 없는 시장 반응은 싣지 않습니다.
+        프론티어 AI 뉴스는 각 연구소 공식 블로그와 주요 테크·경제 매체를 원문 링크와 함께 인용하며, 서로 다른 기업이나 보고서를 섞지 않는 <strong>1카드 1뉴스</strong>와 <strong>정량 수치 칩·1줄 시사점</strong> 구조를 고정합니다.
       </p>
 
-      <h2>3. 정보 제공 목적 및 유의사항</h2>
+      <h2>3. 자동화 초안 및 Pull Request 검토 후 게시</h2>
       <p>
-        <a href="https://sentryradar.github.io/ai-papers/">AI 논문</a> 및 <a href="https://sentryradar.github.io/macro/">거시경제</a>의 모든 글은 학습과 참고 목적의 정보 자료이며, 특정 종목이나 자산에 대한 투자·법률·세무 권유가 아닙니다.
+        신규 브리핑 초안은 중복 이력 대조(거시경제 영구 추적, AI 뉴스 14일 롤링 추적 및 실질적 변경분만 [후속] 처리)를 거쳐 Pull Request로 생성되며, 구조와 수치 확인 후 <code>main</code> 브랜치에 병합해 게시합니다. 모든 문서는 과장과 감정적 수사를 배제한 객관적인 <code>~합니다/~입니다</code> 문체를 유지합니다.
       </p>
 
-      <h2>4. 오류 제보 및 문의</h2>
+      <h2>4. 정보 제공 목적 및 정정·문의</h2>
       <p>
-        사실 오류나 링크 수정 요청은 <a href="mailto:sentryradar@naver.com">sentryradar@naver.com</a> 또는 공개 GitHub 저장소 이슈로 알려주세요.
+        SentryRadar의 모든 콘텐츠는 공개 자료에 기반한 정보 제공 목적의 기록이며, 특정 종목·자산·서비스에 대한 투자·법률·세무 권유가 아닙니다. 최종 판단과 책임은 이용자 본인에게 있습니다. 수치 오기나 원문 링크 오류는 <a href="mailto:sentryradar@naver.com">sentryradar@naver.com</a> 또는 공개 GitHub 저장소 이슈로 제보해 주세요.
       </p>
 
       <div class="callout">
-        <p><strong>투명성 안내:</strong> SentryRadar는 개인 프로필, 협찬 순위, 미공개 제휴 링크를 게시하지 않습니다. 광고 및 쿠키 관련 내용은 <a href="privacy.html">개인정보처리방침</a>에서 확인할 수 있습니다.</p>
+        <p><strong>투명성 안내:</strong> SentryRadar는 개인 신상, 협찬 순위, 미공개 제휴 링크를 게시하지 않습니다. 쿠키 및 광고 관련 기준은 <a href="privacy.html">개인정보처리방침</a>에서 확인할 수 있습니다.</p>
       </div>
     </div>
   </main>
