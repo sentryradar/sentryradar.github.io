@@ -10,6 +10,6 @@
 
 ## 공개 전 확인 사항
 
-- `about.html`, `privacy.html`의 `[contact-email]`을 실제 사용할 이메일 주소(또는 저장소 이슈 안내)로 교체하세요.
+- `about.html`, `privacy.html`의 문의처는 `sentryradar@naver.com`으로 설정되어 있습니다.
 - Google AdSense 승인 후 `ads.txt`를 루트에 추가하고, 본문 하단/목록 하단 `.ad-slot`에 `is-active` 클래스를 추가한 뒤 주석 안의 `<ins>` 코드를 활성화하세요.
 - `sitemap.xml`에는 허브 페이지, `macro` 샘플, AI 논문 3편의 URL이 모두 등록되어 있습니다.
