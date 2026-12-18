@@ -2,7 +2,7 @@
   let metaItems = [];
   const chartCache = {};
   let activeCat = "equity";
-  let activeKey = "KR_KOSPI";
+  let activeKey = "GLOBAL_W1DOW";
   let activeRange = "3m";
   let activeBars = [];
   let chart = null;
@@ -118,7 +118,7 @@
   function formatDisplayTitle(item) {
     if (!item) return "";
     if (item.category === "policy") return item.country;
-    if (item.category === "commodity" || item.category === "fx") return item.name;
+    if (item.category === "commodity" || item.category === "fx" || !item.country || item.globeMode === "free") return item.name;
     return item.name ? (item.country + " " + item.name) : item.country;
   }
 
@@ -365,12 +365,10 @@
     window.requestAnimationFrame(drawPeriodLines);
   }
 
-  function loadAndRenderSymbol(key, triggerGlobe) {
+  function loadAndRenderSymbol(key) {
     activeKey = key;
-    if (triggerGlobe) {
-      const metaMatch = metaItems.find(function (m) { return m.key === key; });
-      if (metaMatch) syncGlobeForItem(metaMatch);
-    }
+    const metaMatch = metaItems.find(function (m) { return m.key === key; });
+    if (metaMatch) syncGlobeForItem(metaMatch);
 
     if (chartCache[key]) {
       renderChartFromDataset(chartCache[key]);
@@ -394,7 +392,7 @@
       });
   }
 
-  function renderSymbolTabs(cat, triggerGlobe) {
+  function renderSymbolTabs(cat) {
     const tabWrap = document.getElementById("index-tabs");
     if (!tabWrap) return;
 
@@ -420,11 +418,11 @@
           b.classList.remove("is-active");
         });
         btn.classList.add("is-active");
-        loadAndRenderSymbol(btn.getAttribute("data-index-key"), true);
+        loadAndRenderSymbol(btn.getAttribute("data-index-key"));
       });
     });
 
-    loadAndRenderSymbol(filtered[0].key, triggerGlobe);
+    loadAndRenderSymbol(filtered[0].key);
   }
 
   function applyChartTheme() {
@@ -489,7 +487,7 @@
           });
           btn.classList.add("is-active");
           activeCat = btn.getAttribute("data-cat") || "equity";
-          renderSymbolTabs(activeCat, true);
+          renderSymbolTabs(activeCat);
         });
       });
     }
@@ -504,7 +502,7 @@
         if (!metaItems.length) {
           throw new Error("Empty indices_meta.json");
         }
-        renderSymbolTabs(activeCat, false);
+        renderSymbolTabs(activeCat);
       })
       .catch(function () {
         const statsEl = document.getElementById("index-stats");

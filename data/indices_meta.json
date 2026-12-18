@@ -3,6 +3,22 @@
   "source": "Yahoo Finance · ECOS · MOF · ECB · BIS · FRED",
   "items": [
     {
+      "key": "GLOBAL_W1DOW",
+      "category": "equity",
+      "country": "",
+      "name": "다우존스 글로벌",
+      "symbol": "^W1DOW",
+      "chartType": "candlestick",
+      "unit": "",
+      "globeMode": "free",
+      "globeCode": "",
+      "globePair": [],
+      "last_date": "2026-12-18",
+      "last_close": 788.76,
+      "change": -0.46,
+      "change_pct": -0.06
+    },
+    {
       "key": "KR_KOSPI",
       "category": "equity",
       "country": "한국",
@@ -33,22 +49,6 @@
       "last_close": 746.92,
       "change": 3.46,
       "change_pct": 0.47
-    },
-    {
-      "key": "GLOBAL_W1DOW",
-      "category": "equity",
-      "country": "글로벌",
-      "name": "다우존스 글로벌",
-      "symbol": "^W1DOW",
-      "chartType": "candlestick",
-      "unit": "",
-      "globeMode": "free",
-      "globeCode": "",
-      "globePair": [],
-      "last_date": "2026-12-18",
-      "last_close": 788.76,
-      "change": -0.46,
-      "change_pct": -0.06
     },
     {
       "key": "US_SP500",

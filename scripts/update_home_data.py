@@ -8,6 +8,7 @@ import json
 import math
 import os
 import re
+import statistics
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -22,10 +23,10 @@ INDICES_META_PATH = DATA_DIR / "indices_meta.json"
 CONFERENCES_PATH = DATA_DIR / "conferences.json"
 
 INDEX_SPECS: list[dict[str, Any]] = [
-    # Equity (27, Korea first, KR_KOSPI default)
+    # Equity (28, Global first as default, then Korea)
+    {"key": "GLOBAL_W1DOW", "category": "equity", "country": "", "name": "다우존스 글로벌", "symbol": "^W1DOW", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "free"},
     {"key": "KR_KOSPI", "category": "equity", "country": "한국", "name": "코스피", "symbol": "^KS11", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "KR"},
     {"key": "KR_KOSDAQ", "category": "equity", "country": "한국", "name": "코스닥", "symbol": "^KQ11", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "KR"},
-    {"key": "GLOBAL_W1DOW", "category": "equity", "country": "글로벌", "name": "다우존스 글로벌", "symbol": "^W1DOW", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "free"},
     {"key": "US_SP500", "category": "equity", "country": "미국", "name": "S&P 500", "symbol": "^GSPC", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
     {"key": "US_NDX", "category": "equity", "country": "미국", "name": "나스닥 100", "symbol": "^NDX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
     {"key": "US_DOW", "category": "equity", "country": "미국", "name": "다우", "symbol": "^DJI", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
@@ -403,6 +404,85 @@ def _round_val(val: float, spec: dict[str, Any]) -> float:
     return round(float(val), 2)
 
 
+def sanitize_ohlc_bars(bars: list[dict[str, Any]], spec: dict[str, Any]) -> list[dict[str, Any]]:
+    """Remove or repair Yahoo Finance bad ticks using a local rolling median."""
+    cat = spec.get("category", "")
+    if cat not in ("equity", "commodity", "fx") or len(bars) < 5:
+        return bars
+
+    is_fx = cat == "fx"
+    is_wti = spec.get("key") == "CMD_WTI"
+    high_ratio = 1.65 if is_fx else 2.50
+    low_ratio = 0.60 if is_fx else 0.40
+    half_win = 12
+
+    global_med = 0.0
+    if is_fx:
+        pos_closes = [float(b.get("close", 0.0)) for b in bars if float(b.get("close", 0.0)) > 0.0]
+        if pos_closes:
+            global_med = statistics.median(pos_closes)
+
+    cleaned: list[dict[str, Any]] = []
+    n = len(bars)
+    for idx, bar in enumerate(bars):
+        t = str(bar.get("time", ""))
+        if is_wti and t.startswith("2020-04"):
+            cleaned.append(dict(bar))
+            continue
+
+        lo_idx = max(0, idx - half_win)
+        hi_idx = min(n, idx + half_win + 1)
+        neighbors = [
+            float(bars[j]["close"])
+            for j in range(lo_idx, hi_idx)
+            if float(bars[j].get("close", 0.0)) > 0.0
+            and (not is_fx or global_med <= 0.0 or (global_med * 0.25 <= float(bars[j]["close"]) <= global_med * 4.0))
+        ]
+        if not neighbors:
+            if is_fx and global_med > 0.0:
+                neighbors = [global_med]
+            else:
+                cleaned.append(dict(bar))
+                continue
+        med = statistics.median(neighbors)
+        if med <= 0.0:
+            cleaned.append(dict(bar))
+            continue
+
+        o = float(bar["open"])
+        h = float(bar["high"])
+        l = float(bar["low"])
+        c = float(bar["close"])
+        max_ok = med * high_ratio
+        min_ok = med * low_ratio
+
+        if c <= 0.0 or c > max_ok or c < min_ok:
+            continue
+
+        if o <= 0.0 or o > max_ok or o < min_ok:
+            prev_c = float(cleaned[-1]["close"]) if cleaned else c
+            o = prev_c if (min_ok <= prev_c <= max_ok) else c
+
+        if h <= 0.0 or h > max_ok or h < min_ok:
+            h = max(o, c)
+        if l <= 0.0 or l > max_ok or l < min_ok:
+            l = min(o, c)
+
+        h = max(h, o, c)
+        l = min(l, o, c)
+        cleaned.append(
+            {
+                "time": t,
+                "open": _round_val(o, spec),
+                "high": _round_val(h, spec),
+                "low": _round_val(l, spec),
+                "close": _round_val(c, spec),
+            }
+        )
+
+    return cleaned
+
+
 def _to_weekly_bars(daily_bars: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Aggregate sorted daily bars into ISO-week OHLC bars."""
     buckets: dict[tuple[int, int], list[dict[str, Any]]] = {}
@@ -658,9 +738,9 @@ def fetch_symbol_dataset(spec: dict[str, Any]) -> dict[str, Any]:
     source = spec.get("source", "yahoo")
     monthly_bars: list[dict[str, Any]] = []
     if source == "yahoo":
-        daily_bars = _parse_chart_bars(spec, "1y", "1d")[-265:]
-        weekly_bars = _parse_chart_bars(spec, "10y", "1wk")
-        monthly_bars = _parse_chart_bars(spec, "max", "1mo")
+        daily_bars = sanitize_ohlc_bars(_parse_chart_bars(spec, "1y", "1d")[-265:], spec)
+        weekly_bars = sanitize_ohlc_bars(_parse_chart_bars(spec, "10y", "1wk"), spec)
+        monthly_bars = sanitize_ohlc_bars(_parse_chart_bars(spec, "max", "1mo"), spec)
         if daily_bars and (not monthly_bars or daily_bars[-1]["time"] > monthly_bars[-1]["time"]):
             monthly_bars.append(daily_bars[-1])
     elif source == "ecos":
