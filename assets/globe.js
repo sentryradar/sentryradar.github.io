@@ -352,10 +352,13 @@
   function drawFrame() {
     ctx.clearRect(0, 0, width, height);
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const isMobile = width < 860;
 
-    const radius = Math.min(148, Math.max(104, Math.min(width, height) * 0.45));
-    const cx = width * 0.5;
-    const cy = height * 0.5;
+    const radius = isMobile
+      ? Math.min(width * 0.44, height * 0.34, 210)
+      : Math.min(height * 0.44, width * 0.23, 228);
+    const cx = isMobile ? width * 0.50 : width * 0.73;
+    const cy = isMobile ? height * 0.46 : height * 0.50;
     const fov = radius * 3.4;
 
     const cosCLat = Math.cos(centerLat);

@@ -343,6 +343,7 @@
     activeSeriesKind = isArea ? "area" : "candlestick";
 
     if (isArea) {
+      candleSeries.setData([]);
       candleSeries.applyOptions({ visible: false });
       areaSeries.applyOptions({
         visible: true,
@@ -352,6 +353,7 @@
         return { time: b.time, value: b.close };
       }));
     } else {
+      areaSeries.setData([]);
       areaSeries.applyOptions({ visible: false });
       const decimals = getDecimals(dataset);
       candleSeries.applyOptions({
@@ -361,6 +363,8 @@
       candleSeries.setData(activeBars);
     }
 
+    chart.priceScale("right").applyOptions({ autoScale: true });
+    chart.timeScale().resetTimeScale();
     chart.timeScale().fitContent();
     window.requestAnimationFrame(drawPeriodLines);
   }
