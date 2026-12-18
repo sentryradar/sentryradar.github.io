@@ -189,34 +189,36 @@
     ctx.clearRect(0, 0, width, height);
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
 
-    // Consistent size & right-side placement across both PC and Mobile viewports
-    const boxW = Math.min(340, width * 0.84);
-    const boxH = 205;
-    const boxRight = width - 16;
-    const boxLeft = Math.max(12, boxRight - boxW);
-    const boxTop = 10;
-    const availW = Math.max(40, boxRight - boxLeft);
+    // Unified right-side anchor & boundary-clamped radial glow so it never clips
+    const boxW = Math.min(290, width * 0.78);
+    const boxH = 196;
+    const cx = Math.min(width - boxW * 0.5 - 20, Math.max(boxW * 0.5 + 18, width - 168));
+    const cy = Math.min(Math.max(boxH * 0.5 + 16, 134), height - boxH * 0.5 - 16);
+    const availW = boxW;
     const availH = boxH;
     const scale = Math.min(availW / spanRx, availH / spanRy);
-    const originX = boxLeft + (availW - spanRx * scale) * 0.54;
-    const originY = boxTop + (availH - spanRy * scale) * 0.5;
-    const liftPx = Math.max(4, Math.min(9, scale * 0.14));
+    const originX = cx - (spanRx * scale) * 0.5;
+    const originY = cy - (spanRy * scale) * 0.5;
+    const liftPx = Math.max(4, Math.min(8, scale * 0.13));
 
-    const glowCx = originX + spanRx * scale * 0.5;
-    const glowCy = originY + spanRy * scale * 0.5;
-    const glowR = Math.max(availW, availH) * 0.65;
-    const bgGlow = ctx.createRadialGradient(glowCx, glowCy, glowR * 0.1, glowCx, glowCy, glowR);
+    const glowCx = cx;
+    const glowCy = cy;
+    const maxSafeGlow = Math.max(24, Math.min(glowCx, width - glowCx, glowCy, height - glowCy) * 0.92);
+    const glowR = Math.min(138, maxSafeGlow);
+    const bgGlow = ctx.createRadialGradient(glowCx, glowCy, glowR * 0.08, glowCx, glowCy, glowR);
     if (isDark) {
-      bgGlow.addColorStop(0, "rgba(56, 189, 248, 0.12)");
+      bgGlow.addColorStop(0, "rgba(56, 189, 248, 0.13)");
       bgGlow.addColorStop(0.55, "rgba(37, 99, 235, 0.045)");
       bgGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
     } else {
       bgGlow.addColorStop(0, "rgba(37, 99, 235, 0.08)");
-      bgGlow.addColorStop(0.55, "rgba(14, 165, 233, 0.03)");
+      bgGlow.addColorStop(0.55, "rgba(14, 165, 233, 0.025)");
       bgGlow.addColorStop(1, "rgba(255, 255, 255, 0)");
     }
     ctx.fillStyle = bgGlow;
-    ctx.fillRect(0, 0, width, height);
+    ctx.beginPath();
+    ctx.arc(glowCx, glowCy, glowR, 0, Math.PI * 2);
+    ctx.fill();
 
     const rendered = new Array(DOTS.length);
     for (let i = 0; i < DOTS.length; i++) {

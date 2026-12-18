@@ -30,7 +30,7 @@
   --radius-sm: 6px;
   --max-w: 940px;
   --article-w: 780px;
-  --font-sans: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+  --font-sans: "Pretendard Variable", Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
@@ -111,6 +111,10 @@ code, pre, .mono {
 
 .container--article {
   max-width: var(--article-w);
+}
+
+.container--article > :last-child {
+  margin-bottom: 0;
 }
 
 /* Header & Navigation */
@@ -354,7 +358,7 @@ code, pre, .mono {
 
 /* Main Typography */
 main {
-  padding: 2.5rem 0 4rem;
+  padding: 2.5rem 0 3.5rem;
 }
 
 h1 {
@@ -1035,7 +1039,7 @@ tr:last-child td {
 /* Home Widgets: Market Candlestick Charts & AI Conference Calendar */
 .home-widgets {
   padding-top: 1.75rem;
-  padding-bottom: 3.5rem;
+  padding-bottom: 0;
 }
 
 .home-section {
@@ -1055,18 +1059,40 @@ tr:last-child td {
 
 .widget-head {
   display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 0.95rem;
+}
+
+.widget-head-top {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.75rem 1rem;
-  margin-bottom: 0.95rem;
+  gap: 0.6rem 1rem;
+  width: 100%;
 }
 
 .widget-title-group {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 0.45rem 0.65rem;
+  gap: 0.55rem 0.85rem;
+}
+
+.market-cat-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border-radius: 7px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.range-toggle--right {
+  margin-left: auto;
+  flex-wrap: wrap;
 }
 
 .widget-title {
@@ -1332,9 +1358,11 @@ tr:last-child td {
   }
 
   .hero-globe-canvas {
-    right: -80px;
-    width: 125%;
-    opacity: 0.68;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: 100%;
+    opacity: 0.42;
   }
 }
 
