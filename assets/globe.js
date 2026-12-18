@@ -402,15 +402,15 @@
     let cy;
     if (isMobile) {
       const textEl = document.querySelector(".hero-text-col--home");
-      const textBottom = textEl ? textEl.offsetHeight + 48 : height * 0.34;
-      const availH = Math.max(200, height - textBottom);
-      radius = Math.min(width * 0.42, availH * 0.46, 190);
+      const textBottom = textEl ? textEl.offsetHeight + 48 : height * 0.40;
+      const availH = Math.max(180, height - textBottom);
+      radius = Math.min(width * 0.42, availH * 0.46, 155);
       cx = width * 0.50;
-      cy = Math.max(textBottom + radius + 4, height - radius - 4);
+      cy = textBottom + availH * 0.50;
     } else {
-      radius = Math.min(height * 0.46, width * 0.23, 224);
-      cx = width * 0.73;
-      cy = height - radius - 4;
+      radius = Math.min(height * 0.46, width * 0.22, 195);
+      cx = width * 0.75;
+      cy = height * 0.50;
     }
     const fov = radius * 3.4;
 
