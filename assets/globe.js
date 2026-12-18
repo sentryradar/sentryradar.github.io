@@ -414,6 +414,9 @@
 
     const pinColor = isDark ? "56, 189, 248" : "29, 78, 216";
     const allCodes = Object.keys(COUNTRY_COORDS);
+    const unselectedPins = [];
+    const selectedPins = [];
+
     for (let i = 0; i < allCodes.length; i++) {
       const code = allCodes[i];
       const target = COUNTRY_COORDS[code];
@@ -430,42 +433,86 @@
         fov
       );
       if (cPt.rz <= (isSelected ? -0.05 : 0.05)) continue;
-
-      ctx.save();
       if (isSelected) {
-        const ringAlpha = Math.max(0, 0.78 * (1 - pulsePhase));
-        const ringRadius = (5 + pulsePhase * 15) * cPt.scale;
-        ctx.strokeStyle = "rgba(" + pinColor + ", " + ringAlpha.toFixed(3) + ")";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.arc(cPt.sx, cPt.sy, ringRadius, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.fillStyle = "rgba(" + pinColor + ", 0.28)";
-        ctx.beginPath();
-        ctx.arc(cPt.sx, cPt.sy, 6.8 * cPt.scale, 0, Math.PI * 2);
-        ctx.fill();
+        selectedPins.push({ target: target, cPt: cPt });
+      } else {
+        unselectedPins.push({ target: target, cPt: cPt });
       }
+    }
+
+    // Pass 1: all unselected capital dots
+    for (let i = 0; i < unselectedPins.length; i++) {
+      const cPt = unselectedPins[i].cPt;
+      ctx.save();
+      ctx.fillStyle = isDark ? "#38bdf8" : "#1d4ed8";
+      ctx.beginPath();
+      ctx.arc(cPt.sx, cPt.sy, 2.8 * cPt.scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = isDark ? "#0b0e14" : "#ffffff";
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Pass 2: selected pins + pulse halo
+    for (let i = 0; i < selectedPins.length; i++) {
+      const cPt = selectedPins[i].cPt;
+      ctx.save();
+      const ringAlpha = Math.max(0, 0.78 * (1 - pulsePhase));
+      const ringRadius = (5 + pulsePhase * 15) * cPt.scale;
+      ctx.strokeStyle = "rgba(" + pinColor + ", " + ringAlpha.toFixed(3) + ")";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(cPt.sx, cPt.sy, ringRadius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(" + pinColor + ", 0.28)";
+      ctx.beginPath();
+      ctx.arc(cPt.sx, cPt.sy, 7.2 * cPt.scale, 0, Math.PI * 2);
+      ctx.fill();
 
       ctx.fillStyle = isDark ? "#38bdf8" : "#1d4ed8";
       ctx.beginPath();
-      ctx.arc(cPt.sx, cPt.sy, (isSelected ? 4.3 : 2.8) * cPt.scale, 0, Math.PI * 2);
+      ctx.arc(cPt.sx, cPt.sy, 4.5 * cPt.scale, 0, Math.PI * 2);
       ctx.fill();
-
       ctx.strokeStyle = isDark ? "#0b0e14" : "#ffffff";
-      ctx.lineWidth = isSelected ? 1.3 : 0.9;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Pass 3: selected labels on top of all pins and arcs with edge clamping
+    for (let i = 0; i < selectedPins.length; i++) {
+      const target = selectedPins[i].target;
+      const cPt = selectedPins[i].cPt;
+      ctx.save();
+      ctx.font = "700 14px 'Pretendard Variable', Pretendard, sans-serif";
+      const textW = ctx.measureText(target.label).width;
+      const padX = 7;
+      const boxW = textW + padX * 2;
+      const boxH = 22;
+      let boxX = cPt.sx + 10;
+      if (boxX + boxW > width - 6) {
+        boxX = cPt.sx - 10 - boxW;
+      }
+      boxX = Math.max(6, Math.min(width - boxW - 6, boxX));
+      const boxY = Math.max(6, Math.min(height - boxH - 6, cPt.sy - boxH / 2));
+
+      ctx.fillStyle = isDark ? "rgba(15, 23, 42, 0.90)" : "rgba(255, 255, 255, 0.95)";
+      ctx.strokeStyle = isDark ? "rgba(56, 189, 248, 0.45)" : "rgba(29, 78, 216, 0.30)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(boxX, boxY, boxW, boxH, 5);
+      } else {
+        ctx.rect(boxX, boxY, boxW, boxH);
+      }
+      ctx.fill();
       ctx.stroke();
 
-      if (isSelected) {
-        ctx.font = "700 11px 'Pretendard Variable', Pretendard, sans-serif";
-        const labelX = cPt.sx + 9;
-        const labelY = cPt.sy + 4;
-        ctx.fillStyle = isDark ? "rgba(15, 23, 42, 0.84)" : "rgba(255, 255, 255, 0.92)";
-        const textW = ctx.measureText(target.label).width;
-        ctx.fillRect(labelX - 4, labelY - 11, textW + 8, 15);
-        ctx.fillStyle = isDark ? "#e2e8f0" : "#0f172a";
-        ctx.fillText(target.label, labelX, labelY);
-      }
+      ctx.fillStyle = isDark ? "#f1f5f9" : "#0f172a";
+      ctx.textBaseline = "middle";
+      ctx.fillText(target.label, boxX + padX, boxY + boxH / 2 + 0.5);
       ctx.restore();
     }
   }

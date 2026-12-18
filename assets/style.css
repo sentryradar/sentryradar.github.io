@@ -1196,12 +1196,12 @@ tr:last-child td {
 .index-stats {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  padding: 0.7rem 0.9rem;
-  margin-bottom: 0.9rem;
+  gap: 0.45rem;
+  padding: 1.05rem 1.1rem 0.9rem;
+  margin-bottom: 0;
   background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: none;
+  border-radius: 0;
 }
 
 .index-stat-top {
@@ -1217,7 +1217,7 @@ tr:last-child td {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.45rem 0.75rem;
+  gap: 0.45rem 0.85rem;
 }
 
 .index-stat-date {
@@ -1227,20 +1227,25 @@ tr:last-child td {
 }
 
 .index-name {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--ink-secondary);
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  margin-right: 0.65rem;
 }
 
 .index-price {
-  font-size: 1.28rem;
+  font-size: 1.24rem;
   font-weight: 700;
   color: var(--ink);
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
 }
 
 .index-delta {
-  font-size: 0.86rem;
+  font-size: 0.92rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .delta--up {
@@ -1261,10 +1266,12 @@ tr:last-child td {
 
 .index-stat-meta {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.85rem;
-  font-size: 0.78rem;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  gap: 0.35rem 0.75rem;
+  font-size: 0.79rem;
   color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .range-toggle {
@@ -1289,11 +1296,18 @@ tr:last-child td {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  padding: 0.65rem 0.85rem;
+  flex-wrap: nowrap;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 1.1rem 0.85rem;
+  border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   background: var(--surface-subtle);
+}
+
+.chart-inner-bar .pill--sm {
+  padding: 0.32rem 0.62rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
 }
 
 .chart-wrap {
@@ -1419,7 +1433,24 @@ tr:last-child td {
   font-weight: 500;
   text-align: right;
 }
-/* Responsive (860px Mobile / Desktop Split) */
+/* Responsive (1080px Chart Inner Bar / 860px Mobile Split) */
+@media (max-width: 1080px) {
+  .chart-inner-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  .range-toggle {
+    flex-wrap: wrap;
+  }
+
+  .index-stat-meta {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+}
+
 @media (max-width: 860px) {
   .header-inner {
     min-height: 64px;
