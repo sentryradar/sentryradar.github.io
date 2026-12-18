@@ -408,9 +408,9 @@
       cx = width * 0.50;
       cy = textBottom + availH * 0.50;
     } else {
-      radius = Math.min(height * 0.46, width * 0.22, 195);
+      radius = Math.min(height * 0.43, width * 0.22, 195);
       cx = width * 0.75;
-      cy = height * 0.50;
+      cy = height * 0.53;
     }
     const fov = radius * 3.4;
 

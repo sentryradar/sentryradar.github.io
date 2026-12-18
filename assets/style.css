@@ -428,9 +428,9 @@ body.is-page-leaving main {
   position: relative;
   overflow: hidden;
   margin-top: -2.5rem;
-  padding-top: 2.75rem;
+  padding-top: 3.5rem;
   padding-bottom: 2.25rem;
-  min-height: 360px;
+  min-height: 385px;
   display: flex;
   align-items: center;
 }
