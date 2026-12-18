@@ -1,18 +1,8 @@
 (function () {
-  const RANGE_BAR_COUNTS = {
-    "1m": { source: "daily_bars", count: 22 },
-    "3m": { source: "daily_bars", count: 64 },
-    "6m": { source: "daily_bars", count: 128 },
-    "1y": { source: "daily_bars", count: 265 },
-    "3y": { source: "weekly_bars", count: 156 },
-    "5y": { source: "weekly_bars", count: 260 },
-    "max": { source: "weekly_bars", count: 0 }
-  };
-
   let metaItems = [];
   const chartCache = {};
   let activeCat = "equity";
-  let activeKey = "KR_KOSPI";
+  let activeKey = "GLOBAL_W1DOW";
   let activeRange = "3m";
   let activeBars = [];
   let chart = null;
@@ -36,8 +26,8 @@
 
   function getDecimals(dataset) {
     if (!dataset) return 2;
-    if (dataset.symbol === "EURUSD=X") return 4;
-    if (dataset.chartType === "area" || dataset.category === "rate") return 2;
+    if (dataset.symbol === "EURUSD=X" || dataset.symbol === "GBPUSD=X") return 4;
+    if (dataset.chartType === "area" || dataset.category === "policy" || dataset.category === "bond" || dataset.category === "rate") return 2;
     return 2;
   }
 
@@ -86,69 +76,228 @@
     }
   }
 
-  function getRangeBars(dataset) {
-    if (!dataset) return [];
-    const cfg = RANGE_BAR_COUNTS[activeRange] || RANGE_BAR_COUNTS["3m"];
-    const series = Array.isArray(dataset[cfg.source]) && dataset[cfg.source].length
-      ? dataset[cfg.source]
-      : (dataset.daily_bars || dataset.bars || []);
-    if (!cfg.count || cfg.count >= series.length) return series.slice();
-    return series.slice(-cfg.count);
+  function shiftIsoDate(isoDate, monthsDelta, yearsDelta) {
+    const parts = String(isoDate).split("-");
+    const y = Number(parts[0]);
+    const m = Number(parts[1]) - 1;
+    const d = Number(parts[2]);
+    const dt = new Date(Date.UTC(y - (yearsDelta || 0), m - (monthsDelta || 0), d));
+    return dt.toISOString().slice(0, 10);
   }
 
-  function updateIndexStats(dataset, hoverBar) {
+  function getRangeBars(dataset) {
+    if (!dataset) return [];
+    const daily = Array.isArray(dataset.daily_bars) ? dataset.daily_bars : (dataset.bars || []);
+    const weekly = Array.isArray(dataset.weekly_bars) && dataset.weekly_bars.length ? dataset.weekly_bars : daily;
+    const monthly = Array.isArray(dataset.monthly_bars) && dataset.monthly_bars.length ? dataset.monthly_bars : weekly;
+
+    if (activeRange === "max") {
+      return monthly.slice();
+    }
+
+    const useWeekly = activeRange === "3y" || activeRange === "5y";
+    const baseSeries = useWeekly ? weekly : daily;
+    if (!baseSeries.length) return [];
+
+    const lastTime = baseSeries[baseSeries.length - 1].time;
+    let cutoff = lastTime;
+    if (activeRange === "1m") cutoff = shiftIsoDate(lastTime, 1, 0);
+    else if (activeRange === "3m") cutoff = shiftIsoDate(lastTime, 3, 0);
+    else if (activeRange === "6m") cutoff = shiftIsoDate(lastTime, 6, 0);
+    else if (activeRange === "1y") cutoff = shiftIsoDate(lastTime, 0, 1);
+    else if (activeRange === "3y") cutoff = shiftIsoDate(lastTime, 0, 3);
+    else if (activeRange === "5y") cutoff = shiftIsoDate(lastTime, 0, 5);
+
+    const sliced = baseSeries.filter(function (bar) {
+      return bar.time >= cutoff;
+    });
+    if (sliced.length >= 2) return sliced;
+    return baseSeries.slice(-Math.min(2, baseSeries.length));
+  }
+
+  const COUNTRY_FLAGS = {
+    KR: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#fff"/><circle cx="9" cy="6" r="3" fill="#cd2e3a"/><path d="M6 6a3 3 0 0 0 6 0z" fill="#0047a0"/></svg>',
+    US: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#b91c1c"/><path d="M0 2h18v1.5H0zm0 3.5h18V7H0zm0 3.5h18v1.5H0z" fill="#fff"/><rect width="8" height="6.5" rx="1" fill="#1e3a8a"/></svg>',
+    JP: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#fff"/><circle cx="9" cy="6" r="3.2" fill="#bc002d"/></svg>',
+    CN: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#de2910"/><circle cx="4.5" cy="4.2" r="1.5" fill="#ffde00"/><circle cx="7.4" cy="2.5" r="0.55" fill="#ffde00"/><circle cx="8.2" cy="4.0" r="0.55" fill="#ffde00"/><circle cx="7.4" cy="5.6" r="0.55" fill="#ffde00"/></svg>',
+    EU: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#1d4ed8"/><circle cx="9" cy="6" r="3.5" fill="none" stroke="#facc15" stroke-width="1.2" stroke-dasharray="1 1.3"/></svg>',
+    HK: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#dc2626"/><circle cx="9" cy="6" r="2.3" fill="#fff"/></svg>',
+    TW: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#fe0000"/><rect width="9" height="6" rx="1" fill="#000095"/><circle cx="4.5" cy="3" r="1.6" fill="#fff"/></svg>',
+    IN: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#ff9933"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#138808"/><circle cx="9" cy="6" r="1.4" fill="#000080"/></svg>',
+    AU: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#012169"/><rect width="8" height="5.5" fill="#c8102e"/><path d="M4 0v5.5M0 2.75h8" stroke="#fff" stroke-width="1.2"/><circle cx="13.5" cy="4.5" r="1.1" fill="#fff"/><circle cx="13.5" cy="8.5" r="0.9" fill="#fff"/></svg>',
+    NZ: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#012169"/><rect width="8" height="5.5" fill="#c8102e"/><path d="M4 0v5.5M0 2.75h8" stroke="#fff" stroke-width="1.2"/><circle cx="13.5" cy="4.5" r="1" fill="#ef4444"/><circle cx="13.5" cy="8.5" r="1" fill="#ef4444"/></svg>',
+    SG: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="6" fill="#ef3340"/><rect y="6" width="18" height="6" fill="#fff"/><circle cx="4.8" cy="3" r="1.6" fill="#fff"/><circle cx="5.4" cy="3" r="1.4" fill="#ef3340"/></svg>',
+    ID: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="6" fill="#ce1126"/><rect y="6" width="18" height="6" fill="#fff"/></svg>',
+    MY: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#cc0001"/><path d="M0 2h18v1.5H0zm0 3.5h18V7H0zm0 3.5h18v1.5H0z" fill="#fff"/><rect width="8.5" height="6.5" fill="#010066"/><circle cx="4.2" cy="3.2" r="1.6" fill="#ffcc00"/></svg>',
+    TH: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#a51931"/><rect y="2" width="18" height="8" fill="#f4f5f8"/><rect y="4" width="18" height="4" fill="#2d2a4a"/></svg>',
+    PH: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="6" fill="#0038a8"/><rect y="6" width="18" height="6" fill="#ce1126"/><polygon points="0,0 8,6 0,12" fill="#fff"/><circle cx="2.8" cy="6" r="1.2" fill="#fcd116"/></svg>',
+    CA: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#ff0000"/><rect x="4.5" width="9" height="12" fill="#fff"/><circle cx="9" cy="6" r="2.2" fill="#ff0000"/></svg>',
+    MX: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="6" height="12" fill="#006847"/><rect x="6" width="6" height="12" fill="#fff"/><rect x="12" width="6" height="12" fill="#ce1126"/><circle cx="9" cy="6" r="1.4" fill="#854d0e"/></svg>',
+    DE: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#111"/><rect y="4" width="18" height="4" fill="#dd0000"/><rect y="8" width="18" height="4" fill="#ffce00"/></svg>',
+    GB: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#012169"/><path d="M0 0l18 12M18 0L0 12" stroke="#fff" stroke-width="2"/><path d="M0 0l18 12M18 0L0 12" stroke="#c8102e" stroke-width="1"/><path d="M9 0v12M0 6h18" stroke="#fff" stroke-width="3"/><path d="M9 0v12M0 6h18" stroke="#c8102e" stroke-width="1.8"/></svg>',
+    FR: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="6" height="12" fill="#002395"/><rect x="6" width="6" height="12" fill="#fff"/><rect x="12" width="6" height="12" fill="#ed2939"/></svg>',
+    NL: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#ae1c28"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#21468b"/></svg>',
+    ES: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#aa151b"/><rect y="3" width="18" height="6" fill="#f1bf00"/></svg>',
+    IT: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="6" height="12" fill="#009246"/><rect x="6" width="6" height="12" fill="#fff"/><rect x="12" width="6" height="12" fill="#ce2b37"/></svg>',
+    CH: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#d52b1e"/><path d="M9 2.5v7M5.5 6h7" stroke="#fff" stroke-width="2.2"/></svg>',
+    SE: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#006aa7"/><path d="M6.5 0v12M0 6h18" stroke="#fecc00" stroke-width="2.2"/></svg>',
+    NO: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#ba0c2f"/><path d="M6.5 0v12M0 6h18" stroke="#fff" stroke-width="2.8"/><path d="M6.5 0v12M0 6h18" stroke="#00205b" stroke-width="1.4"/></svg>',
+    DK: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#c60c30"/><path d="M6.5 0v12M0 6h18" stroke="#fff" stroke-width="2"/></svg>',
+    BE: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="6" height="12" fill="#111"/><rect x="6" width="6" height="12" fill="#fae042"/><rect x="12" width="6" height="12" fill="#ed2939"/></svg>',
+    AT: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#ed2939"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#ed2939"/></svg>',
+    PL: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="6" fill="#fff"/><rect y="6" width="18" height="6" fill="#dc143c"/></svg>',
+    CZ: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="6" fill="#fff"/><rect y="6" width="18" height="6" fill="#d7141a"/><polygon points="0,0 8.5,6 0,12" fill="#11457e"/></svg>',
+    HU: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#ce2939"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#477050"/></svg>',
+    RO: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="6" height="12" fill="#002b7f"/><rect x="6" width="6" height="12" fill="#fcd116"/><rect x="12" width="6" height="12" fill="#ce1126"/></svg>',
+    IS: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#02529c"/><path d="M6.5 0v12M0 6h18" stroke="#fff" stroke-width="2.6"/><path d="M6.5 0v12M0 6h18" stroke="#dc1e35" stroke-width="1.3"/></svg>',
+    TR: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#e30a17"/><circle cx="7.5" cy="6" r="2.8" fill="#fff"/><circle cx="8.4" cy="6" r="2.2" fill="#e30a17"/><circle cx="11.4" cy="6" r="0.9" fill="#fff"/></svg>',
+    RU: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#fff"/><rect y="4" width="18" height="4" fill="#0039a6"/><rect y="8" width="18" height="4" fill="#d52b1e"/></svg>',
+    IE: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="6" height="12" fill="#169b62"/><rect x="6" width="6" height="12" fill="#fff"/><rect x="12" width="6" height="12" fill="#ff883e"/></svg>',
+    PT: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="7" height="12" fill="#006600"/><rect x="7" width="11" height="12" fill="#ff0000"/><circle cx="7" cy="6" r="2.2" fill="#ffdf00"/></svg>',
+    GR: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#0d5eaf"/><path d="M0 2h18v1.4H0zm0 3h18v1.4H0zm0 3h18v1.4H0z" fill="#fff"/><rect width="7" height="6.5" fill="#0d5eaf"/><path d="M3.5 0v6.5M0 3.25h7" stroke="#fff" stroke-width="1.4"/></svg>',
+    FI: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#fff"/><path d="M6.5 0v12M0 6h18" stroke="#003580" stroke-width="2.4"/></svg>',
+    RS: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#c6363c"/><rect y="4" width="18" height="4" fill="#0c4076"/><rect y="8" width="18" height="4" fill="#fff"/></svg>',
+    BR: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#009c3b"/><polygon points="9,1.5 16,6 9,10.5 2,6" fill="#ffdf00"/><circle cx="9" cy="6" r="2.4" fill="#002776"/></svg>',
+    CL: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="6" fill="#fff"/><rect y="6" width="18" height="6" fill="#d52b1e"/><rect width="7" height="6" fill="#0039a6"/><circle cx="3.5" cy="3" r="1.2" fill="#fff"/></svg>',
+    CO: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="6" fill="#fcd116"/><rect y="6" width="18" height="3" fill="#003893"/><rect y="9" width="18" height="3" fill="#ce1126"/></svg>',
+    PE: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="6" height="12" fill="#d91023"/><rect x="6" width="6" height="12" fill="#fff"/><rect x="12" width="6" height="12" fill="#d91023"/></svg>'
+  };
+
+  const COMMODITY_ICONS = {
+    CMD_GOLD: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><polygon points="4,6 14,6 16,13 2,13" fill="#f59e0b" stroke="#b45309" stroke-width="1"/><polygon points="5,6 13,6 12,8 6,8" fill="#fde68a"/></svg>',
+    CMD_SILVER: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><polygon points="4,6 14,6 16,13 2,13" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><polygon points="5,6 13,6 12,8 6,8" fill="#f8fafc"/></svg>',
+    CMD_COPPER: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><polygon points="4,6 14,6 16,13 2,13" fill="#d97757" stroke="#9a3412" stroke-width="1"/><polygon points="5,6 13,6 12,8 6,8" fill="#fed7aa"/></svg>',
+    CMD_PLATINUM: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><polygon points="4,5.5 14,5.5 16,12.5 2,12.5" fill="#e2e8f0" stroke="#475569" stroke-width="1"/><line x1="6" y1="8" x2="12" y2="8" stroke="#94a3b8" stroke-width="1.2"/></svg>',
+    CMD_PALLADIUM: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><polygon points="9,2.5 15,6 15,12 9,15.5 3,12 3,6" fill="#94a3b8" stroke="#334155" stroke-width="1"/><polygon points="9,4.5 13,7 9,9.5 5,7" fill="#f1f5f9"/></svg>',
+    CMD_ALUMINUM: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="5" width="13" height="8" rx="1.5" fill="#bae6fd" stroke="#0284c7" stroke-width="1"/><line x1="4.5" y1="7.5" x2="13.5" y2="7.5" stroke="#f0f9ff" stroke-width="1.4"/></svg>',
+    CMD_WTI: '<span class="emoji-ico" aria-hidden="true">🛢️</span>',
+    CMD_BRENT: '<span class="emoji-ico" aria-hidden="true">🛢️</span>',
+    CMD_NATGAS: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2c2.5 3.2 4.5 5.4 4.5 8.5a4.5 4.5 0 0 1-9 0C4.5 7.4 6.5 5.2 9 2z" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/><path d="M9 7.5c1.2 1.5 2 2.6 2 4a2 2 0 0 1-4 0c0-1.4.8-2.5 2-4z" fill="#fef08a"/></svg>',
+    CMD_HEATINGOIL: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.5C9 2.5 14 8 14 11.2a5 5 0 0 1-10 0C4 8 9 2.5 9 2.5z" fill="#fb923c" stroke="#c2410c" stroke-width="1"/><path d="M7.2 12a2 2 0 0 0 3.6 0" stroke="#fef3c7" stroke-width="1.2" fill="none"/></svg>',
+    CMD_GASOLINE: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><rect x="3.5" y="3.5" width="8" height="11.5" rx="1.2" fill="#ef4444" stroke="#991b1b" stroke-width="1"/><rect x="5" y="5.2" width="5" height="3.2" rx="0.5" fill="#fef2f2"/><path d="M11.5 6.5h1.8a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-.8" fill="none" stroke="#991b1b" stroke-width="1.3"/></svg>',
+    CMD_WHEAT: '<span class="emoji-ico" aria-hidden="true">🌾</span>',
+    CMD_CORN: '<span class="emoji-ico" aria-hidden="true">🌽</span>',
+    CMD_SOYBEAN: '<span class="emoji-ico" aria-hidden="true">🫘</span>',
+    CMD_SOYOIL: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.5C9 2.5 13.8 8 13.8 11.2a4.8 4.8 0 0 1-9.6 0C4.2 8 9 2.5 9 2.5z" fill="#eab308" stroke="#a16207" stroke-width="1"/><circle cx="7.4" cy="10.8" r="1" fill="#fef9c3"/></svg>',
+    CMD_SOYMEAL: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 3.5h5l-1 2.2h-3z" fill="#d97706" stroke="#78350f" stroke-width="1"/><rect x="4" y="5.7" width="10" height="9.5" rx="2.5" fill="#fcd34d" stroke="#92400e" stroke-width="1"/><line x1="6.5" y1="9.5" x2="11.5" y2="9.5" stroke="#92400e" stroke-width="1.1"/></svg>',
+    CMD_COFFEE: '<span class="emoji-ico" aria-hidden="true">☕</span>',
+    CMD_SUGAR: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="8.5" width="6" height="6" rx="0.8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><rect x="9" y="8.5" width="6" height="6" rx="0.8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/><rect x="6" y="3.5" width="6" height="5.5" rx="0.8" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/></svg>',
+    CMD_COTTON: '<span class="emoji-ico" aria-hidden="true">☁️</span>',
+    CMD_COCOA: '<span class="emoji-ico" aria-hidden="true">🍫</span>',
+    CMD_CATTLE: '<span class="emoji-ico" aria-hidden="true">🐄</span>',
+    CMD_FEEDER: '<span class="emoji-ico" aria-hidden="true">🐂</span>',
+    CMD_HOGS: '<span class="emoji-ico" aria-hidden="true">🐖</span>',
+    CMD_OATS: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15.5V4" stroke="#b45309" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="6.2" cy="11.5" rx="2.1" ry="1.2" transform="rotate(-30 6.2 11.5)" fill="#fde047" stroke="#a16207" stroke-width="0.9"/><ellipse cx="11.8" cy="11.5" rx="2.1" ry="1.2" transform="rotate(30 11.8 11.5)" fill="#fde047" stroke="#a16207" stroke-width="0.9"/><ellipse cx="6.2" cy="7.5" rx="2.1" ry="1.2" transform="rotate(-30 6.2 7.5)" fill="#fef08a" stroke="#a16207" stroke-width="0.9"/><ellipse cx="11.8" cy="7.5" rx="2.1" ry="1.2" transform="rotate(30 11.8 7.5)" fill="#fef08a" stroke="#a16207" stroke-width="0.9"/><ellipse cx="9" cy="4" rx="1.4" ry="2" fill="#fef08a" stroke="#a16207" stroke-width="0.9"/></svg>',
+    CMD_RICE: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><ellipse cx="6.5" cy="11" rx="2" ry="3.3" transform="rotate(-22 6.5 11)" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><ellipse cx="11.5" cy="11" rx="2" ry="3.3" transform="rotate(22 11.5 11)" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><ellipse cx="9" cy="6.2" rx="2" ry="3.2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/></svg>',
+    CMD_LUMBER: '<span class="emoji-ico" aria-hidden="true">🪵</span>'
+  };
+
+  function getFlagHtml(item) {
+    if (!item) return "";
+    if (item.key === "GLOBAL_W1DOW") return '<span class="emoji-ico" aria-hidden="true">🌎</span>';
+    if (item.category === "commodity") return COMMODITY_ICONS[item.key] || "";
+    if (item.category !== "equity" && item.category !== "policy" && item.category !== "bond") return "";
+    const code = item.globeCode || "";
+    return COUNTRY_FLAGS[code] || "";
+  }
+
+  function formatDisplayTitle(item) {
+    if (!item) return "";
+    if (item.category === "policy") return item.country;
+    if (item.category === "commodity" || item.category === "fx" || !item.country || item.globeMode === "free") return item.name;
+    return item.name ? (item.country + " " + item.name) : item.country;
+  }
+
+  function updateIndexStats(dataset) {
     const statsEl = document.getElementById("index-stats");
     if (!statsEl || !dataset) return;
+
     const isPos = dataset.change >= 0;
     const sign = isPos ? "+" : "";
     const deltaClass = isPos ? "delta--up" : "delta--down";
-    const fallbackBars = dataset.daily_bars || dataset.bars || [];
-    const ohlcBar = hoverBar || (activeBars.length ? activeBars[activeBars.length - 1] : fallbackBars[fallbackBars.length - 1]);
-    if (!ohlcBar) return;
-
     const decimals = getDecimals(dataset);
-    const isRate = dataset.chartType === "area" || dataset.category === "rate";
-    const prefix = (dataset.category === "commodity" || dataset.category === "fx")
-      ? ""
-      : (escapeHtml(dataset.country) + " ");
+    const isRate = dataset.chartType === "area" || dataset.category === "policy" || dataset.category === "bond" || dataset.category === "rate";
+    const titleLabel = formatDisplayTitle(dataset);
 
     if (isRate) {
       const bp = dataset.change * 100;
-      const shownVal = hoverBar ? hoverBar.close : dataset.last_close;
       statsEl.innerHTML =
         '<div class="index-stat-top">' +
           '<div class="index-stat-main">' +
-            '<span class="index-name">' + prefix + escapeHtml(dataset.name) + '</span>' +
-            '<strong class="index-price">' + formatNum(shownVal, 2) + '%</strong>' +
+            getFlagHtml(dataset) +
+            '<span class="index-name">' + escapeHtml(titleLabel) + '</span>' +
+            '<strong class="index-price">' + formatNum(dataset.last_close, 2) + '%</strong>' +
             '<span class="index-delta ' + deltaClass + '">' +
               sign + formatNum(dataset.change, 2) + "%p (" + sign + formatNum(bp, 1) + "bp)" +
             '</span>' +
           '</div>' +
-        '</div>' +
-        '<div class="index-stat-meta">' +
-          '<span>기준 ' + escapeHtml(ohlcBar.time) + '</span>' +
-          '<span>금리 ' + formatNum(ohlcBar.close, 2) + '%</span>' +
         '</div>';
       return;
     }
 
+    const unitHtml = dataset.unit ? '<span class="index-unit">' + escapeHtml(dataset.unit) + '</span>' : '';
     statsEl.innerHTML =
       '<div class="index-stat-top">' +
         '<div class="index-stat-main">' +
-          '<span class="index-name">' + prefix + escapeHtml(dataset.name) + '</span>' +
+          getFlagHtml(dataset) +
+          '<span class="index-name">' + escapeHtml(titleLabel) + '</span>' +
           '<strong class="index-price">' + formatNum(dataset.last_close, decimals) + '</strong>' +
+          unitHtml +
           '<span class="index-delta ' + deltaClass + '">' +
             sign + formatNum(dataset.change, decimals) + " (" + sign + formatNum(dataset.change_pct, 2) + "%)" +
           '</span>' +
         '</div>' +
-      '</div>' +
-      '<div class="index-stat-meta">' +
-        '<span>기준 ' + escapeHtml(ohlcBar.time) + '</span>' +
-        '<span>시 ' + formatNum(ohlcBar.open, decimals) + '</span>' +
-        '<span>고 ' + formatNum(ohlcBar.high, decimals) + '</span>' +
-        '<span>저 ' + formatNum(ohlcBar.low, decimals) + '</span>' +
-        '<span>종 ' + formatNum(ohlcBar.close, decimals) + '</span>' +
       '</div>';
+  }
+
+  function hideChartTooltip() {
+    const tip = document.getElementById("chart-tooltip");
+    if (tip) tip.style.display = "none";
+  }
+
+  function updateChartTooltip(dataset, bar, pointCoord) {
+    const tip = document.getElementById("chart-tooltip");
+    const wrap = document.querySelector(".chart-wrap");
+    if (!tip || !wrap || !dataset || !bar || !pointCoord) {
+      hideChartTooltip();
+      return;
+    }
+
+    const decimals = getDecimals(dataset);
+    const isRate = dataset.chartType === "area" || dataset.category === "policy" || dataset.category === "bond" || dataset.category === "rate";
+    if (isRate) {
+      tip.innerHTML =
+        '<div class="chart-tooltip__date">기준일 ' + escapeHtml(bar.time) + '</div>' +
+        '<div class="chart-tooltip__row"><span>금리</span><strong>' + formatNum(bar.close, 2) + '%</strong></div>';
+    } else {
+      const unitStr = dataset.unit ? " " + escapeHtml(dataset.unit) : "";
+      tip.innerHTML =
+        '<div class="chart-tooltip__date">기준일 ' + escapeHtml(bar.time) + '</div>' +
+        '<div class="chart-tooltip__row"><span>시가</span><strong>' + formatNum(bar.open, decimals) + unitStr + '</strong></div>' +
+        '<div class="chart-tooltip__row"><span>고가</span><strong>' + formatNum(bar.high, decimals) + unitStr + '</strong></div>' +
+        '<div class="chart-tooltip__row"><span>저가</span><strong>' + formatNum(bar.low, decimals) + unitStr + '</strong></div>' +
+        '<div class="chart-tooltip__row"><span>종가</span><strong>' + formatNum(bar.close, decimals) + unitStr + '</strong></div>';
+    }
+
+    tip.style.display = "block";
+    const wrapW = wrap.clientWidth;
+    const wrapH = wrap.clientHeight;
+    const priceScaleW = chart ? (chart.priceScale("right").width() || 60) : 60;
+    const maxRight = Math.max(40, wrapW - priceScaleW - 8);
+    const tipW = tip.offsetWidth || 170;
+    const tipH = tip.offsetHeight || 110;
+
+    let left = pointCoord.x + 16;
+    if (left + tipW > maxRight) {
+      left = pointCoord.x - tipW - 16;
+    }
+    left = Math.max(8, Math.min(maxRight - tipW, left));
+
+    let top = pointCoord.y - tipH * 0.5;
+    top = Math.max(8, Math.min(wrapH - tipH - 32, top));
+
+    tip.style.left = Math.round(left) + "px";
+    tip.style.top = Math.round(top) + "px";
   }
 
   function drawPeriodLines() {
@@ -165,8 +314,8 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    const isWeekly = activeRange === "3y" || activeRange === "5y" || activeRange === "max";
-    const keySliceEnd = isWeekly ? 4 : 7;
+    const isMultiYear = activeRange === "3y" || activeRange === "5y" || activeRange === "max";
+    const keySliceEnd = isMultiYear ? 4 : 7;
 
     const c = getThemeColors();
     const timeScale = chart.timeScale();
@@ -197,7 +346,8 @@
   function renderChartFromDataset(dataset) {
     activeKey = dataset.key;
     activeBars = getRangeBars(dataset);
-    updateIndexStats(dataset, null);
+    updateIndexStats(dataset);
+    hideChartTooltip();
 
     const container = document.getElementById("index-chart-canvas");
     if (!container) return;
@@ -211,7 +361,7 @@
     if (!chart) {
       chart = window.LightweightCharts.createChart(container, {
         width: container.clientWidth,
-        height: container.clientHeight || 300,
+        height: container.clientHeight || 380,
         layout: {
           background: { type: "solid", color: c.bg },
           textColor: c.text,
@@ -264,9 +414,8 @@
 
       chart.subscribeCrosshairMove(function (param) {
         const cur = chartCache[activeKey];
-        if (!cur) return;
-        if (!param || !param.time || !param.seriesData) {
-          updateIndexStats(cur, null);
+        if (!cur || !param || !param.time || !param.point || param.point.x < 0 || param.point.y < 0 || !param.seriesData) {
+          hideChartTooltip();
           return;
         }
         const activeSeriesObj = activeSeriesKind === "area" ? areaSeries : candleSeries;
@@ -274,24 +423,24 @@
         if (point) {
           if (activeSeriesKind === "area") {
             const val = typeof point.value === "number" ? point.value : point.close;
-            updateIndexStats(cur, {
+            updateChartTooltip(cur, {
               time: String(param.time),
               open: val,
               high: val,
               low: val,
               close: val
-            });
+            }, param.point);
           } else {
-            updateIndexStats(cur, {
+            updateChartTooltip(cur, {
               time: String(param.time),
               open: point.open,
               high: point.high,
               low: point.low,
               close: point.close
-            });
+            }, param.point);
           }
         } else {
-          updateIndexStats(cur, null);
+          hideChartTooltip();
         }
       });
 
@@ -300,7 +449,7 @@
           if (chart && container) {
             chart.applyOptions({
               width: container.clientWidth,
-              height: container.clientHeight || 300
+              height: container.clientHeight || 380
             });
             chart.timeScale().fitContent();
             window.requestAnimationFrame(drawPeriodLines);
@@ -310,10 +459,11 @@
       }
     }
 
-    const isArea = dataset.chartType === "area" || dataset.category === "rate";
+    const isArea = dataset.chartType === "area" || dataset.category === "policy" || dataset.category === "bond" || dataset.category === "rate";
     activeSeriesKind = isArea ? "area" : "candlestick";
 
     if (isArea) {
+      candleSeries.setData([]);
       candleSeries.applyOptions({ visible: false });
       areaSeries.applyOptions({
         visible: true,
@@ -323,6 +473,7 @@
         return { time: b.time, value: b.close };
       }));
     } else {
+      areaSeries.setData([]);
       areaSeries.applyOptions({ visible: false });
       const decimals = getDecimals(dataset);
       candleSeries.applyOptions({
@@ -332,6 +483,8 @@
       candleSeries.setData(activeBars);
     }
 
+    chart.priceScale("right").applyOptions({ autoScale: true });
+    chart.timeScale().resetTimeScale();
     chart.timeScale().fitContent();
     window.requestAnimationFrame(drawPeriodLines);
   }
@@ -375,15 +528,43 @@
       return;
     }
 
-    tabWrap.innerHTML = filtered.map(function (item, idx) {
-      const label = (item.category === "commodity" || item.category === "fx")
-        ? item.name
-        : (item.country + " " + item.name);
-      const cls = idx === 0 ? "pill is-active" : "pill";
-      return '<button class="' + cls + '" type="button" data-index-key="' + escapeHtml(item.key) + '">' +
-        escapeHtml(label) +
-      "</button>";
-    }).join("");
+    const hasSectors = filtered.some(function (item) { return Boolean(item.sector); });
+    if (hasSectors) {
+      tabWrap.classList.add("has-sectors");
+      const groups = [];
+      const bySector = {};
+      filtered.forEach(function (item, idx) {
+        const sec = item.sector || "기타";
+        if (!bySector[sec]) {
+          bySector[sec] = [];
+          groups.push(sec);
+        }
+        bySector[sec].push({ item: item, isFirst: idx === 0 });
+      });
+      tabWrap.innerHTML = groups.map(function (sec) {
+        const pillsHtml = bySector[sec].map(function (entry) {
+          const label = formatDisplayTitle(entry.item);
+          const cls = entry.isFirst ? "pill is-active" : "pill";
+          return '<button class="' + cls + '" type="button" data-index-key="' + escapeHtml(entry.item.key) + '">' +
+            getFlagHtml(entry.item) +
+            '<span>' + escapeHtml(label) + '</span>' +
+          "</button>";
+        }).join("");
+        return '<div class="sector-group">' +
+          '<span class="sector-label">' + escapeHtml(sec) + '</span>' +
+          '<div class="sector-pills">' + pillsHtml + '</div>' +
+        '</div>';
+      }).join("");
+    } else {
+      tabWrap.classList.remove("has-sectors");
+      tabWrap.innerHTML = filtered.map(function (item, idx) {
+        const label = formatDisplayTitle(item);
+        const cls = idx === 0 ? "pill is-active" : "pill";
+        return '<button class="' + cls + '" type="button" data-index-key="' + escapeHtml(item.key) + '">' +
+          escapeHtml(label) +
+        "</button>";
+      }).join("");
+    }
 
     tabWrap.querySelectorAll(".pill").forEach(function (btn) {
       btn.addEventListener("click", function () {
