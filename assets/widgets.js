@@ -152,14 +152,50 @@
     IS: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#02529c"/><path d="M6.5 0v12M0 6h18" stroke="#fff" stroke-width="2.6"/><path d="M6.5 0v12M0 6h18" stroke="#dc1e35" stroke-width="1.3"/></svg>',
     TR: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#e30a17"/><circle cx="7.5" cy="6" r="2.8" fill="#fff"/><circle cx="8.4" cy="6" r="2.2" fill="#e30a17"/><circle cx="11.4" cy="6" r="0.9" fill="#fff"/></svg>',
     RU: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#fff"/><rect y="4" width="18" height="4" fill="#0039a6"/><rect y="8" width="18" height="4" fill="#d52b1e"/></svg>',
+    IE: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="6" height="12" fill="#169b62"/><rect x="6" width="6" height="12" fill="#fff"/><rect x="12" width="6" height="12" fill="#ff883e"/></svg>',
+    PT: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="7" height="12" fill="#006600"/><rect x="7" width="11" height="12" fill="#ff0000"/><circle cx="7" cy="6" r="2.2" fill="#ffdf00"/></svg>',
+    GR: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#0d5eaf"/><path d="M0 2h18v1.4H0zm0 3h18v1.4H0zm0 3h18v1.4H0z" fill="#fff"/><rect width="7" height="6.5" fill="#0d5eaf"/><path d="M3.5 0v6.5M0 3.25h7" stroke="#fff" stroke-width="1.4"/></svg>',
+    FI: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#fff"/><path d="M6.5 0v12M0 6h18" stroke="#003580" stroke-width="2.4"/></svg>',
+    RS: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#c6363c"/><rect y="4" width="18" height="4" fill="#0c4076"/><rect y="8" width="18" height="4" fill="#fff"/></svg>',
     BR: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#009c3b"/><polygon points="9,1.5 16,6 9,10.5 2,6" fill="#ffdf00"/><circle cx="9" cy="6" r="2.4" fill="#002776"/></svg>',
     CL: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="6" fill="#fff"/><rect y="6" width="18" height="6" fill="#d52b1e"/><rect width="7" height="6" fill="#0039a6"/><circle cx="3.5" cy="3" r="1.2" fill="#fff"/></svg>',
     CO: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="6" fill="#fcd116"/><rect y="6" width="18" height="3" fill="#003893"/><rect y="9" width="18" height="3" fill="#ce1126"/></svg>',
     PE: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="6" height="12" fill="#d91023"/><rect x="6" width="6" height="12" fill="#fff"/><rect x="12" width="6" height="12" fill="#d91023"/></svg>'
   };
 
+  const COMMODITY_ICONS = {
+    CMD_GOLD: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><polygon points="4,6 14,6 16,13 2,13" fill="#f59e0b" stroke="#b45309" stroke-width="1"/><polygon points="5,6 13,6 12,8 6,8" fill="#fde68a"/></svg>',
+    CMD_SILVER: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><polygon points="4,6 14,6 16,13 2,13" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><polygon points="5,6 13,6 12,8 6,8" fill="#f8fafc"/></svg>',
+    CMD_COPPER: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><polygon points="4,6 14,6 16,13 2,13" fill="#d97757" stroke="#9a3412" stroke-width="1"/><polygon points="5,6 13,6 12,8 6,8" fill="#fed7aa"/></svg>',
+    CMD_PLATINUM: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><polygon points="4,5.5 14,5.5 16,12.5 2,12.5" fill="#e2e8f0" stroke="#475569" stroke-width="1"/><line x1="6" y1="8" x2="12" y2="8" stroke="#94a3b8" stroke-width="1.2"/></svg>',
+    CMD_PALLADIUM: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><polygon points="9,2.5 15,6 15,12 9,15.5 3,12 3,6" fill="#94a3b8" stroke="#334155" stroke-width="1"/><polygon points="9,4.5 13,7 9,9.5 5,7" fill="#f1f5f9"/></svg>',
+    CMD_ALUMINUM: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="5" width="13" height="8" rx="1.5" fill="#bae6fd" stroke="#0284c7" stroke-width="1"/><line x1="4.5" y1="7.5" x2="13.5" y2="7.5" stroke="#f0f9ff" stroke-width="1.4"/></svg>',
+    CMD_WTI: '<span class="emoji-ico" aria-hidden="true">🛢️</span>',
+    CMD_BRENT: '<span class="emoji-ico" aria-hidden="true">🛢️</span>',
+    CMD_NATGAS: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2c2.5 3.2 4.5 5.4 4.5 8.5a4.5 4.5 0 0 1-9 0C4.5 7.4 6.5 5.2 9 2z" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/><path d="M9 7.5c1.2 1.5 2 2.6 2 4a2 2 0 0 1-4 0c0-1.4.8-2.5 2-4z" fill="#fef08a"/></svg>',
+    CMD_HEATINGOIL: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.5C9 2.5 14 8 14 11.2a5 5 0 0 1-10 0C4 8 9 2.5 9 2.5z" fill="#fb923c" stroke="#c2410c" stroke-width="1"/><path d="M7.2 12a2 2 0 0 0 3.6 0" stroke="#fef3c7" stroke-width="1.2" fill="none"/></svg>',
+    CMD_GASOLINE: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><rect x="3.5" y="3.5" width="8" height="11.5" rx="1.2" fill="#ef4444" stroke="#991b1b" stroke-width="1"/><rect x="5" y="5.2" width="5" height="3.2" rx="0.5" fill="#fef2f2"/><path d="M11.5 6.5h1.8a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-.8" fill="none" stroke="#991b1b" stroke-width="1.3"/></svg>',
+    CMD_WHEAT: '<span class="emoji-ico" aria-hidden="true">🌾</span>',
+    CMD_CORN: '<span class="emoji-ico" aria-hidden="true">🌽</span>',
+    CMD_SOYBEAN: '<span class="emoji-ico" aria-hidden="true">🫘</span>',
+    CMD_SOYOIL: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.5C9 2.5 13.8 8 13.8 11.2a4.8 4.8 0 0 1-9.6 0C4.2 8 9 2.5 9 2.5z" fill="#eab308" stroke="#a16207" stroke-width="1"/><circle cx="7.4" cy="10.8" r="1" fill="#fef9c3"/></svg>',
+    CMD_SOYMEAL: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 3.5h5l-1 2.2h-3z" fill="#d97706" stroke="#78350f" stroke-width="1"/><rect x="4" y="5.7" width="10" height="9.5" rx="2.5" fill="#fcd34d" stroke="#92400e" stroke-width="1"/><line x1="6.5" y1="9.5" x2="11.5" y2="9.5" stroke="#92400e" stroke-width="1.1"/></svg>',
+    CMD_COFFEE: '<span class="emoji-ico" aria-hidden="true">☕</span>',
+    CMD_SUGAR: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="8.5" width="6" height="6" rx="0.8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><rect x="9" y="8.5" width="6" height="6" rx="0.8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/><rect x="6" y="3.5" width="6" height="5.5" rx="0.8" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/></svg>',
+    CMD_COTTON: '<span class="emoji-ico" aria-hidden="true">☁️</span>',
+    CMD_COCOA: '<span class="emoji-ico" aria-hidden="true">🍫</span>',
+    CMD_CATTLE: '<span class="emoji-ico" aria-hidden="true">🐄</span>',
+    CMD_FEEDER: '<span class="emoji-ico" aria-hidden="true">🐂</span>',
+    CMD_HOGS: '<span class="emoji-ico" aria-hidden="true">🐖</span>',
+    CMD_OATS: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15.5V4" stroke="#b45309" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="6.2" cy="11.5" rx="2.1" ry="1.2" transform="rotate(-30 6.2 11.5)" fill="#fde047" stroke="#a16207" stroke-width="0.9"/><ellipse cx="11.8" cy="11.5" rx="2.1" ry="1.2" transform="rotate(30 11.8 11.5)" fill="#fde047" stroke="#a16207" stroke-width="0.9"/><ellipse cx="6.2" cy="7.5" rx="2.1" ry="1.2" transform="rotate(-30 6.2 7.5)" fill="#fef08a" stroke="#a16207" stroke-width="0.9"/><ellipse cx="11.8" cy="7.5" rx="2.1" ry="1.2" transform="rotate(30 11.8 7.5)" fill="#fef08a" stroke="#a16207" stroke-width="0.9"/><ellipse cx="9" cy="4" rx="1.4" ry="2" fill="#fef08a" stroke="#a16207" stroke-width="0.9"/></svg>',
+    CMD_RICE: '<svg class="cmd-ico" viewBox="0 0 18 18" aria-hidden="true"><ellipse cx="6.5" cy="11" rx="2" ry="3.3" transform="rotate(-22 6.5 11)" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><ellipse cx="11.5" cy="11" rx="2" ry="3.3" transform="rotate(22 11.5 11)" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><ellipse cx="9" cy="6.2" rx="2" ry="3.2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/></svg>',
+    CMD_LUMBER: '<span class="emoji-ico" aria-hidden="true">🪵</span>'
+  };
+
   function getFlagHtml(item) {
     if (!item) return "";
+    if (item.key === "GLOBAL_W1DOW") return '<span class="emoji-ico" aria-hidden="true">🌎</span>';
+    if (item.category === "commodity") return COMMODITY_ICONS[item.key] || "";
     if (item.category !== "equity" && item.category !== "policy" && item.category !== "bond") return "";
     const code = item.globeCode || "";
     return COUNTRY_FLAGS[code] || "";
