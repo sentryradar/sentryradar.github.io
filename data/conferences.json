@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T01:37:51Z",
+  "updated_at": "2026-12-18T06:03:00Z",
   "source": "huggingface/ai-deadlines + official schedules",
   "conferences": [
     {
@@ -81,24 +81,10 @@
       "start": "2027-06-28",
       "end": "2027-06-30",
       "date_text": "2027-06-28 ~ 2027-06-30",
-      "location": "Chicago, USA",
+      "location": "Boston, USA",
       "deadline_date": "",
       "deadline_label": "",
       "link": "https://chil.ahli.cc/"
-    },
-    {
-      "id": "embc27",
-      "title": "EMBC",
-      "year": 2027,
-      "full_name": "IEEE Engineering in Medicine and Biology Society Conference",
-      "field": "Healthcare",
-      "start": "2027-07-11",
-      "end": "2027-07-15",
-      "date_text": "2027-07-11 ~ 2027-07-15",
-      "location": "Singapore",
-      "deadline_date": "",
-      "deadline_label": "",
-      "link": "https://embc.embs.org/2027/"
     },
     {
       "id": "icml27",
@@ -106,13 +92,27 @@
       "year": 2027,
       "full_name": "International Conference on Machine Learning",
       "field": "AI·ML",
-      "start": "2027-07-31",
-      "end": "2027-08-06",
-      "date_text": "2027-07-31 ~ 2027-08-06",
-      "location": "Rio de Janeiro, Brazil",
+      "start": "2027-07-18",
+      "end": "2027-07-24",
+      "date_text": "2027-07-18 ~ 2027-07-24",
+      "location": "Honolulu, Hawaii, USA",
       "deadline_date": "",
       "deadline_label": "",
       "link": "https://icml.cc/"
+    },
+    {
+      "id": "embc27",
+      "title": "EMBC",
+      "year": 2027,
+      "full_name": "IEEE Engineering in Medicine & Biology Conference",
+      "field": "Healthcare",
+      "start": "2027-07-19",
+      "end": "2027-07-23",
+      "date_text": "2027-07-19 ~ 2027-07-23",
+      "location": "Glasgow, UK",
+      "deadline_date": "",
+      "deadline_label": "",
+      "link": "https://embc.embs.org/2027/"
     },
     {
       "id": "mlhc27",
@@ -120,10 +120,10 @@
       "year": 2027,
       "full_name": "Machine Learning for Healthcare Conference",
       "field": "Healthcare",
-      "start": "2027-08-11",
-      "end": "2027-08-13",
-      "date_text": "2027-08-11 ~ 2027-08-13",
-      "location": "Zurich, Switzerland",
+      "start": "2027-08-12",
+      "end": "2027-08-14",
+      "date_text": "2027-08-12 ~ 2027-08-14",
+      "location": "TBA",
       "deadline_date": "",
       "deadline_label": "",
       "link": "https://www.mlforhc.org/"
