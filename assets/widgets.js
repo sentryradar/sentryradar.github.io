@@ -287,13 +287,10 @@
     const tipW = tip.offsetWidth || 170;
     const tipH = tip.offsetHeight || 110;
 
-    let left = pointCoord.x + 16;
-    if (left + tipW > maxRight) {
-      left = pointCoord.x - tipW - 16;
-    }
+    let left = pointCoord.x - tipW * 0.5;
     left = Math.max(8, Math.min(maxRight - tipW, left));
 
-    let top = pointCoord.y - tipH * 0.5;
+    let top = pointCoord.y - tipH - 18;
     top = Math.max(8, Math.min(wrapH - tipH - 32, top));
 
     tip.style.left = Math.round(left) + "px";
@@ -456,6 +453,92 @@
           }
         });
         ro.observe(container);
+      }
+
+      if (!container.dataset.touchBound) {
+        container.dataset.touchBound = "1";
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let isScrubbing = false;
+
+        function scrubAtTouch(touch) {
+          if (!chart || !activeBars.length || !touch) return;
+          const rect = container.getBoundingClientRect();
+          const x = touch.clientX - rect.left;
+          const y = touch.clientY - rect.top;
+          const priceScaleW = chart.priceScale("right").width() || 60;
+          const plotW = Math.max(1, rect.width - priceScaleW);
+          const clampedX = Math.max(0, Math.min(plotW - 1, x));
+
+          let idx = null;
+          const logical = chart.timeScale().coordinateToLogical(clampedX);
+          if (typeof logical === "number" && !Number.isNaN(logical)) {
+            idx = Math.round(logical);
+          }
+          if (idx === null || idx < 0 || idx >= activeBars.length) {
+            idx = Math.round((clampedX / plotW) * (activeBars.length - 1));
+          }
+          idx = Math.max(0, Math.min(activeBars.length - 1, idx));
+
+          const bar = activeBars[idx];
+          const activeSeriesObj = activeSeriesKind === "area" ? areaSeries : candleSeries;
+          if (typeof chart.setCrosshairPosition === "function" && activeSeriesObj) {
+            try {
+              chart.setCrosshairPosition(bar.close, bar.time, activeSeriesObj);
+            } catch (_) {}
+          }
+
+          const barX = chart.timeScale().timeToCoordinate(bar.time);
+          const tipX = typeof barX === "number" && !Number.isNaN(barX) ? barX : clampedX;
+          const cur = chartCache[activeKey];
+          if (cur) {
+            updateChartTooltip(cur, bar, {
+              x: Math.max(8, Math.min(plotW - 8, tipX)),
+              y: Math.max(8, Math.min(rect.height - 28, y))
+            });
+          }
+        }
+
+        function clearTouchScrub() {
+          isScrubbing = false;
+          if (chart && typeof chart.clearCrosshairPosition === "function") {
+            try {
+              chart.clearCrosshairPosition();
+            } catch (_) {}
+          }
+          hideChartTooltip();
+        }
+
+        container.addEventListener("touchstart", function (e) {
+          if (!e.touches || !e.touches.length) return;
+          const t = e.touches[0];
+          touchStartX = t.clientX;
+          touchStartY = t.clientY;
+          isScrubbing = false;
+          scrubAtTouch(t);
+        }, { passive: false });
+
+        container.addEventListener("touchmove", function (e) {
+          if (!e.touches || !e.touches.length) return;
+          const t = e.touches[0];
+          const dx = Math.abs(t.clientX - touchStartX);
+          const dy = Math.abs(t.clientY - touchStartY);
+          if (!isScrubbing) {
+            if (dx > 6 && dx >= dy) {
+              isScrubbing = true;
+            } else if (dy > dx + 8) {
+              hideChartTooltip();
+              return;
+            }
+          }
+          if (isScrubbing || dx >= dy) {
+            e.preventDefault();
+          }
+          scrubAtTouch(t);
+        }, { passive: false });
+
+        container.addEventListener("touchend", clearTouchScrub, { passive: true });
+        container.addEventListener("touchcancel", clearTouchScrub, { passive: true });
       }
     }
 
