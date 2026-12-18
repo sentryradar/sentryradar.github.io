@@ -284,13 +284,13 @@
 
   function drawGraticule(cx, cy, radius, fov, cosCLat, sinCLat, cLon, isDark) {
     ctx.save();
-    ctx.strokeStyle = isDark ? "rgba(148, 163, 184, 0.18)" : "rgba(15, 23, 42, 0.13)";
+    ctx.strokeStyle = isDark ? "rgba(148, 163, 184, 0.18)" : "rgba(30, 41, 59, 0.22)";
     ctx.lineWidth = 1.1;
     ctx.beginPath();
     ctx.arc(cx, cy, radius * 1.01, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = isDark ? "rgba(148, 163, 184, 0.09)" : "rgba(15, 23, 42, 0.07)";
+    ctx.strokeStyle = isDark ? "rgba(148, 163, 184, 0.09)" : "rgba(30, 41, 59, 0.12)";
     ctx.lineWidth = 0.8;
 
     const latLines = [0, 30, -30, 60, -60];
@@ -463,11 +463,12 @@
       const r = baseSize * pt.scale;
       let alpha;
       if (pt.land) {
-        alpha = pt.rz > 0 ? (0.34 + depth * 0.58) : (0.04 + depth * 0.12);
+        const frontA = 0.34 + depth * 0.58;
+        alpha = pt.rz > 0 ? (isDark ? frontA : Math.min(0.95, frontA * 1.25)) : (0.04 + depth * 0.12);
       } else {
-        alpha = pt.rz > 0 ? (0.05 + depth * 0.08) : 0.02;
+        alpha = pt.rz > 0 ? (isDark ? (0.05 + depth * 0.08) : (0.08 + depth * 0.10)) : 0.02;
       }
-      ctx.fillStyle = (isDark ? "rgba(226, 232, 240, " : "rgba(15, 23, 42, ") + alpha.toFixed(3) + ")";
+      ctx.fillStyle = (isDark ? "rgba(226, 232, 240, " : "rgba(30, 41, 59, ") + alpha.toFixed(3) + ")";
       ctx.beginPath();
       ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2);
       ctx.fill();
