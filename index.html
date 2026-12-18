@@ -11,7 +11,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SENTRYRADAR</title>
-  <meta name="description" content="1차 출처 기반으로 미국·한국·일본·중국 거시경제 지표와 글로벌 시장 흐름, 핵심 AI 산업 소식을 정리하는 아카이브입니다." />
+  <meta name="description" content="1차 출처 기반으로 전 세계 주요 거시경제 지표와 글로벌 시장 흐름, 핵심 AI 산업 소식을 정리하는 아카이브입니다." />
   <meta name="google-site-verification" content="DBWVD4ZXvwH9Wdnf1i8bTx7-Q3SNcSdjqMOY_ykIEIY" />
   <link rel="canonical" href="https://sentryradar.github.io/" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -65,12 +65,12 @@
     </nav>  </header>
 
   <main>
-    <section class="hero-stage hero-stage--korea" aria-label="소개 및 아카이브">
-    <canvas class="hero-globe-canvas hero-korea-canvas" id="hero-korea" aria-hidden="true"></canvas>
+    <section class="hero-stage" aria-label="소개 및 아카이브">
+    <canvas class="hero-globe-canvas" id="hero-globe" aria-hidden="true"></canvas>
     <div class="container">
       <h1>과장 없이 1차 자료로 읽는<br />글로벌 거시경제와 시장 동향</h1>
       <p class="lead">
-        SENTRYRADAR는 미국·한국·일본·중국 거시경제 지표와 글로벌 시장 흐름, 핵심 AI 산업 소식을 1차 출처 기준으로 압축 정리하는 독립 리서치 아카이브입니다.
+        SENTRYRADAR는 전 세계 거시경제 지표와 글로벌 시장 흐름, 핵심 AI 산업 소식을 1차 출처 기준으로 압축 정리하는 독립 리서치 아카이브입니다.
       </p>
 
       <section aria-label="아카이브 메뉴">
@@ -79,7 +79,7 @@
             <div><span class="badge badge--macro">거시경제</span></div>
             <h2 class="card-title">주요 거시지표 브리핑</h2>
             <p class="card-desc">
-              미국·한국·일본·중국의 물가, 고용, 금리, 무역 발표를 실제치·예상치·이전치 기준으로 정리하고 환율·채권·증시 영향을 살펴봅니다.
+              전 세계 주요국의 물가, 고용, 금리, 무역 발표를 실제치·예상치·이전치 기준으로 정리하고 환율·채권·증시 영향을 살펴봅니다.
             </p>
             <div class="card-footer">거시경제 아카이브 보기 &rarr;</div>
           </a>
@@ -98,15 +98,17 @@
     </section>
 
     <div class="container home-widgets">
-      <section class="home-section" id="market-chart-section" aria-label="글로벌 대표지수 및 원자재 차트">
+      <section class="home-section" id="market-chart-section" aria-label="글로벌 대표지수 모니터링">
         <div class="widget-card">
           <div class="widget-head">
             <div class="widget-head-top">
               <div class="widget-title-group">
-                <h2 class="widget-title">글로벌 대표지수</h2>
+                <h2 class="widget-title">글로벌 대표지수 모니터링</h2>
                 <div class="market-cat-tabs" id="market-cat-tabs" role="tablist" aria-label="자산 분류 선택">
                   <button class="pill pill--sm is-active" type="button" data-cat="equity">증시 지수</button>
                   <button class="pill pill--sm" type="button" data-cat="commodity">원자재</button>
+                  <button class="pill pill--sm" type="button" data-cat="fx">환율</button>
+                  <button class="pill pill--sm" type="button" data-cat="rate">금리</button>
                 </div>
               </div>
               <div class="range-toggle range-toggle--right" id="range-toggle" role="group" aria-label="차트 기간 선택">
@@ -126,7 +128,7 @@
             <canvas class="chart-month-overlay" id="chart-month-overlay" aria-hidden="true"></canvas>
             <div class="chart-box" id="index-chart-canvas" role="img" aria-label="선택된 대표지수 및 원자재 캔들차트"></div>
           </div>
-          <p class="widget-note">Yahoo Finance 기준 &middot; 영업일 자동 갱신 (1년 이내 일봉 &middot; 3년 이상 주봉)</p>
+          <p class="widget-note">Yahoo Finance &middot; 한국은행 ECOS &middot; 일본 재무성 &middot; ECB &middot; FRED 기준 &middot; 영업일 자동 갱신 (1년 이내 일봉 &middot; 3년 이상 주봉)</p>
         </div>
       </section>
 
@@ -144,7 +146,7 @@
   </footer>
 
   <script src="assets/theme.js"></script>
-  <script src="assets/korea-dots.js"></script>
+  <script src="assets/globe.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js" crossorigin="anonymous"></script>
   <script src="assets/widgets.js"></script>
 </body>

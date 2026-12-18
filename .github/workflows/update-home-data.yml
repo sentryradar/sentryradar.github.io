@@ -22,6 +22,9 @@ jobs:
           python-version: "3.12"
 
       - name: Fetch latest 30-day OHLC and AI conferences
+        env:
+          ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python scripts/update_home_data.py
 
       - name: Commit and push updated data files
