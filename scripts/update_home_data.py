@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import math
 import os
 import re
 import urllib.error
@@ -634,7 +635,9 @@ def _fetch_bis_policy_series(spec: dict[str, Any]) -> tuple[list[dict[str, Any]]
             if not area or not dt_str or not val_str:
                 continue
             try:
-                grouped.setdefault(area, {})[dt_str[:10]] = float(val_str)
+                val = float(val_str)
+                if math.isfinite(val):
+                    grouped.setdefault(area, {})[dt_str[:10]] = val
             except ValueError:
                 continue
         for area, mp in grouped.items():

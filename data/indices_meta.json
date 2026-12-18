@@ -913,8 +913,8 @@
       "globePair": [],
       "last_date": "2026-10-19",
       "last_close": 5.5,
-      "change": NaN,
-      "change_pct": NaN
+      "change": 0.0,
+      "change_pct": 0.0
     },
     {
       "key": "RATE_KR3Y",
