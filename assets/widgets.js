@@ -122,40 +122,29 @@
     return item.name ? (item.country + " " + item.name) : item.country;
   }
 
-  function updateIndexStats(dataset, hoverBar) {
+  function updateIndexStats(dataset) {
     const statsEl = document.getElementById("index-stats");
-    const metaEl = document.getElementById("chart-ohlc-meta");
     if (!statsEl || !dataset) return;
 
     const isPos = dataset.change >= 0;
     const sign = isPos ? "+" : "";
     const deltaClass = isPos ? "delta--up" : "delta--down";
-    const fallbackBars = dataset.daily_bars || dataset.bars || [];
-    const ohlcBar = hoverBar || (activeBars.length ? activeBars[activeBars.length - 1] : fallbackBars[fallbackBars.length - 1]);
-    if (!ohlcBar) return;
-
     const decimals = getDecimals(dataset);
     const isRate = dataset.chartType === "area" || dataset.category === "policy" || dataset.category === "bond" || dataset.category === "rate";
     const titleLabel = formatDisplayTitle(dataset);
 
     if (isRate) {
       const bp = dataset.change * 100;
-      const shownVal = hoverBar ? hoverBar.close : dataset.last_close;
       statsEl.innerHTML =
         '<div class="index-stat-top">' +
           '<div class="index-stat-main">' +
             '<span class="index-name">' + escapeHtml(titleLabel) + '</span>' +
-            '<strong class="index-price">' + formatNum(shownVal, 2) + '%</strong>' +
+            '<strong class="index-price">' + formatNum(dataset.last_close, 2) + '%</strong>' +
             '<span class="index-delta ' + deltaClass + '">' +
               sign + formatNum(dataset.change, 2) + "%p (" + sign + formatNum(bp, 1) + "bp)" +
             '</span>' +
           '</div>' +
         '</div>';
-      if (metaEl) {
-        metaEl.innerHTML =
-          '<span>기준 ' + escapeHtml(ohlcBar.time) + '</span>' +
-          '<span>금리 ' + formatNum(ohlcBar.close, 2) + '%</span>';
-      }
       return;
     }
 
@@ -171,15 +160,56 @@
           '</span>' +
         '</div>' +
       '</div>';
+  }
 
-    if (metaEl) {
-      metaEl.innerHTML =
-        '<span>기준 ' + escapeHtml(ohlcBar.time) + '</span>' +
-        '<span>시 ' + formatNum(ohlcBar.open, decimals) + '</span>' +
-        '<span>고 ' + formatNum(ohlcBar.high, decimals) + '</span>' +
-        '<span>저 ' + formatNum(ohlcBar.low, decimals) + '</span>' +
-        '<span>종 ' + formatNum(ohlcBar.close, decimals) + '</span>';
+  function hideChartTooltip() {
+    const tip = document.getElementById("chart-tooltip");
+    if (tip) tip.style.display = "none";
+  }
+
+  function updateChartTooltip(dataset, bar, pointCoord) {
+    const tip = document.getElementById("chart-tooltip");
+    const wrap = document.querySelector(".chart-wrap");
+    if (!tip || !wrap || !dataset || !bar || !pointCoord) {
+      hideChartTooltip();
+      return;
     }
+
+    const decimals = getDecimals(dataset);
+    const isRate = dataset.chartType === "area" || dataset.category === "policy" || dataset.category === "bond" || dataset.category === "rate";
+    if (isRate) {
+      tip.innerHTML =
+        '<div class="chart-tooltip__date">기준일 ' + escapeHtml(bar.time) + '</div>' +
+        '<div class="chart-tooltip__row"><span>금리</span><strong>' + formatNum(bar.close, 2) + '%</strong></div>';
+    } else {
+      const unitStr = dataset.unit ? " " + escapeHtml(dataset.unit) : "";
+      tip.innerHTML =
+        '<div class="chart-tooltip__date">기준일 ' + escapeHtml(bar.time) + '</div>' +
+        '<div class="chart-tooltip__row"><span>시가</span><strong>' + formatNum(bar.open, decimals) + unitStr + '</strong></div>' +
+        '<div class="chart-tooltip__row"><span>고가</span><strong>' + formatNum(bar.high, decimals) + unitStr + '</strong></div>' +
+        '<div class="chart-tooltip__row"><span>저가</span><strong>' + formatNum(bar.low, decimals) + unitStr + '</strong></div>' +
+        '<div class="chart-tooltip__row"><span>종가</span><strong>' + formatNum(bar.close, decimals) + unitStr + '</strong></div>';
+    }
+
+    tip.style.display = "block";
+    const wrapW = wrap.clientWidth;
+    const wrapH = wrap.clientHeight;
+    const priceScaleW = chart ? (chart.priceScale("right").width() || 60) : 60;
+    const maxRight = Math.max(40, wrapW - priceScaleW - 8);
+    const tipW = tip.offsetWidth || 170;
+    const tipH = tip.offsetHeight || 110;
+
+    let left = pointCoord.x + 16;
+    if (left + tipW > maxRight) {
+      left = pointCoord.x - tipW - 16;
+    }
+    left = Math.max(8, Math.min(maxRight - tipW, left));
+
+    let top = pointCoord.y - tipH * 0.5;
+    top = Math.max(8, Math.min(wrapH - tipH - 32, top));
+
+    tip.style.left = Math.round(left) + "px";
+    tip.style.top = Math.round(top) + "px";
   }
 
   function drawPeriodLines() {
@@ -228,7 +258,8 @@
   function renderChartFromDataset(dataset) {
     activeKey = dataset.key;
     activeBars = getRangeBars(dataset);
-    updateIndexStats(dataset, null);
+    updateIndexStats(dataset);
+    hideChartTooltip();
 
     const container = document.getElementById("index-chart-canvas");
     if (!container) return;
@@ -295,9 +326,8 @@
 
       chart.subscribeCrosshairMove(function (param) {
         const cur = chartCache[activeKey];
-        if (!cur) return;
-        if (!param || !param.time || !param.seriesData) {
-          updateIndexStats(cur, null);
+        if (!cur || !param || !param.time || !param.point || param.point.x < 0 || param.point.y < 0 || !param.seriesData) {
+          hideChartTooltip();
           return;
         }
         const activeSeriesObj = activeSeriesKind === "area" ? areaSeries : candleSeries;
@@ -305,24 +335,24 @@
         if (point) {
           if (activeSeriesKind === "area") {
             const val = typeof point.value === "number" ? point.value : point.close;
-            updateIndexStats(cur, {
+            updateChartTooltip(cur, {
               time: String(param.time),
               open: val,
               high: val,
               low: val,
               close: val
-            });
+            }, param.point);
           } else {
-            updateIndexStats(cur, {
+            updateChartTooltip(cur, {
               time: String(param.time),
               open: point.open,
               high: point.high,
               low: point.low,
               close: point.close
-            });
+            }, param.point);
           }
         } else {
-          updateIndexStats(cur, null);
+          hideChartTooltip();
         }
       });
 

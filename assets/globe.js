@@ -177,6 +177,8 @@
     NL: { lat: 52.37, lon: 4.90, label: "암스테르담" },
     ES: { lat: 40.42, lon: -3.70, label: "마드리드" },
     IT: { lat: 41.90, lon: 12.50, label: "로마" },
+    BE: { lat: 50.85, lon: 4.35, label: "브뤼셀" },
+    AT: { lat: 48.21, lon: 16.37, label: "빈" },
     CH: { lat: 46.95, lon: 7.45, label: "베른" },
     SE: { lat: 59.33, lon: 18.07, label: "스톡홀름" },
     NO: { lat: 59.91, lon: 10.75, label: "오슬로" },
@@ -402,13 +404,13 @@
       const textEl = document.querySelector(".hero-text-col--home");
       const textBottom = textEl ? textEl.offsetHeight + 48 : height * 0.34;
       const availH = Math.max(200, height - textBottom);
-      radius = Math.min(width * 0.42, availH * 0.44, 190);
+      radius = Math.min(width * 0.42, availH * 0.46, 190);
       cx = width * 0.50;
-      cy = textBottom + availH * 0.50;
+      cy = Math.max(textBottom + radius + 4, height - radius - 4);
     } else {
-      radius = Math.min(height * 0.44, width * 0.23, 228);
+      radius = Math.min(height * 0.46, width * 0.23, 224);
       cx = width * 0.73;
-      cy = height * 0.50;
+      cy = height - radius - 4;
     }
     const fov = radius * 3.4;
 
