@@ -47,6 +47,7 @@ INDEX_SPECS: list[dict[str, Any]] = [
     {"key": "CA_TSX", "category": "equity", "sector": "북미", "country": "캐나다", "name": "S&P/TSX", "symbol": "^GSPTSE", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "CA"},
     {"key": "MX_IPC", "category": "equity", "sector": "북미", "country": "멕시코", "name": "IPC", "symbol": "^MXX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "MX"},
     {"key": "EU_STOXX50", "category": "equity", "sector": "유럽", "country": "유로존", "name": "유로 Stoxx 50", "symbol": "^STOXX50E", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "EU"},
+    {"key": "EU_STOXX600", "category": "equity", "sector": "유럽", "country": "유로존", "name": "Stoxx 600", "symbol": "^STOXX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "EU"},
     {"key": "DE_DAX", "category": "equity", "sector": "유럽", "country": "독일", "name": "DAX", "symbol": "^GDAXI", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "DE"},
     {"key": "GB_FTSE", "category": "equity", "sector": "유럽", "country": "영국", "name": "FTSE 100", "symbol": "^FTSE", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "GB"},
     {"key": "FR_CAC40", "category": "equity", "sector": "유럽", "country": "프랑스", "name": "CAC 40", "symbol": "^FCHI", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "FR"},
@@ -57,8 +58,12 @@ INDEX_SPECS: list[dict[str, Any]] = [
     {"key": "SE_OMX30", "category": "equity", "sector": "유럽", "country": "스웨덴", "name": "OMX 30", "symbol": "^OMX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "SE"},
     {"key": "NO_OBX", "category": "equity", "sector": "유럽", "country": "노르웨이", "name": "OBX", "symbol": "OBX.OL", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "NO"},
     {"key": "DK_OMXC25", "category": "equity", "sector": "유럽", "country": "덴마크", "name": "OMXC 25", "symbol": "^OMXC25", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "DK"},
+    {"key": "FI_OMXH25", "category": "equity", "sector": "유럽", "country": "핀란드", "name": "OMXH 25", "symbol": "^OMXH25", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "FI"},
     {"key": "BE_BEL20", "category": "equity", "sector": "유럽", "country": "벨기에", "name": "BEL 20", "symbol": "^BFX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "BE"},
     {"key": "AT_ATX", "category": "equity", "sector": "유럽", "country": "오스트리아", "name": "ATX", "symbol": "^ATX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "AT"},
+    {"key": "IE_ISEQ", "category": "equity", "sector": "유럽", "country": "아일랜드", "name": "ISEQ", "symbol": "^ISEQ", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "IE"},
+    {"key": "PT_PSI20", "category": "equity", "sector": "유럽", "country": "포르투갈", "name": "PSI 20", "symbol": "PSI20.LS", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "PT"},
+    {"key": "GR_GD", "category": "equity", "sector": "유럽", "country": "그리스", "name": "ASE", "symbol": "GD.AT", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "GR"},
     {"key": "TR_BIST100", "category": "equity", "sector": "유럽", "country": "튀르키예", "name": "BIST 100", "symbol": "XU100.IS", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "TR"},
     {"key": "BR_BVSP", "category": "equity", "sector": "남미", "country": "브라질", "name": "보베스파", "symbol": "^BVSP", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "BR"},
 
@@ -77,26 +82,30 @@ INDEX_SPECS: list[dict[str, Any]] = [
     {"key": "CMD_WHEAT", "category": "commodity", "sector": "농축산물", "country": "원자재", "name": "밀", "symbol": "ZW=F", "source": "yahoo", "chartType": "candlestick", "unit": "US¢/bu", "globeMode": "free"},
     {"key": "CMD_CORN", "category": "commodity", "sector": "농축산물", "country": "원자재", "name": "옥수수", "symbol": "ZC=F", "source": "yahoo", "chartType": "candlestick", "unit": "US¢/bu", "globeMode": "free"},
     {"key": "CMD_SOYBEAN", "category": "commodity", "sector": "농축산물", "country": "원자재", "name": "대두", "symbol": "ZS=F", "source": "yahoo", "chartType": "candlestick", "unit": "US¢/bu", "globeMode": "free"},
+    {"key": "CMD_SOYOIL", "category": "commodity", "sector": "농축산물", "country": "원자재", "name": "대두유", "symbol": "ZL=F", "source": "yahoo", "chartType": "candlestick", "unit": "US¢/lb", "globeMode": "free"},
+    {"key": "CMD_SOYMEAL", "category": "commodity", "sector": "농축산물", "country": "원자재", "name": "대두박", "symbol": "ZM=F", "source": "yahoo", "chartType": "candlestick", "unit": "USD/st", "globeMode": "free"},
     {"key": "CMD_COFFEE", "category": "commodity", "sector": "농축산물", "country": "원자재", "name": "커피", "symbol": "KC=F", "source": "yahoo", "chartType": "candlestick", "unit": "US¢/lb", "globeMode": "free"},
     {"key": "CMD_SUGAR", "category": "commodity", "sector": "농축산물", "country": "원자재", "name": "설탕", "symbol": "SB=F", "source": "yahoo", "chartType": "candlestick", "unit": "US¢/lb", "globeMode": "free"},
     {"key": "CMD_COTTON", "category": "commodity", "sector": "농축산물", "country": "원자재", "name": "면화", "symbol": "CT=F", "source": "yahoo", "chartType": "candlestick", "unit": "US¢/lb", "globeMode": "free"},
     {"key": "CMD_COCOA", "category": "commodity", "sector": "농축산물", "country": "원자재", "name": "코코아", "symbol": "CC=F", "source": "yahoo", "chartType": "candlestick", "unit": "USD/t", "globeMode": "free"},
     {"key": "CMD_CATTLE", "category": "commodity", "sector": "농축산물", "country": "원자재", "name": "생우", "symbol": "LE=F", "source": "yahoo", "chartType": "candlestick", "unit": "US¢/lb", "globeMode": "free"},
+    {"key": "CMD_FEEDER", "category": "commodity", "sector": "농축산물", "country": "원자재", "name": "비육우", "symbol": "GF=F", "source": "yahoo", "chartType": "candlestick", "unit": "US¢/lb", "globeMode": "free"},
     {"key": "CMD_HOGS", "category": "commodity", "sector": "농축산물", "country": "원자재", "name": "돈육", "symbol": "HE=F", "source": "yahoo", "chartType": "candlestick", "unit": "US¢/lb", "globeMode": "free"},
     {"key": "CMD_OATS", "category": "commodity", "sector": "농축산물", "country": "원자재", "name": "귀리", "symbol": "ZO=F", "source": "yahoo", "chartType": "candlestick", "unit": "US¢/bu", "globeMode": "free"},
     {"key": "CMD_RICE", "category": "commodity", "sector": "농축산물", "country": "원자재", "name": "쌀", "symbol": "ZR=F", "source": "yahoo", "chartType": "candlestick", "unit": "USD/cwt", "globeMode": "free"},
     {"key": "CMD_LUMBER", "category": "commodity", "sector": "농축산물", "country": "원자재", "name": "목재", "symbol": "LBR=F", "source": "yahoo", "chartType": "candlestick", "unit": "USD/1k bf", "globeMode": "free"},
 
-    # FX (9, DXY -> XX/달러 -> XX/원; 위안/원 excluded)
+    # FX (10: DXY -> 원/달러 -> XX/원 -> XX/달러; 위안/원 via official BOK ECOS 731Y001/D/0000053)
     {"key": "FX_DXY", "category": "fx", "sector": "", "country": "글로벌", "name": "달러 인덱스", "symbol": "DX-Y.NYB", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
-    {"key": "FX_EURUSD", "category": "fx", "sector": "", "country": "환율", "name": "유로/달러", "symbol": "EURUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["EU", "US"]},
-    {"key": "FX_GBPUSD", "category": "fx", "sector": "", "country": "환율", "name": "파운드/달러", "symbol": "GBPUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["GB", "US"]},
-    {"key": "FX_USDJPY", "category": "fx", "sector": "", "country": "환율", "name": "엔/달러", "symbol": "JPY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["US", "JP"]},
-    {"key": "FX_USDCNY", "category": "fx", "sector": "", "country": "환율", "name": "위안/달러", "symbol": "CNY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["US", "CN"]},
     {"key": "FX_USDKRW", "category": "fx", "sector": "", "country": "환율", "name": "원/달러", "symbol": "KRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["US", "KR"]},
     {"key": "FX_JPYKRW", "category": "fx", "sector": "", "country": "환율", "name": "엔/원", "symbol": "JPYKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["JP", "KR"]},
+    {"key": "FX_CNYKRW", "category": "fx", "sector": "", "country": "환율", "name": "위안/원", "symbol": "731Y001/D/0000053", "source": "ecos", "chartType": "area", "unit": "", "globeMode": "pair", "globePair": ["CN", "KR"]},
     {"key": "FX_EURKRW", "category": "fx", "sector": "", "country": "환율", "name": "유로/원", "symbol": "EURKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["EU", "KR"]},
     {"key": "FX_GBPKRW", "category": "fx", "sector": "", "country": "환율", "name": "파운드/원", "symbol": "GBPKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["GB", "KR"]},
+    {"key": "FX_USDJPY", "category": "fx", "sector": "", "country": "환율", "name": "엔/달러", "symbol": "JPY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["US", "JP"]},
+    {"key": "FX_USDCNY", "category": "fx", "sector": "", "country": "환율", "name": "위안/달러", "symbol": "CNY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["US", "CN"]},
+    {"key": "FX_EURUSD", "category": "fx", "sector": "", "country": "환율", "name": "유로/달러", "symbol": "EURUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["EU", "US"]},
+    {"key": "FX_GBPUSD", "category": "fx", "sector": "", "country": "환율", "name": "파운드/달러", "symbol": "GBPUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["GB", "US"]},
 
     # Policy Rates (31 countries via BIS official daily API, 5 sectors: 아시아 / 오세아니아 / 북미 / 유럽 / 남미)
     {"key": "POLICY_KR", "category": "policy", "sector": "아시아", "country": "한국", "name": "", "symbol": "KR", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
@@ -124,6 +133,7 @@ INDEX_SPECS: list[dict[str, Any]] = [
     {"key": "POLICY_HU", "category": "policy", "sector": "유럽", "country": "헝가리", "name": "", "symbol": "HU", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "HU"},
     {"key": "POLICY_RO", "category": "policy", "sector": "유럽", "country": "루마니아", "name": "", "symbol": "RO", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "RO"},
     {"key": "POLICY_IS", "category": "policy", "sector": "유럽", "country": "아이슬란드", "name": "", "symbol": "IS", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "IS"},
+    {"key": "POLICY_RS", "category": "policy", "sector": "유럽", "country": "세르비아", "name": "", "symbol": "RS", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "RS"},
     {"key": "POLICY_TR", "category": "policy", "sector": "유럽", "country": "튀르키예", "name": "", "symbol": "TR", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "TR"},
     {"key": "POLICY_RU", "category": "policy", "sector": "유럽", "country": "러시아", "name": "", "symbol": "RU", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "RU"},
     {"key": "POLICY_BR", "category": "policy", "sector": "남미", "country": "브라질", "name": "", "symbol": "BR", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "BR"},
@@ -131,22 +141,26 @@ INDEX_SPECS: list[dict[str, Any]] = [
     {"key": "POLICY_CO", "category": "policy", "sector": "남미", "country": "콜롬비아", "name": "", "symbol": "CO", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "CO"},
     {"key": "POLICY_PE", "category": "policy", "sector": "남미", "country": "페루", "name": "", "symbol": "PE", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "PE"},
 
-    # Sovereign Bond Yields (16, grouped by country: 한국 3/5/10/30, 미국 3/5/10/30, 일본 2/5/10/30, 유로존 2/5/10/30)
+    # Sovereign Bond Yields (20, grouped by country: 3/5/10/20/30 or 2/5/10/20/30)
     {"key": "RATE_KR3Y", "category": "bond", "sector": "한국", "country": "한국", "name": "3년물", "symbol": "817Y002/D/010200000", "source": "ecos", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
     {"key": "RATE_KR5Y", "category": "bond", "sector": "한국", "country": "한국", "name": "5년물", "symbol": "817Y002/D/010200001", "source": "ecos", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
     {"key": "RATE_KR10Y", "category": "bond", "sector": "한국", "country": "한국", "name": "10년물", "symbol": "817Y002/D/010210000", "source": "ecos", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
+    {"key": "RATE_KR20Y", "category": "bond", "sector": "한국", "country": "한국", "name": "20년물", "symbol": "817Y002/D/010220000", "source": "ecos", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
     {"key": "RATE_KR30Y", "category": "bond", "sector": "한국", "country": "한국", "name": "30년물", "symbol": "817Y002/D/010230000", "source": "ecos", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
     {"key": "RATE_US3Y", "category": "bond", "sector": "미국", "country": "미국", "name": "3년물", "symbol": "DGS3", "source": "fred", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
     {"key": "RATE_US5Y", "category": "bond", "sector": "미국", "country": "미국", "name": "5년물", "symbol": "^FVX", "source": "yahoo", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
     {"key": "RATE_US10Y", "category": "bond", "sector": "미국", "country": "미국", "name": "10년물", "symbol": "^TNX", "source": "yahoo", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
+    {"key": "RATE_US20Y", "category": "bond", "sector": "미국", "country": "미국", "name": "20년물", "symbol": "DGS20", "source": "fred", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
     {"key": "RATE_US30Y", "category": "bond", "sector": "미국", "country": "미국", "name": "30년물", "symbol": "^TYX", "source": "yahoo", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
     {"key": "RATE_JP2Y", "category": "bond", "sector": "일본", "country": "일본", "name": "2년물", "symbol": "2Y", "source": "mof", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "JP"},
     {"key": "RATE_JP5Y", "category": "bond", "sector": "일본", "country": "일본", "name": "5년물", "symbol": "5Y", "source": "mof", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "JP"},
     {"key": "RATE_JP10Y", "category": "bond", "sector": "일본", "country": "일본", "name": "10년물", "symbol": "10Y", "source": "mof", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "JP"},
+    {"key": "RATE_JP20Y", "category": "bond", "sector": "일본", "country": "일본", "name": "20년물", "symbol": "20Y", "source": "mof", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "JP"},
     {"key": "RATE_JP30Y", "category": "bond", "sector": "일본", "country": "일본", "name": "30년물", "symbol": "30Y", "source": "mof", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "JP"},
     {"key": "RATE_EU2Y", "category": "bond", "sector": "유로존", "country": "유로존", "name": "2년물", "symbol": "SR_2Y", "source": "ecb", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "EU"},
     {"key": "RATE_EU5Y", "category": "bond", "sector": "유로존", "country": "유로존", "name": "5년물", "symbol": "SR_5Y", "source": "ecb", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "EU"},
     {"key": "RATE_EU10Y", "category": "bond", "sector": "유로존", "country": "유로존", "name": "10년물", "symbol": "SR_10Y", "source": "ecb", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "EU"},
+    {"key": "RATE_EU20Y", "category": "bond", "sector": "유로존", "country": "유로존", "name": "20년물", "symbol": "SR_20Y", "source": "ecb", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "EU"},
     {"key": "RATE_EU30Y", "category": "bond", "sector": "유로존", "country": "유로존", "name": "30년물", "symbol": "SR_30Y", "source": "ecb", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "EU"},
 ]
 
@@ -644,7 +658,7 @@ def _load_mof_cache() -> dict[str, list[tuple[str, float]]]:
         "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/historical/jgbcme_all.csv",
         "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv",
     )
-    by_tenor: dict[str, dict[str, float]] = {"2Y": {}, "5Y": {}, "10Y": {}, "30Y": {}}
+    by_tenor: dict[str, dict[str, float]] = {"2Y": {}, "5Y": {}, "10Y": {}, "20Y": {}, "30Y": {}}
     for url in urls:
         try:
             text = fetch_text(url, timeout=20)
@@ -659,7 +673,7 @@ def _load_mof_cache() -> dict[str, list[tuple[str, float]]]:
                 upper = [c.strip().upper() for c in row]
                 if "DATE" in upper and "10Y" in upper:
                     for idx, name in enumerate(upper):
-                        if name in ("2Y", "5Y", "10Y", "30Y"):
+                        if name in ("2Y", "5Y", "10Y", "20Y", "30Y"):
                             col_map[name] = idx
                 continue
             raw_date = row[0].strip()
@@ -763,7 +777,7 @@ def _fetch_bis_policy_series(spec: dict[str, Any]) -> tuple[list[dict[str, Any]]
         start_period = (datetime.now(timezone.utc) - timedelta(days=3650)).strftime("%Y-%m-%d")
         url = (
             f"https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/"
-            f"D.KR+JP+CN+IN+HK+ID+MY+TH+PH+AU+NZ+US+CA+MX+XM+GB+CH+SE+NO+DK+PL+CZ+HU+RO+IS+TR+RU+BR+CL+CO+PE"
+            f"D.KR+JP+CN+IN+HK+ID+MY+TH+PH+AU+NZ+US+CA+MX+XM+GB+CH+SE+NO+DK+PL+CZ+HU+RO+IS+RS+TR+RU+BR+CL+CO+PE"
             f"?startPeriod={start_period}&format=csv"
         )
         text = fetch_text(url, timeout=25)
