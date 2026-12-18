@@ -37,7 +37,7 @@
   function getDecimals(dataset) {
     if (!dataset) return 2;
     if (dataset.symbol === "EURUSD=X") return 4;
-    if (dataset.chartType === "area" || dataset.category === "rate") return 2;
+    if (dataset.chartType === "area" || dataset.category === "policy" || dataset.category === "bond" || dataset.category === "rate") return 2;
     return 2;
   }
 
@@ -107,7 +107,7 @@
     if (!ohlcBar) return;
 
     const decimals = getDecimals(dataset);
-    const isRate = dataset.chartType === "area" || dataset.category === "rate";
+    const isRate = dataset.chartType === "area" || dataset.category === "policy" || dataset.category === "bond" || dataset.category === "rate";
     const prefix = (dataset.category === "commodity" || dataset.category === "fx")
       ? ""
       : (escapeHtml(dataset.country) + " ");
@@ -310,7 +310,7 @@
       }
     }
 
-    const isArea = dataset.chartType === "area" || dataset.category === "rate";
+    const isArea = dataset.chartType === "area" || dataset.category === "policy" || dataset.category === "bond" || dataset.category === "rate";
     activeSeriesKind = isArea ? "area" : "candlestick";
 
     if (isArea) {

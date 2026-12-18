@@ -353,9 +353,9 @@
     ctx.clearRect(0, 0, width, height);
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
 
-    const radius = Math.min(104, Math.max(76, Math.min(width, height) * 0.36));
-    const cx = Math.min(width - radius - 22, Math.max(radius + 18, width - 168));
-    const cy = Math.max(radius + 14, Math.min(height - radius - 14, height * 0.50));
+    const radius = Math.min(126, Math.max(92, Math.min(width, height) * 0.42));
+    const cx = Math.min(width - radius - 20, Math.max(radius + 18, width - 175));
+    const cy = Math.max(radius + 12, Math.min(height - radius - 12, height * 0.50));
     const fov = radius * 3.4;
 
     const cosCLat = Math.cos(centerLat);

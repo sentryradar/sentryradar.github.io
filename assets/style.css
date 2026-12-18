@@ -28,8 +28,8 @@
   --switch-icon: #52525b;
   --radius: 10px;
   --radius-sm: 6px;
-  --max-w: 940px;
-  --article-w: 780px;
+  --max-w: 1200px;
+  --article-w: 840px;
   --font-sans: "Pretendard Variable", Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
@@ -336,16 +336,16 @@ code, pre, .mono {
 
 .hero-globe-canvas {
   position: absolute;
-  top: -36px;
+  top: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: min(1020px, 100%);
-  height: calc(100% + 72px);
+  width: min(1200px, 100%);
+  height: 100%;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.84;
-  -webkit-mask-image: radial-gradient(circle at 74% 48%, rgba(0, 0, 0, 0.96) 24%, rgba(0, 0, 0, 0.44) 58%, transparent 82%);
-  mask-image: radial-gradient(circle at 74% 48%, rgba(0, 0, 0, 0.96) 24%, rgba(0, 0, 0, 0.44) 58%, transparent 82%);
+  opacity: 0.88;
+  -webkit-mask-image: radial-gradient(circle at 76% 50%, rgba(0, 0, 0, 0.96) 28%, rgba(0, 0, 0, 0.48) 60%, transparent 84%);
+  mask-image: radial-gradient(circle at 76% 50%, rgba(0, 0, 0, 0.96) 28%, rgba(0, 0, 0, 0.48) 60%, transparent 84%);
 }
 
 .hero-korea-canvas {
@@ -607,12 +607,45 @@ p {
   background: var(--bg);
   color: var(--ink-secondary);
   font-family: var(--font-sans);
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   font-weight: 500;
-  padding: 0.34rem 0.7rem;
-  border-radius: 5px;
+  padding: 0.48rem 0.92rem;
+  border-radius: 6px;
   cursor: pointer;
   transition: all 0.12s ease;
+}
+
+.archive-search-row {
+  margin: 0.75rem 0 1.25rem;
+}
+
+.archive-search-row .search-box {
+  width: 100%;
+  max-width: 100%;
+}
+
+.archive-search-row .search-input {
+  width: 100%;
+}
+
+.badge--official {
+  background: var(--macro-bg);
+  color: var(--macro-fg);
+  border-color: var(--macro-border);
+}
+
+.badge--news {
+  background: var(--ai-bg);
+  color: var(--ai-fg);
+  border-color: var(--ai-border);
+}
+
+.entry-title-orig {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--ink-muted);
+  line-height: 1.45;
 }
 
 .pill:hover {
@@ -1189,8 +1222,8 @@ tr:last-child td {
 }
 
 .pill--sm {
-  padding: 0.22rem 0.52rem;
-  font-size: 0.74rem;
+  padding: 0.36rem 0.72rem;
+  font-size: 0.82rem;
 }
 
 .chart-wrap {
@@ -1201,6 +1234,7 @@ tr:last-child td {
   overflow: hidden;
   background: var(--bg);
   border: 1px solid var(--border);
+  touch-action: pan-y;
 }
 
 .chart-month-overlay {
@@ -1217,6 +1251,7 @@ tr:last-child td {
   z-index: 1;
   width: 100%;
   height: 100%;
+  touch-action: pan-y;
 }
 
 .widget-note {
