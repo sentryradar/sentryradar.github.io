@@ -7,8 +7,8 @@ Apply these standards consistently across `sentryradar.github.io`, `macro`, `ai-
 - Verify all changes on the local preview server (`http://127.0.0.1:4173/`) before merging `develop -> main`.
 
 ## 2. Unified Hero Graphic Standard
-- Every tab (Home, Macro, AI Industry, and future tabs) must place its right-side hero graphic in a 2-column `.hero-grid` (`minmax(0, 1fr) 340px`, `align-items: start`), with `.hero-visual-slot` (`width: 340px; height: 320px;`) flush with the top of `<h1>` and zero overlap with cards or search bars below.
-- Keep the right-side canvas graphic enlarged (`radius ~ 148px` / `boxSize ~ 300px`) and aligned identically across all tabs without clipping.
+- **PC (`> 860px`)**: Use a full-stage background canvas (`.hero-globe-bg`, `width: min(1240px, 100%)`, `height: 100%`, `z-index: 0`, `opacity: 0.72`) inside `.hero-stage--home`, spanning from the top of `<h1>` down to the bottom of the cards/toolbar area (`radius = min(height * 0.44, width * 0.23, 228)`, `cx = width * 0.73`, `cy = height * 0.50`) with translucent glass cards above (`z-index: 1`).
+- **Mobile (`<= 860px`)**: Place the background graphic strictly **below** the hero title and `.lead` text (behind the cards/lower area, `opacity: 0.48`) so hero text remains 100% legible without dot overlap.
 
 ## 3. Unified Layout, Container Width & Pill Buttons
 - PC container max width: `--max-w: 1200px`.

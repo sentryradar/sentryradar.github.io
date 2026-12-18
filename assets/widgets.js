@@ -26,7 +26,7 @@
 
   function getDecimals(dataset) {
     if (!dataset) return 2;
-    if (dataset.symbol === "EURUSD=X") return 4;
+    if (dataset.symbol === "EURUSD=X" || dataset.symbol === "GBPUSD=X") return 4;
     if (dataset.chartType === "area" || dataset.category === "policy" || dataset.category === "bond" || dataset.category === "rate") return 2;
     return 2;
   }
@@ -159,11 +159,13 @@
       return;
     }
 
+    const unitHtml = dataset.unit ? '<span class="index-unit">' + escapeHtml(dataset.unit) + '</span>' : '';
     statsEl.innerHTML =
       '<div class="index-stat-top">' +
         '<div class="index-stat-main">' +
           '<span class="index-name">' + escapeHtml(titleLabel) + '</span>' +
           '<strong class="index-price">' + formatNum(dataset.last_close, decimals) + '</strong>' +
+          unitHtml +
           '<span class="index-delta ' + deltaClass + '">' +
             sign + formatNum(dataset.change, decimals) + " (" + sign + formatNum(dataset.change_pct, 2) + "%)" +
           '</span>' +
@@ -408,13 +410,42 @@
       return;
     }
 
-    tabWrap.innerHTML = filtered.map(function (item, idx) {
-      const label = formatDisplayTitle(item);
-      const cls = idx === 0 ? "pill is-active" : "pill";
-      return '<button class="' + cls + '" type="button" data-index-key="' + escapeHtml(item.key) + '">' +
-        escapeHtml(label) +
-      "</button>";
-    }).join("");
+    const hasSectors = filtered.some(function (item) { return Boolean(item.sector); });
+    if (hasSectors) {
+      tabWrap.classList.add("has-sectors");
+      const groups = [];
+      const bySector = {};
+      filtered.forEach(function (item, idx) {
+        const sec = item.sector || "기타";
+        if (!bySector[sec]) {
+          bySector[sec] = [];
+          groups.push(sec);
+        }
+        bySector[sec].push({ item: item, isFirst: idx === 0 });
+      });
+      tabWrap.innerHTML = groups.map(function (sec) {
+        const pillsHtml = bySector[sec].map(function (entry) {
+          const label = formatDisplayTitle(entry.item);
+          const cls = entry.isFirst ? "pill is-active" : "pill";
+          return '<button class="' + cls + '" type="button" data-index-key="' + escapeHtml(entry.item.key) + '">' +
+            escapeHtml(label) +
+          "</button>";
+        }).join("");
+        return '<div class="sector-group">' +
+          '<span class="sector-label">' + escapeHtml(sec) + '</span>' +
+          '<div class="sector-pills">' + pillsHtml + '</div>' +
+        '</div>';
+      }).join("");
+    } else {
+      tabWrap.classList.remove("has-sectors");
+      tabWrap.innerHTML = filtered.map(function (item, idx) {
+        const label = formatDisplayTitle(item);
+        const cls = idx === 0 ? "pill is-active" : "pill";
+        return '<button class="' + cls + '" type="button" data-index-key="' + escapeHtml(item.key) + '">' +
+          escapeHtml(label) +
+        "</button>";
+      }).join("");
+    }
 
     tabWrap.querySelectorAll(".pill").forEach(function (btn) {
       btn.addEventListener("click", function () {

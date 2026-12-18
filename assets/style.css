@@ -351,7 +351,7 @@ code, pre, .mono {
 
 .hero-text-col--home {
   max-width: 56%;
-  margin-bottom: 2.1rem;
+  margin-bottom: 3.9rem;
 }
 
 .hero-text-col--home .lead {
@@ -362,19 +362,19 @@ code, pre, .mono {
   background: color-mix(in srgb, var(--surface) 78%, transparent);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
-  padding: 1.5rem 1.55rem;
+  padding: 1.15rem 1.35rem;
 }
 
 .home-briefing-card .card-title {
-  margin: 0 0 0.72rem;
-  font-size: 1.42rem;
-  line-height: 1.32;
+  margin: 0 0 0.45rem;
+  font-size: 1.14rem;
+  line-height: 1.35;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
 }
 
 .home-briefing-card .card-desc {
-  margin: 0 0 1.25rem;
+  margin: 0 0 0.85rem;
 }
 
 .hero-grid {
@@ -1295,6 +1295,13 @@ tr:last-child td {
   font-variant-numeric: tabular-nums;
 }
 
+.index-unit {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-left: -0.45rem;
+}
+
 .index-delta {
   font-size: 0.92rem;
   font-weight: 600;
@@ -1389,10 +1396,47 @@ tr:last-child td {
   touch-action: pan-y;
 }
 
+.filter-pills.has-sectors {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sector-group {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: start;
+  gap: 0.55rem;
+}
+
+.sector-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  padding-top: 0.48rem;
+  white-space: nowrap;
+}
+
+.sector-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
 .widget-note {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
   margin: 0.65rem 0 0;
   font-size: 0.78rem;
   color: var(--ink-muted);
+}
+
+.widget-note__right {
+  margin-left: auto;
+  white-space: nowrap;
 }
 
 .conf-grid {
@@ -1556,12 +1600,16 @@ tr:last-child td {
 
   .hero-globe-bg {
     width: 100%;
-    opacity: 0.50;
+    opacity: 0.48;
   }
 
   .hero-text-col--home {
     max-width: 100%;
     margin-bottom: 1.5rem;
+  }
+
+  .lead-br {
+    display: none;
   }
 
   .hero-globe-canvas {
@@ -1601,6 +1649,15 @@ tr:last-child td {
 }
 
 @media (max-width: 640px) {
+  .sector-group {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+
+  .sector-label {
+    padding-top: 0;
+  }
+
   .archive-toolbar .search-input,
   .search-input {
     max-width: none;
