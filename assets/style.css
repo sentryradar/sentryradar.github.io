@@ -1230,8 +1230,8 @@ tr:last-child td {
 .site-footer {
   border-top: 1px solid var(--border);
   padding: 1.75rem 0 2.5rem;
-  font-size: 0.83rem;
-  color: var(--ink-muted);
+  font-size: 0.92rem;
+  color: var(--ink);
 }
 
 .footer-inner {
@@ -1249,7 +1249,36 @@ tr:last-child td {
 }
 
 .footer-links a {
-  color: var(--ink-secondary);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.footer-links a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-disclaimer {
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.81rem;
+  color: var(--ink-muted);
+  line-height: 1.65;
+}
+
+.footer-disclaimer__title {
+  font-weight: 600;
+  margin: 0 0 0.35rem;
+  color: var(--ink-muted);
+}
+
+.footer-disclaimer p {
+  margin: 0 0 0.35rem;
+}
+
+.footer-disclaimer p:last-child {
+  margin-bottom: 0;
 }
 
 
@@ -1267,14 +1296,14 @@ tr:last-child td {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  color: var(--ink-muted);
-  font-size: 0.81rem;
+  color: var(--ink);
+  font-size: 0.88rem;
   font-family: var(--font-mono);
   white-space: nowrap;
 }
 
 .footer-visitors strong {
-  color: var(--ink-secondary);
+  color: var(--ink);
   font-weight: 600;
 }
 
