@@ -6,9 +6,11 @@ Apply these standards consistently across `sentryradar.github.io`, `macro`, `ai-
 - Always create feature branches (`feat/*`, `fix/*`, `docs/*`, `chore/*`) off `develop` and open Pull Requests targeting `develop`.
 - Verify all changes on the local preview server (`http://127.0.0.1:4173/`) before merging `develop -> main`.
 
-## 2. Unified Hero Graphic Standard
-- **PC (`> 860px`)**: Use a full-stage background canvas (`.hero-globe-bg`, `width: min(1240px, 100%)`, `height: 100%`, `z-index: 0`, `opacity: 0.72`) inside `.hero-stage--home`, spanning from the top of `<h1>` down to the bottom of the cards/toolbar area (`radius = min(height * 0.44, width * 0.23, 228)`, `cx = width * 0.73`, `cy = height * 0.50`) with translucent glass cards above (`z-index: 1`).
-- **Mobile (`<= 860px`)**: Place the background graphic strictly **below** the hero title and `.lead` text (behind the cards/lower area, `opacity: 0.48`) so hero text remains 100% legible without dot overlap.
+## 2. Unified Header, Page Transitions & Hero Graphic Standard
+- **2-Row Header**: Top row has `SENTRYRADAR` logo (left) + theme switch (right); second row directly underneath has `거시경제 | AI 산업` (`.header-subnav`). Keep `운영 원칙` in footer only, not top navigation.
+- **Page Transitions**: Enable `@view-transition { navigation: auto; }` with smooth crossfade/slide and JS fallback for older browsers.
+- **PC (`> 860px`)**: Use a full-stage background canvas (`.hero-globe-bg`, `width: min(1240px, 100%)`, `height: 100%`, `z-index: 0`, `opacity: 0.72`) inside `.hero-stage--home`, aligned vertically with the hero stage (`radius = min(height * 0.46, width * 0.22, 195)`, `cx = width * 0.75`, `cy = height * 0.50`).
+- **Mobile (`<= 860px`)**: Place the background graphic strictly **below** the hero title and `.lead` text (`opacity: 0.48`) so hero text remains 100% legible without dot overlap.
 
 ## 3. Unified Layout, Container Width & Pill Buttons
 - PC container max width: `--max-w: 1200px`.
