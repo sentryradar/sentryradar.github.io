@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="stylesheet" href="assets/style.css?v=20261218c" />
+  <link rel="stylesheet" href="assets/style.css?v=20261218d" />
   <script>
     (function(){
       try {
@@ -65,25 +65,17 @@
     </nav>  </header>
 
   <main>
-    <section class="hero-stage hero-stage--sub" aria-label="소개">
-      <div class="container hero-grid">
-        <div class="hero-text-col">
+    <section class="hero-stage hero-stage--home" aria-label="소개 및 브리핑 메뉴">
+      <canvas class="hero-globe-bg" id="hero-globe" aria-hidden="true"></canvas>
+      <div class="container hero-home-content">
+        <div class="hero-text-col hero-text-col--home">
           <h1>과장 없이 1차 자료로 읽는<br />글로벌 거시경제와 시장 동향</h1>
           <p class="lead">
             SENTRYRADAR는 전 세계 거시경제 지표와 글로벌 시장 흐름, 핵심 AI 산업 소식을 1차 출처 기준으로 압축 정리하는 독립 리서치 브리핑입니다.
           </p>
         </div>
-        <div class="hero-visual-slot">
-          <canvas class="hero-visual-canvas" id="hero-globe" aria-hidden="true"></canvas>
-        </div>
-      </div>
-    </section>
-
-    <div class="container">
-      <section aria-label="브리핑 메뉴">
-        <div class="grid-2">
-          <a class="card card--link" href="https://sentryradar.github.io/macro/">
-            <div><span class="badge badge--macro">거시경제</span></div>
+        <div class="grid-2 home-briefing-cards" aria-label="브리핑 메뉴">
+          <a class="card card--link home-briefing-card" href="https://sentryradar.github.io/macro/">
             <h2 class="card-title">주요 거시지표 브리핑</h2>
             <p class="card-desc">
               전 세계 주요국의 물가, 고용, 금리, 무역 발표를 실제치·예상치·이전치 기준으로 정리하고 환율·채권·증시 영향을 살펴봅니다.
@@ -91,8 +83,7 @@
             <div class="card-footer">거시경제 브리핑 보기 &rarr;</div>
           </a>
 
-          <a class="card card--link" href="https://sentryradar.github.io/ai-news/">
-            <div><span class="badge badge--ai">AI 산업</span></div>
+          <a class="card card--link home-briefing-card" href="https://sentryradar.github.io/ai-news/">
             <h2 class="card-title">프론티어 AI 산업 브리핑</h2>
             <p class="card-desc">
               주요 AI 연구소의 새 모델, 추론·에이전트 기술과 컴퓨트 인프라 소식을 1차 출처 기준으로 간결하게 정리합니다.
@@ -100,8 +91,8 @@
             <div class="card-footer">AI 산업 브리핑 보기 &rarr;</div>
           </a>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
 
     <div class="container home-widgets">
       <section class="home-section" id="market-chart-section" aria-label="글로벌 대표지수 모니터링">
@@ -158,8 +149,8 @@
   </footer>
 
   <script src="assets/theme.js"></script>
-  <script src="assets/globe.js?v=20261218c"></script>
+  <script src="assets/globe.js?v=20261218d"></script>
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js" crossorigin="anonymous"></script>
-  <script src="assets/widgets.js?v=20261218c"></script>
+  <script src="assets/widgets.js?v=20261218d"></script>
 </body>
 </html>

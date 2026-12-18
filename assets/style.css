@@ -324,6 +324,59 @@ code, pre, .mono {
   margin-bottom: 0.75rem;
 }
 
+.hero-stage--home {
+  position: relative;
+  overflow: hidden;
+  margin-top: -2.5rem;
+  padding-top: 2.5rem;
+  padding-bottom: 1.25rem;
+}
+
+.hero-globe-bg {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1240px, 100%);
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.72;
+}
+
+.hero-home-content {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-text-col--home {
+  max-width: 56%;
+  margin-bottom: 2.1rem;
+}
+
+.hero-text-col--home .lead {
+  margin-bottom: 0;
+}
+
+.home-briefing-card {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  padding: 1.5rem 1.55rem;
+}
+
+.home-briefing-card .card-title {
+  margin: 0 0 0.72rem;
+  font-size: 1.42rem;
+  line-height: 1.32;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.home-briefing-card .card-desc {
+  margin: 0 0 1.25rem;
+}
+
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
@@ -1499,6 +1552,16 @@ tr:last-child td {
   .hero-visual-slot {
     width: 100%;
     height: 220px;
+  }
+
+  .hero-globe-bg {
+    width: 100%;
+    opacity: 0.50;
+  }
+
+  .hero-text-col--home {
+    max-width: 100%;
+    margin-bottom: 1.5rem;
   }
 
   .hero-globe-canvas {
