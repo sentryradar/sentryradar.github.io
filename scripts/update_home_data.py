@@ -25,6 +25,7 @@ INDEX_SPECS: list[dict[str, Any]] = [
     # Equity (27, Korea first, KR_KOSPI default)
     {"key": "KR_KOSPI", "category": "equity", "country": "한국", "name": "코스피", "symbol": "^KS11", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "KR"},
     {"key": "KR_KOSDAQ", "category": "equity", "country": "한국", "name": "코스닥", "symbol": "^KQ11", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "KR"},
+    {"key": "GLOBAL_W1DOW", "category": "equity", "country": "글로벌", "name": "다우존스 글로벌", "symbol": "^W1DOW", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "free"},
     {"key": "US_SP500", "category": "equity", "country": "미국", "name": "S&P 500", "symbol": "^GSPC", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
     {"key": "US_NDX", "category": "equity", "country": "미국", "name": "나스닥 100", "symbol": "^NDX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
     {"key": "US_DOW", "category": "equity", "country": "미국", "name": "다우", "symbol": "^DJI", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
@@ -75,31 +76,36 @@ INDEX_SPECS: list[dict[str, Any]] = [
     {"key": "FX_EURKRW", "category": "fx", "country": "환율", "name": "유로/원", "symbol": "EURKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["EU", "KR"]},
 
     # Policy Rates (10 countries via BIS official daily API, Korea first)
-    {"key": "POLICY_KR", "category": "policy", "country": "한국", "name": "기준금리", "symbol": "KR", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
-    {"key": "POLICY_US", "category": "policy", "country": "미국", "name": "기준금리", "symbol": "US", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
-    {"key": "POLICY_EU", "category": "policy", "country": "유로존", "name": "기준금리", "symbol": "XM", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "EU"},
-    {"key": "POLICY_JP", "category": "policy", "country": "일본", "name": "기준금리", "symbol": "JP", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "JP"},
-    {"key": "POLICY_GB", "category": "policy", "country": "영국", "name": "기준금리", "symbol": "GB", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "GB"},
-    {"key": "POLICY_CN", "category": "policy", "country": "중국", "name": "기준금리", "symbol": "CN", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "CN"},
-    {"key": "POLICY_CA", "category": "policy", "country": "캐나다", "name": "기준금리", "symbol": "CA", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "CA"},
-    {"key": "POLICY_AU", "category": "policy", "country": "호주", "name": "기준금리", "symbol": "AU", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "AU"},
-    {"key": "POLICY_BR", "category": "policy", "country": "브라질", "name": "기준금리", "symbol": "BR", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "BR"},
-    {"key": "POLICY_IN", "category": "policy", "country": "인도", "name": "기준금리", "symbol": "IN", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "IN"},
+    {"key": "POLICY_KR", "category": "policy", "country": "한국", "name": "", "symbol": "KR", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
+    {"key": "POLICY_US", "category": "policy", "country": "미국", "name": "", "symbol": "US", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
+    {"key": "POLICY_EU", "category": "policy", "country": "유로존", "name": "", "symbol": "XM", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "EU"},
+    {"key": "POLICY_JP", "category": "policy", "country": "일본", "name": "", "symbol": "JP", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "JP"},
+    {"key": "POLICY_GB", "category": "policy", "country": "영국", "name": "", "symbol": "GB", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "GB"},
+    {"key": "POLICY_CN", "category": "policy", "country": "중국", "name": "", "symbol": "CN", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "CN"},
+    {"key": "POLICY_CA", "category": "policy", "country": "캐나다", "name": "", "symbol": "CA", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "CA"},
+    {"key": "POLICY_AU", "category": "policy", "country": "호주", "name": "", "symbol": "AU", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "AU"},
+    {"key": "POLICY_BR", "category": "policy", "country": "브라질", "name": "", "symbol": "BR", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "BR"},
+    {"key": "POLICY_IN", "category": "policy", "country": "인도", "name": "", "symbol": "IN", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "IN"},
 
-    # Sovereign Bond Yields (13, Korea first, area chart in %)
-    {"key": "RATE_KR3Y", "category": "bond", "country": "한국", "name": "국고채 3년", "symbol": "817Y002/D/010200000", "source": "ecos", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
-    {"key": "RATE_KR10Y", "category": "bond", "country": "한국", "name": "국고채 10년", "symbol": "817Y002/D/010210000", "source": "ecos", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
-    {"key": "RATE_US10Y", "category": "bond", "country": "미국", "name": "국채 10년", "symbol": "^TNX", "source": "yahoo", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
-    {"key": "RATE_US5Y", "category": "bond", "country": "미국", "name": "국채 5년", "symbol": "^FVX", "source": "yahoo", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
-    {"key": "RATE_US30Y", "category": "bond", "country": "미국", "name": "국채 30년", "symbol": "^TYX", "source": "yahoo", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
-    {"key": "RATE_US3M", "category": "bond", "country": "미국", "name": "국채 3개월", "symbol": "^IRX", "source": "yahoo", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
-    {"key": "RATE_JP10Y", "category": "bond", "country": "일본", "name": "국채 10년", "symbol": "10Y", "source": "mof", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "JP"},
-    {"key": "RATE_JP2Y", "category": "bond", "country": "일본", "name": "국채 2년", "symbol": "2Y", "source": "mof", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "JP"},
-    {"key": "RATE_JP30Y", "category": "bond", "country": "일본", "name": "국채 30년", "symbol": "30Y", "source": "mof", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "JP"},
-    {"key": "RATE_EU10Y", "category": "bond", "country": "유로존", "name": "국채 10년", "symbol": "SR_10Y", "source": "ecb", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "EU"},
-    {"key": "RATE_EU2Y", "category": "bond", "country": "유로존", "name": "국채 2년", "symbol": "SR_2Y", "source": "ecb", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "EU"},
-    {"key": "RATE_DE10Y", "category": "bond", "country": "독일", "name": "국채 10년", "symbol": "IRLTLT01DEM156N", "source": "fred", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "DE"},
-    {"key": "RATE_GB10Y", "category": "bond", "country": "영국", "name": "국채 10년", "symbol": "IRLTLT01GBM156N", "source": "fred", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "GB"},
+    # Sovereign Bond Yields (ordered per country as (2)3/5/10/30)
+    {"key": "RATE_KR3Y", "category": "bond", "country": "한국", "name": "3년", "symbol": "817Y002/D/010200000", "source": "ecos", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
+    {"key": "RATE_KR5Y", "category": "bond", "country": "한국", "name": "5년", "symbol": "817Y002/D/010200001", "source": "ecos", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
+    {"key": "RATE_KR10Y", "category": "bond", "country": "한국", "name": "10년", "symbol": "817Y002/D/010210000", "source": "ecos", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
+    {"key": "RATE_KR30Y", "category": "bond", "country": "한국", "name": "30년", "symbol": "817Y002/D/010230000", "source": "ecos", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
+    {"key": "RATE_US2Y", "category": "bond", "country": "미국", "name": "2년", "symbol": "DGS2", "source": "fred", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
+    {"key": "RATE_US5Y", "category": "bond", "country": "미국", "name": "5년", "symbol": "^FVX", "source": "yahoo", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
+    {"key": "RATE_US10Y", "category": "bond", "country": "미국", "name": "10년", "symbol": "^TNX", "source": "yahoo", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
+    {"key": "RATE_US30Y", "category": "bond", "country": "미국", "name": "30년", "symbol": "^TYX", "source": "yahoo", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
+    {"key": "RATE_JP2Y", "category": "bond", "country": "일본", "name": "2년", "symbol": "2Y", "source": "mof", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "JP"},
+    {"key": "RATE_JP5Y", "category": "bond", "country": "일본", "name": "5년", "symbol": "5Y", "source": "mof", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "JP"},
+    {"key": "RATE_JP10Y", "category": "bond", "country": "일본", "name": "10년", "symbol": "10Y", "source": "mof", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "JP"},
+    {"key": "RATE_JP30Y", "category": "bond", "country": "일본", "name": "30년", "symbol": "30Y", "source": "mof", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "JP"},
+    {"key": "RATE_EU2Y", "category": "bond", "country": "유로존", "name": "2년", "symbol": "SR_2Y", "source": "ecb", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "EU"},
+    {"key": "RATE_EU5Y", "category": "bond", "country": "유로존", "name": "5년", "symbol": "SR_5Y", "source": "ecb", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "EU"},
+    {"key": "RATE_EU10Y", "category": "bond", "country": "유로존", "name": "10년", "symbol": "SR_10Y", "source": "ecb", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "EU"},
+    {"key": "RATE_EU30Y", "category": "bond", "country": "유로존", "name": "30년", "symbol": "SR_30Y", "source": "ecb", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "EU"},
+    {"key": "RATE_DE10Y", "category": "bond", "country": "독일", "name": "10년", "symbol": "IRLTLT01DEM156N", "source": "fred", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "DE"},
+    {"key": "RATE_GB10Y", "category": "bond", "country": "영국", "name": "10년", "symbol": "IRLTLT01GBM156N", "source": "fred", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "GB"},
 ]
 
 DEADLINE_SLUGS: tuple[str, ...] = (
@@ -517,7 +523,7 @@ def _load_mof_cache() -> dict[str, list[tuple[str, float]]]:
         "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/historical/jgbcme_all.csv",
         "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv",
     )
-    by_tenor: dict[str, dict[str, float]] = {"2Y": {}, "10Y": {}, "30Y": {}}
+    by_tenor: dict[str, dict[str, float]] = {"2Y": {}, "5Y": {}, "10Y": {}, "30Y": {}}
     for url in urls:
         try:
             text = fetch_text(url, timeout=20)
@@ -532,7 +538,7 @@ def _load_mof_cache() -> dict[str, list[tuple[str, float]]]:
                 upper = [c.strip().upper() for c in row]
                 if "DATE" in upper and "10Y" in upper:
                     for idx, name in enumerate(upper):
-                        if name in ("2Y", "10Y", "30Y"):
+                        if name in ("2Y", "5Y", "10Y", "30Y"):
                             col_map[name] = idx
                 continue
             raw_date = row[0].strip()
@@ -648,21 +654,30 @@ def _fetch_bis_policy_series(spec: dict[str, Any]) -> tuple[list[dict[str, Any]]
 
 
 def fetch_symbol_dataset(spec: dict[str, Any]) -> dict[str, Any]:
-    """Fetch daily and weekly bars from Yahoo, ECOS, MOF, ECB, FRED, or BIS."""
+    """Fetch daily, 10y weekly, and max monthly bars from Yahoo, ECOS, MOF, ECB, FRED, or BIS."""
     source = spec.get("source", "yahoo")
+    monthly_bars: list[dict[str, Any]] = []
     if source == "yahoo":
         daily_bars = _parse_chart_bars(spec, "1y", "1d")[-265:]
-        weekly_bars = _parse_chart_bars(spec, "max", "1wk")
+        weekly_bars = _parse_chart_bars(spec, "10y", "1wk")
+        monthly_bars = _parse_chart_bars(spec, "max", "1mo")
+        if daily_bars and (not monthly_bars or daily_bars[-1]["time"] > monthly_bars[-1]["time"]):
+            monthly_bars.append(daily_bars[-1])
     elif source == "ecos":
         daily_bars, weekly_bars = _fetch_ecos_series(spec)
+        monthly_bars = weekly_bars
     elif source == "mof":
         daily_bars, weekly_bars = _fetch_mof_series(spec)
+        monthly_bars = weekly_bars
     elif source == "ecb":
         daily_bars, weekly_bars = _fetch_ecb_series(spec)
+        monthly_bars = weekly_bars
     elif source == "fred":
         daily_bars, weekly_bars = _fetch_fred_series(spec)
+        monthly_bars = weekly_bars
     elif source == "bis":
         daily_bars, weekly_bars = _fetch_bis_policy_series(spec)
+        monthly_bars = weekly_bars
     else:
         raise ValueError(f"Unsupported source: {source}")
 
@@ -692,6 +707,7 @@ def fetch_symbol_dataset(spec: dict[str, Any]) -> dict[str, Any]:
         "change_pct": change_pct,
         "daily_bars": daily_bars,
         "weekly_bars": weekly_bars,
+        "monthly_bars": monthly_bars,
     }
 
 
