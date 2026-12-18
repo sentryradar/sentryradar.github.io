@@ -1,8 +1,11 @@
-"""Fetch 15 global indices & commodities (1y daily + max weekly) and AI conferences."""
+"""Fetch 62 global indices, commodities, FX, and sovereign rates + AI conferences."""
 
 from __future__ import annotations
 
+import csv
+import io
 import json
+import os
 import re
 import urllib.error
 import urllib.parse
@@ -17,22 +20,76 @@ INDICES_DIR = DATA_DIR / "indices"
 INDICES_META_PATH = DATA_DIR / "indices_meta.json"
 CONFERENCES_PATH = DATA_DIR / "conferences.json"
 
-INDEX_SPECS: list[dict[str, str]] = [
-    {"key": "US_SP500", "category": "equity", "country": "미국", "name": "S&P 500", "symbol": "^GSPC"},
-    {"key": "US_NASDAQ", "category": "equity", "country": "미국", "name": "나스닥", "symbol": "^IXIC"},
-    {"key": "US_DOW", "category": "equity", "country": "미국", "name": "다우", "symbol": "^DJI"},
-    {"key": "US_RUT", "category": "equity", "country": "미국", "name": "러셀 2000", "symbol": "^RUT"},
-    {"key": "US_SOX", "category": "equity", "country": "미국", "name": "필라델피아 반도체", "symbol": "^SOX"},
-    {"key": "US_VIX", "category": "equity", "country": "미국", "name": "VIX", "symbol": "^VIX"},
-    {"key": "KR_KOSPI", "category": "equity", "country": "한국", "name": "코스피", "symbol": "^KS11"},
-    {"key": "KR_KOSDAQ", "category": "equity", "country": "한국", "name": "코스닥", "symbol": "^KQ11"},
-    {"key": "JP_N225", "category": "equity", "country": "일본", "name": "니케이 225", "symbol": "^N225"},
-    {"key": "CN_SSE", "category": "equity", "country": "중국", "name": "상하이종합", "symbol": "000001.SS"},
-    {"key": "CMD_GOLD", "category": "commodity", "country": "원자재", "name": "금", "symbol": "GC=F"},
-    {"key": "CMD_SILVER", "category": "commodity", "country": "원자재", "name": "은", "symbol": "SI=F"},
-    {"key": "CMD_COPPER", "category": "commodity", "country": "원자재", "name": "구리", "symbol": "HG=F"},
-    {"key": "CMD_WTI", "category": "commodity", "country": "원자재", "name": "WTI", "symbol": "CL=F"},
-    {"key": "CMD_BRENT", "category": "commodity", "country": "원자재", "name": "브렌트유", "symbol": "BZ=F"},
+INDEX_SPECS: list[dict[str, Any]] = [
+    # Equity (27, Korea first, KR_KOSPI default)
+    {"key": "KR_KOSPI", "category": "equity", "country": "한국", "name": "코스피", "symbol": "^KS11", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "KR"},
+    {"key": "KR_KOSDAQ", "category": "equity", "country": "한국", "name": "코스닥", "symbol": "^KQ11", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "KR"},
+    {"key": "US_SP500", "category": "equity", "country": "미국", "name": "S&P 500", "symbol": "^GSPC", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
+    {"key": "US_NDX", "category": "equity", "country": "미국", "name": "나스닥 100", "symbol": "^NDX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
+    {"key": "US_DOW", "category": "equity", "country": "미국", "name": "다우", "symbol": "^DJI", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
+    {"key": "US_RUT", "category": "equity", "country": "미국", "name": "러셀 2000", "symbol": "^RUT", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
+    {"key": "US_SOX", "category": "equity", "country": "미국", "name": "필라델피아 반도체", "symbol": "^SOX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
+    {"key": "US_VIX", "category": "equity", "country": "미국", "name": "VIX", "symbol": "^VIX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
+    {"key": "JP_N225", "category": "equity", "country": "일본", "name": "니케이 225", "symbol": "^N225", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "JP"},
+    {"key": "CN_SSE", "category": "equity", "country": "중국", "name": "상하이종합", "symbol": "000001.SS", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "CN"},
+    {"key": "CN_SZSE", "category": "equity", "country": "중국", "name": "선전성분", "symbol": "399001.SZ", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "CN"},
+    {"key": "HK_HSI", "category": "equity", "country": "홍콩", "name": "항셍", "symbol": "^HSI", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "HK"},
+    {"key": "TW_TWII", "category": "equity", "country": "대만", "name": "가권", "symbol": "^TWII", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "TW"},
+    {"key": "IN_NIFTY", "category": "equity", "country": "인도", "name": "Nifty 50", "symbol": "^NSEI", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "IN"},
+    {"key": "AU_ASX200", "category": "equity", "country": "호주", "name": "ASX 200", "symbol": "^AXJO", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "AU"},
+    {"key": "SG_STI", "category": "equity", "country": "싱가포르", "name": "STI", "symbol": "^STI", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "SG"},
+    {"key": "ID_IDX", "category": "equity", "country": "인도네시아", "name": "IDX", "symbol": "^JKSE", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "ID"},
+    {"key": "MY_KLCI", "category": "equity", "country": "말레이시아", "name": "KLCI", "symbol": "^KLSE", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "MY"},
+    {"key": "EU_STOXX50", "category": "equity", "country": "유로존", "name": "유로 Stoxx 50", "symbol": "^STOXX50E", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "EU"},
+    {"key": "DE_DAX", "category": "equity", "country": "독일", "name": "DAX", "symbol": "^GDAXI", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "DE"},
+    {"key": "GB_FTSE", "category": "equity", "country": "영국", "name": "FTSE 100", "symbol": "^FTSE", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "GB"},
+    {"key": "FR_CAC40", "category": "equity", "country": "프랑스", "name": "CAC 40", "symbol": "^FCHI", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "FR"},
+    {"key": "NL_AEX", "category": "equity", "country": "네덜란드", "name": "AEX", "symbol": "^AEX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "NL"},
+    {"key": "ES_IBEX", "category": "equity", "country": "스페인", "name": "IBEX 35", "symbol": "^IBEX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "ES"},
+    {"key": "IT_MIB", "category": "equity", "country": "이탈리아", "name": "FTSE MIB", "symbol": "FTSEMIB.MI", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "IT"},
+    {"key": "BR_BVSP", "category": "equity", "country": "브라질", "name": "보베스파", "symbol": "^BVSP", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "BR"},
+    {"key": "CA_TSX", "category": "equity", "country": "캐나다", "name": "S&P/TSX", "symbol": "^GSPTSE", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "CA"},
+
+    # Commodity (12, free-rotating globe)
+    {"key": "CMD_GOLD", "category": "commodity", "country": "원자재", "name": "금", "symbol": "GC=F", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "free"},
+    {"key": "CMD_SILVER", "category": "commodity", "country": "원자재", "name": "은", "symbol": "SI=F", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "free"},
+    {"key": "CMD_COPPER", "category": "commodity", "country": "원자재", "name": "구리", "symbol": "HG=F", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "free"},
+    {"key": "CMD_WTI", "category": "commodity", "country": "원자재", "name": "WTI", "symbol": "CL=F", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "free"},
+    {"key": "CMD_BRENT", "category": "commodity", "country": "원자재", "name": "브렌트유", "symbol": "BZ=F", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "free"},
+    {"key": "CMD_NATGAS", "category": "commodity", "country": "원자재", "name": "천연가스", "symbol": "NG=F", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "free"},
+    {"key": "CMD_PLATINUM", "category": "commodity", "country": "원자재", "name": "백금", "symbol": "PL=F", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "free"},
+    {"key": "CMD_PALLADIUM", "category": "commodity", "country": "원자재", "name": "팔라듐", "symbol": "PA=F", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "free"},
+    {"key": "CMD_WHEAT", "category": "commodity", "country": "원자재", "name": "밀", "symbol": "ZW=F", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "free"},
+    {"key": "CMD_CORN", "category": "commodity", "country": "원자재", "name": "옥수수", "symbol": "ZC=F", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "free"},
+    {"key": "CMD_SOYBEAN", "category": "commodity", "country": "원자재", "name": "대두", "symbol": "ZS=F", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "free"},
+    {"key": "CMD_COFFEE", "category": "commodity", "country": "원자재", "name": "커피", "symbol": "KC=F", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "free"},
+
+    # FX (7, 2-country great-circle arc or US pin for DXY)
+    {"key": "FX_DXY", "category": "fx", "country": "글로벌", "name": "달러 인덱스", "symbol": "DX-Y.NYB", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
+    {"key": "FX_USDKRW", "category": "fx", "country": "환율", "name": "원/달러", "symbol": "KRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["US", "KR"]},
+    {"key": "FX_USDJPY", "category": "fx", "country": "환율", "name": "엔/달러", "symbol": "JPY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["US", "JP"]},
+    {"key": "FX_USDCNY", "category": "fx", "country": "환율", "name": "위안/달러", "symbol": "CNY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["US", "CN"]},
+    {"key": "FX_EURUSD", "category": "fx", "country": "환율", "name": "유로/달러", "symbol": "EURUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["EU", "US"]},
+    {"key": "FX_JPYKRW", "category": "fx", "country": "환율", "name": "엔/원", "symbol": "JPYKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["JP", "KR"]},
+    {"key": "FX_EURKRW", "category": "fx", "country": "환율", "name": "유로/원", "symbol": "EURKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["EU", "KR"]},
+
+    # Rates (16, Korea first, area chart in %)
+    {"key": "RATE_KR3Y", "category": "rate", "country": "한국", "name": "국고채 3년", "symbol": "817Y002/D/010200000", "source": "ecos", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
+    {"key": "RATE_KR10Y", "category": "rate", "country": "한국", "name": "국고채 10년", "symbol": "817Y002/D/010210000", "source": "ecos", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
+    {"key": "RATE_KRBASE", "category": "rate", "country": "한국", "name": "기준금리", "symbol": "722Y001/M/0101000", "source": "ecos", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
+    {"key": "RATE_US10Y", "category": "rate", "country": "미국", "name": "국채 10년", "symbol": "^TNX", "source": "yahoo", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
+    {"key": "RATE_US2Y", "category": "rate", "country": "미국", "name": "국채 2년", "symbol": "2YY=F", "source": "yahoo", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
+    {"key": "RATE_US5Y", "category": "rate", "country": "미국", "name": "국채 5년", "symbol": "^FVX", "source": "yahoo", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
+    {"key": "RATE_US30Y", "category": "rate", "country": "미국", "name": "국채 30년", "symbol": "^TYX", "source": "yahoo", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
+    {"key": "RATE_US3M", "category": "rate", "country": "미국", "name": "국채 3개월", "symbol": "^IRX", "source": "yahoo", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
+    {"key": "RATE_USBASE", "category": "rate", "country": "미국", "name": "기준금리", "symbol": "DFEDTARU", "source": "fred", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "US"},
+    {"key": "RATE_JP10Y", "category": "rate", "country": "일본", "name": "국채 10년", "symbol": "10Y", "source": "mof", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "JP"},
+    {"key": "RATE_JP2Y", "category": "rate", "country": "일본", "name": "국채 2년", "symbol": "2Y", "source": "mof", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "JP"},
+    {"key": "RATE_JP30Y", "category": "rate", "country": "일본", "name": "국채 30년", "symbol": "30Y", "source": "mof", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "JP"},
+    {"key": "RATE_EU10Y", "category": "rate", "country": "유로존", "name": "국채 10년", "symbol": "SR_10Y", "source": "ecb", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "EU"},
+    {"key": "RATE_EU2Y", "category": "rate", "country": "유로존", "name": "국채 2년", "symbol": "SR_2Y", "source": "ecb", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "EU"},
+    {"key": "RATE_DE10Y", "category": "rate", "country": "독일", "name": "국채 10년", "symbol": "IRLTLT01DEM156N", "source": "fred", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "DE"},
+    {"key": "RATE_GB10Y", "category": "rate", "country": "영국", "name": "국채 10년", "symbol": "IRLTLT01GBM156N", "source": "fred", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "GB"},
 ]
 
 DEADLINE_SLUGS: tuple[str, ...] = (
@@ -321,9 +378,52 @@ def load_existing_json(path: Path, default: dict[str, Any]) -> dict[str, Any]:
         return default
 
 
-def _parse_chart_bars(symbol: str, range_arg: str, interval_arg: str) -> list[dict[str, Any]]:
+def _round_val(val: float, spec: dict[str, Any]) -> float:
+    """Round price/rate according to asset precision."""
+    if spec.get("symbol") == "EURUSD=X":
+        return round(float(val), 4)
+    if spec.get("category") == "rate":
+        return round(float(val), 3)
+    return round(float(val), 2)
+
+
+def _to_weekly_bars(daily_bars: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Aggregate sorted daily bars into ISO-week OHLC bars."""
+    buckets: dict[tuple[int, int], list[dict[str, Any]]] = {}
+    for bar in daily_bars:
+        dt = datetime.strptime(bar["time"], "%Y-%m-%d")
+        iso = dt.isocalendar()
+        buckets.setdefault((iso.year, iso.week), []).append(bar)
+    weekly: list[dict[str, Any]] = []
+    for key in sorted(buckets.keys()):
+        grp = buckets[key]
+        weekly.append(
+            {
+                "time": grp[-1]["time"],
+                "open": grp[0]["open"],
+                "high": max(b["high"] for b in grp),
+                "low": min(b["low"] for b in grp),
+                "close": grp[-1]["close"],
+            }
+        )
+    return weekly
+
+
+def _series_to_bars(points: list[tuple[str, float]], spec: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Convert sorted (YYYY-MM-DD, float) points into daily and weekly OHLC-shaped bars."""
+    dedup: dict[str, dict[str, Any]] = {}
+    for dt_str, raw_v in points:
+        v = _round_val(raw_v, spec)
+        dedup[dt_str] = {"time": dt_str, "open": v, "high": v, "low": v, "close": v}
+    all_bars = [dedup[k] for k in sorted(dedup.keys())]
+    daily = all_bars[-265:]
+    weekly = _to_weekly_bars(all_bars)
+    return daily, weekly
+
+
+def _parse_chart_bars(spec: dict[str, Any], range_arg: str, interval_arg: str) -> list[dict[str, Any]]:
     """Fetch deduplicated OHLC bars from Yahoo Finance Chart API for a given range/interval."""
-    encoded = urllib.parse.quote(symbol, safe="")
+    encoded = urllib.parse.quote(str(spec["symbol"]), safe="")
     url = (
         f"https://query1.finance.yahoo.com/v8/finance/chart/{encoded}"
         f"?range={range_arg}&interval={interval_arg}"
@@ -348,25 +448,185 @@ def _parse_chart_bars(symbol: str, range_arg: str, interval_arg: str) -> list[di
         dt_str = datetime.fromtimestamp(int(ts), tz=tz).strftime("%Y-%m-%d")
         dedup_bars[dt_str] = {
             "time": dt_str,
-            "open": round(float(o_val), 2),
-            "high": round(float(h_val), 2),
-            "low": round(float(l_val), 2),
-            "close": round(float(c_val), 2),
+            "open": _round_val(float(o_val), spec),
+            "high": _round_val(float(h_val), spec),
+            "low": _round_val(float(l_val), spec),
+            "close": _round_val(float(c_val), spec),
         }
 
     return [dedup_bars[k] for k in sorted(dedup_bars.keys())]
 
 
-def fetch_symbol_dataset(spec: dict[str, str]) -> dict[str, Any]:
-    """Fetch 1-year daily bars and max-range weekly bars for a market benchmark."""
-    daily_bars = _parse_chart_bars(spec["symbol"], "1y", "1d")[-265:]
-    weekly_bars = _parse_chart_bars(spec["symbol"], "max", "1wk")
+def _fetch_ecos_series(spec: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Fetch Bank of Korea ECOS yield or base rate series."""
+    ecos_key = os.getenv("ECOS_API_KEY", "").strip()
+    if not ecos_key:
+        raise RuntimeError("ECOS_API_KEY is not set")
+    stat_code, cycle, item_code = str(spec["symbol"]).split("/")
+    now_utc = datetime.now(timezone.utc)
+    if cycle == "D":
+        start_str = (now_utc - timedelta(days=3650)).strftime("%Y%m%d")
+        end_str = now_utc.strftime("%Y%m%d")
+    else:
+        start_str = (now_utc - timedelta(days=3650)).strftime("%Y%m")
+        end_str = now_utc.strftime("%Y%m")
+    url = (
+        f"https://ecos.bok.or.kr/api/StatisticSearch/{ecos_key}/json/kr/1/4000/"
+        f"{stat_code}/{cycle}/{start_str}/{end_str}/{item_code}"
+    )
+    payload = json.loads(fetch_text(url, timeout=20))
+    rows = payload.get("StatisticSearch", {}).get("row", [])
+    points: list[tuple[str, float]] = []
+    for row in rows:
+        t = str(row.get("TIME", "")).strip()
+        v_str = str(row.get("DATA_VALUE", "")).strip()
+        if not t or not v_str:
+            continue
+        try:
+            val = float(v_str)
+        except ValueError:
+            continue
+        if len(t) == 8:
+            dt_str = f"{t[:4]}-{t[4:6]}-{t[6:8]}"
+        elif len(t) == 6:
+            dt_str = f"{t[:4]}-{t[4:6]}-01"
+        else:
+            continue
+        points.append((dt_str, val))
+    return _series_to_bars(points, spec)
+
+
+_MOF_CACHE: dict[str, list[tuple[str, float]]] = {}
+
+
+def _load_mof_cache() -> dict[str, list[tuple[str, float]]]:
+    """Fetch and parse Japan Ministry of Finance JGB daily yield CSVs once per run."""
+    if _MOF_CACHE:
+        return _MOF_CACHE
+    urls = (
+        "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/historical/jgbcme_all.csv",
+        "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv",
+    )
+    by_tenor: dict[str, dict[str, float]] = {"2Y": {}, "10Y": {}, "30Y": {}}
+    for url in urls:
+        try:
+            text = fetch_text(url, timeout=20)
+        except Exception:  # noqa: BLE001
+            continue
+        reader = csv.reader(io.StringIO(text))
+        col_map: dict[str, int] = {}
+        for row in reader:
+            if not row:
+                continue
+            if not col_map:
+                upper = [c.strip().upper() for c in row]
+                if "DATE" in upper and "10Y" in upper:
+                    for idx, name in enumerate(upper):
+                        if name in ("2Y", "10Y", "30Y"):
+                            col_map[name] = idx
+                continue
+            raw_date = row[0].strip()
+            dt_str = ""
+            for fmt in ("%Y/%m/%d", "%Y-%m-%d"):
+                try:
+                    dt_str = datetime.strptime(raw_date, fmt).strftime("%Y-%m-%d")
+                    break
+                except ValueError:
+                    continue
+            if not dt_str:
+                continue
+            for tenor, col_idx in col_map.items():
+                if col_idx < len(row):
+                    raw_val = row[col_idx].strip()
+                    if raw_val and raw_val not in ("-", "N/A"):
+                        try:
+                            by_tenor[tenor][dt_str] = float(raw_val)
+                        except ValueError:
+                            pass
+    for tenor, mapping in by_tenor.items():
+        _MOF_CACHE[tenor] = sorted(mapping.items(), key=lambda x: x[0])
+    return _MOF_CACHE
+
+
+def _fetch_mof_series(spec: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Return daily and weekly bars for a Japan MOF JGB tenor."""
+    cache = _load_mof_cache()
+    pts = cache.get(str(spec["symbol"]), [])
+    return _series_to_bars(pts, spec)
+
+
+def _fetch_ecb_series(spec: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Fetch Euro area AAA sovereign yield curve series from ECB SDMX API."""
+    tenor = str(spec["symbol"])
+    start_period = (datetime.now(timezone.utc) - timedelta(days=3650)).strftime("%Y-%m-%d")
+    url = (
+        f"https://data-api.ecb.europa.eu/service/data/YC/"
+        f"B.U2.EUR.4F.G_N_A.SV_C_YM.{tenor}?startPeriod={start_period}&format=csvdata"
+    )
+    text = fetch_text(url, timeout=20)
+    reader = csv.DictReader(io.StringIO(text))
+    points: list[tuple[str, float]] = []
+    for row in reader:
+        dt_str = str(row.get("TIME_PERIOD", "")).strip()
+        val_str = str(row.get("OBS_VALUE", "")).strip()
+        if not dt_str or not val_str:
+            continue
+        try:
+            points.append((dt_str[:10], float(val_str)))
+        except ValueError:
+            continue
+    return _series_to_bars(points, spec)
+
+
+def _fetch_fred_series(spec: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Fetch official rate/yield observations from FRED API."""
+    fred_key = os.getenv("FRED_API_KEY", "").strip()
+    if not fred_key:
+        raise RuntimeError("FRED_API_KEY is not set")
+    series_id = urllib.parse.quote(str(spec["symbol"]), safe="")
+    obs_start = (datetime.now(timezone.utc) - timedelta(days=3650)).strftime("%Y-%m-%d")
+    url = (
+        f"https://api.stlouisfed.org/fred/series/observations"
+        f"?series_id={series_id}&api_key={fred_key}&file_type=json"
+        f"&observation_start={obs_start}&sort_order=asc"
+    )
+    payload = json.loads(fetch_text(url, timeout=20))
+    points: list[tuple[str, float]] = []
+    for obs in payload.get("observations", []):
+        dt_str = str(obs.get("date", "")).strip()
+        val_str = str(obs.get("value", "")).strip()
+        if not dt_str or not val_str or val_str == ".":
+            continue
+        try:
+            points.append((dt_str[:10], float(val_str)))
+        except ValueError:
+            continue
+    return _series_to_bars(points, spec)
+
+
+def fetch_symbol_dataset(spec: dict[str, Any]) -> dict[str, Any]:
+    """Fetch daily and weekly bars from Yahoo, ECOS, MOF, ECB, or FRED."""
+    source = spec.get("source", "yahoo")
+    if source == "yahoo":
+        daily_bars = _parse_chart_bars(spec, "1y", "1d")[-265:]
+        weekly_bars = _parse_chart_bars(spec, "max", "1wk")
+    elif source == "ecos":
+        daily_bars, weekly_bars = _fetch_ecos_series(spec)
+    elif source == "mof":
+        daily_bars, weekly_bars = _fetch_mof_series(spec)
+    elif source == "ecb":
+        daily_bars, weekly_bars = _fetch_ecb_series(spec)
+    elif source == "fred":
+        daily_bars, weekly_bars = _fetch_fred_series(spec)
+    else:
+        raise ValueError(f"Unsupported source: {source}")
+
     if len(daily_bars) < 2:
         raise ValueError(f"Insufficient daily bars for {spec['symbol']}")
 
     last_bar = daily_bars[-1]
     prev_bar = daily_bars[-2]
-    change = round(last_bar["close"] - prev_bar["close"], 2)
+    change = _round_val(last_bar["close"] - prev_bar["close"], spec)
     change_pct = round((change / prev_bar["close"]) * 100.0, 2) if prev_bar["close"] else 0.0
 
     return {
@@ -375,6 +635,11 @@ def fetch_symbol_dataset(spec: dict[str, str]) -> dict[str, Any]:
         "country": spec["country"],
         "name": spec["name"],
         "symbol": spec["symbol"],
+        "chartType": spec.get("chartType", "candlestick"),
+        "unit": spec.get("unit", ""),
+        "globeMode": spec.get("globeMode", "free"),
+        "globeCode": spec.get("globeCode", ""),
+        "globePair": spec.get("globePair", []),
         "last_date": last_bar["time"],
         "last_close": last_bar["close"],
         "prev_close": prev_bar["close"],
@@ -547,6 +812,11 @@ def main() -> None:
                     "country": dataset["country"],
                     "name": dataset["name"],
                     "symbol": dataset["symbol"],
+                    "chartType": dataset["chartType"],
+                    "unit": dataset["unit"],
+                    "globeMode": dataset["globeMode"],
+                    "globeCode": dataset["globeCode"],
+                    "globePair": dataset["globePair"],
                     "last_date": dataset["last_date"],
                     "last_close": dataset["last_close"],
                     "change": dataset["change"],
@@ -567,7 +837,7 @@ def main() -> None:
             json.dumps(
                 {
                     "updated_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    "source": "Yahoo Finance",
+                    "source": "Yahoo Finance · ECOS · MOF · ECB · FRED",
                     "items": meta_items,
                 },
                 ensure_ascii=False,
