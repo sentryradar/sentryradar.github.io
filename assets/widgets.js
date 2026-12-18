@@ -115,6 +115,56 @@
     return baseSeries.slice(-Math.min(2, baseSeries.length));
   }
 
+  const COUNTRY_FLAGS = {
+    KR: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#fff"/><circle cx="9" cy="6" r="3" fill="#cd2e3a"/><path d="M6 6a3 3 0 0 0 6 0z" fill="#0047a0"/></svg>',
+    US: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#b91c1c"/><path d="M0 2h18v1.5H0zm0 3.5h18V7H0zm0 3.5h18v1.5H0z" fill="#fff"/><rect width="8" height="6.5" rx="1" fill="#1e3a8a"/></svg>',
+    JP: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#fff"/><circle cx="9" cy="6" r="3.2" fill="#bc002d"/></svg>',
+    CN: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#de2910"/><circle cx="4.5" cy="4.2" r="1.5" fill="#ffde00"/><circle cx="7.4" cy="2.5" r="0.55" fill="#ffde00"/><circle cx="8.2" cy="4.0" r="0.55" fill="#ffde00"/><circle cx="7.4" cy="5.6" r="0.55" fill="#ffde00"/></svg>',
+    EU: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#1d4ed8"/><circle cx="9" cy="6" r="3.5" fill="none" stroke="#facc15" stroke-width="1.2" stroke-dasharray="1 1.3"/></svg>',
+    HK: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#dc2626"/><circle cx="9" cy="6" r="2.3" fill="#fff"/></svg>',
+    TW: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#fe0000"/><rect width="9" height="6" rx="1" fill="#000095"/><circle cx="4.5" cy="3" r="1.6" fill="#fff"/></svg>',
+    IN: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#ff9933"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#138808"/><circle cx="9" cy="6" r="1.4" fill="#000080"/></svg>',
+    AU: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#012169"/><rect width="8" height="5.5" fill="#c8102e"/><path d="M4 0v5.5M0 2.75h8" stroke="#fff" stroke-width="1.2"/><circle cx="13.5" cy="4.5" r="1.1" fill="#fff"/><circle cx="13.5" cy="8.5" r="0.9" fill="#fff"/></svg>',
+    NZ: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#012169"/><rect width="8" height="5.5" fill="#c8102e"/><path d="M4 0v5.5M0 2.75h8" stroke="#fff" stroke-width="1.2"/><circle cx="13.5" cy="4.5" r="1" fill="#ef4444"/><circle cx="13.5" cy="8.5" r="1" fill="#ef4444"/></svg>',
+    SG: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="6" fill="#ef3340"/><rect y="6" width="18" height="6" fill="#fff"/><circle cx="4.8" cy="3" r="1.6" fill="#fff"/><circle cx="5.4" cy="3" r="1.4" fill="#ef3340"/></svg>',
+    ID: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="6" fill="#ce1126"/><rect y="6" width="18" height="6" fill="#fff"/></svg>',
+    MY: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" rx="1.5" fill="#cc0001"/><path d="M0 2h18v1.5H0zm0 3.5h18V7H0zm0 3.5h18v1.5H0z" fill="#fff"/><rect width="8.5" height="6.5" fill="#010066"/><circle cx="4.2" cy="3.2" r="1.6" fill="#ffcc00"/></svg>',
+    TH: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#a51931"/><rect y="2" width="18" height="8" fill="#f4f5f8"/><rect y="4" width="18" height="4" fill="#2d2a4a"/></svg>',
+    PH: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="6" fill="#0038a8"/><rect y="6" width="18" height="6" fill="#ce1126"/><polygon points="0,0 8,6 0,12" fill="#fff"/><circle cx="2.8" cy="6" r="1.2" fill="#fcd116"/></svg>',
+    CA: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#ff0000"/><rect x="4.5" width="9" height="12" fill="#fff"/><circle cx="9" cy="6" r="2.2" fill="#ff0000"/></svg>',
+    MX: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="6" height="12" fill="#006847"/><rect x="6" width="6" height="12" fill="#fff"/><rect x="12" width="6" height="12" fill="#ce1126"/><circle cx="9" cy="6" r="1.4" fill="#854d0e"/></svg>',
+    DE: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#111"/><rect y="4" width="18" height="4" fill="#dd0000"/><rect y="8" width="18" height="4" fill="#ffce00"/></svg>',
+    GB: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#012169"/><path d="M0 0l18 12M18 0L0 12" stroke="#fff" stroke-width="2"/><path d="M0 0l18 12M18 0L0 12" stroke="#c8102e" stroke-width="1"/><path d="M9 0v12M0 6h18" stroke="#fff" stroke-width="3"/><path d="M9 0v12M0 6h18" stroke="#c8102e" stroke-width="1.8"/></svg>',
+    FR: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="6" height="12" fill="#002395"/><rect x="6" width="6" height="12" fill="#fff"/><rect x="12" width="6" height="12" fill="#ed2939"/></svg>',
+    NL: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#ae1c28"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#21468b"/></svg>',
+    ES: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#aa151b"/><rect y="3" width="18" height="6" fill="#f1bf00"/></svg>',
+    IT: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="6" height="12" fill="#009246"/><rect x="6" width="6" height="12" fill="#fff"/><rect x="12" width="6" height="12" fill="#ce2b37"/></svg>',
+    CH: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#d52b1e"/><path d="M9 2.5v7M5.5 6h7" stroke="#fff" stroke-width="2.2"/></svg>',
+    SE: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#006aa7"/><path d="M6.5 0v12M0 6h18" stroke="#fecc00" stroke-width="2.2"/></svg>',
+    NO: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#ba0c2f"/><path d="M6.5 0v12M0 6h18" stroke="#fff" stroke-width="2.8"/><path d="M6.5 0v12M0 6h18" stroke="#00205b" stroke-width="1.4"/></svg>',
+    DK: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#c60c30"/><path d="M6.5 0v12M0 6h18" stroke="#fff" stroke-width="2"/></svg>',
+    BE: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="6" height="12" fill="#111"/><rect x="6" width="6" height="12" fill="#fae042"/><rect x="12" width="6" height="12" fill="#ed2939"/></svg>',
+    AT: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#ed2939"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#ed2939"/></svg>',
+    PL: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="6" fill="#fff"/><rect y="6" width="18" height="6" fill="#dc143c"/></svg>',
+    CZ: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="6" fill="#fff"/><rect y="6" width="18" height="6" fill="#d7141a"/><polygon points="0,0 8.5,6 0,12" fill="#11457e"/></svg>',
+    HU: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#ce2939"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#477050"/></svg>',
+    RO: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="6" height="12" fill="#002b7f"/><rect x="6" width="6" height="12" fill="#fcd116"/><rect x="12" width="6" height="12" fill="#ce1126"/></svg>',
+    IS: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#02529c"/><path d="M6.5 0v12M0 6h18" stroke="#fff" stroke-width="2.6"/><path d="M6.5 0v12M0 6h18" stroke="#dc1e35" stroke-width="1.3"/></svg>',
+    TR: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#e30a17"/><circle cx="7.5" cy="6" r="2.8" fill="#fff"/><circle cx="8.4" cy="6" r="2.2" fill="#e30a17"/><circle cx="11.4" cy="6" r="0.9" fill="#fff"/></svg>',
+    RU: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#fff"/><rect y="4" width="18" height="4" fill="#0039a6"/><rect y="8" width="18" height="4" fill="#d52b1e"/></svg>',
+    BR: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#009c3b"/><polygon points="9,1.5 16,6 9,10.5 2,6" fill="#ffdf00"/><circle cx="9" cy="6" r="2.4" fill="#002776"/></svg>',
+    CL: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="6" fill="#fff"/><rect y="6" width="18" height="6" fill="#d52b1e"/><rect width="7" height="6" fill="#0039a6"/><circle cx="3.5" cy="3" r="1.2" fill="#fff"/></svg>',
+    CO: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="6" fill="#fcd116"/><rect y="6" width="18" height="3" fill="#003893"/><rect y="9" width="18" height="3" fill="#ce1126"/></svg>',
+    PE: '<svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="6" height="12" fill="#d91023"/><rect x="6" width="6" height="12" fill="#fff"/><rect x="12" width="6" height="12" fill="#d91023"/></svg>'
+  };
+
+  function getFlagHtml(item) {
+    if (!item) return "";
+    if (item.category !== "equity" && item.category !== "policy" && item.category !== "bond") return "";
+    const code = item.globeCode || "";
+    return COUNTRY_FLAGS[code] || "";
+  }
+
   function formatDisplayTitle(item) {
     if (!item) return "";
     if (item.category === "policy") return item.country;
@@ -138,6 +188,7 @@
       statsEl.innerHTML =
         '<div class="index-stat-top">' +
           '<div class="index-stat-main">' +
+            getFlagHtml(dataset) +
             '<span class="index-name">' + escapeHtml(titleLabel) + '</span>' +
             '<strong class="index-price">' + formatNum(dataset.last_close, 2) + '%</strong>' +
             '<span class="index-delta ' + deltaClass + '">' +
@@ -152,6 +203,7 @@
     statsEl.innerHTML =
       '<div class="index-stat-top">' +
         '<div class="index-stat-main">' +
+          getFlagHtml(dataset) +
           '<span class="index-name">' + escapeHtml(titleLabel) + '</span>' +
           '<strong class="index-price">' + formatNum(dataset.last_close, decimals) + '</strong>' +
           unitHtml +
@@ -458,7 +510,8 @@
           const label = formatDisplayTitle(entry.item);
           const cls = entry.isFirst ? "pill is-active" : "pill";
           return '<button class="' + cls + '" type="button" data-index-key="' + escapeHtml(entry.item.key) + '">' +
-            escapeHtml(label) +
+            getFlagHtml(entry.item) +
+            '<span>' + escapeHtml(label) + '</span>' +
           "</button>";
         }).join("");
         return '<div class="sector-group">' +

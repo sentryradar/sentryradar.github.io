@@ -396,21 +396,25 @@
   function drawFrame() {
     ctx.clearRect(0, 0, width, height);
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    const isMobile = width < 860;
+    const stageRect = canvas.getBoundingClientRect();
+    const textEl = document.querySelector(".hero-text-col--home");
+    const textRect = textEl ? textEl.getBoundingClientRect() : null;
+    const isStacked = width < 960;
     let radius;
     let cx;
     let cy;
-    if (isMobile) {
-      const textEl = document.querySelector(".hero-text-col--home");
-      const textBottom = textEl ? textEl.offsetHeight + 48 : height * 0.40;
-      const availH = Math.max(180, height - textBottom);
-      radius = Math.min(width * 0.42, availH * 0.46, 155);
+    if (isStacked) {
+      const textBottom = textRect ? (textRect.bottom - stageRect.top) + 18 : height * 0.42;
+      const availH = Math.max(170, height - textBottom - 8);
+      radius = Math.min(width * 0.40, availH * 0.46, 150);
       cx = width * 0.50;
-      cy = textBottom + availH * 0.50;
+      cy = textBottom + radius + Math.max(0, (availH - radius * 2) * 0.5);
     } else {
-      radius = Math.min(height * 0.43, width * 0.22, 195);
-      cx = width * 0.75;
-      cy = height * 0.53;
+      const textRight = textRect ? (textRect.right - stageRect.left) + 28 : width * 0.56;
+      const availW = Math.max(220, width - textRight - 16);
+      radius = Math.min(height * 0.43, availW * 0.46, 195);
+      cx = Math.max(textRight + radius, width * 0.75);
+      cy = Math.max(radius + 20, height * 0.53);
     }
     const fov = radius * 3.4;
 
