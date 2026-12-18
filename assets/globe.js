@@ -155,11 +155,11 @@
   };
 
   const DEFAULT_LAT_RAD = 24 * (Math.PI / 180);
-  let centerLat = COUNTRY_COORDS.KR.lat * (Math.PI / 180);
-  let targetCenterLat = centerLat;
-  let centerLon = COUNTRY_COORDS.KR.lon * (Math.PI / 180);
-  let targetCenterLon = centerLon;
-  let activePins = ["KR"];
+  let centerLat = DEFAULT_LAT_RAD;
+  let targetCenterLat = DEFAULT_LAT_RAD;
+  let centerLon = 127 * (Math.PI / 180);
+  let targetCenterLon = null;
+  let activePins = [];
   let activePair = null;
   let pulsePhase = 0;
   let arcPhase = 0;
@@ -353,9 +353,9 @@
     ctx.clearRect(0, 0, width, height);
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
 
-    const radius = Math.min(126, Math.max(92, Math.min(width, height) * 0.42));
-    const cx = Math.min(width - radius - 20, Math.max(radius + 18, width - 175));
-    const cy = Math.max(radius + 12, Math.min(height - radius - 12, height * 0.50));
+    const radius = Math.min(148, Math.max(104, Math.min(width, height) * 0.45));
+    const cx = width * 0.5;
+    const cy = height * 0.5;
     const fov = radius * 3.4;
 
     const cosCLat = Math.cos(centerLat);
@@ -413,10 +413,11 @@
     }
 
     const pinColor = isDark ? "56, 189, 248" : "29, 78, 216";
-    for (let i = 0; i < activePins.length; i++) {
-      const code = activePins[i];
+    const allCodes = Object.keys(COUNTRY_COORDS);
+    for (let i = 0; i < allCodes.length; i++) {
+      const code = allCodes[i];
       const target = COUNTRY_COORDS[code];
-      if (!target) continue;
+      const isSelected = activePins.indexOf(code) !== -1;
       const cPt = projectGeo(
         target.lat * (Math.PI / 180),
         target.lon * (Math.PI / 180),
@@ -428,39 +429,43 @@
         radius,
         fov
       );
-      if (cPt.rz <= -0.05) continue;
+      if (cPt.rz <= (isSelected ? -0.05 : 0.05)) continue;
 
       ctx.save();
-      const ringAlpha = Math.max(0, 0.78 * (1 - pulsePhase));
-      const ringRadius = (5 + pulsePhase * 15) * cPt.scale;
-      ctx.strokeStyle = "rgba(" + pinColor + ", " + ringAlpha.toFixed(3) + ")";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(cPt.sx, cPt.sy, ringRadius, 0, Math.PI * 2);
-      ctx.stroke();
+      if (isSelected) {
+        const ringAlpha = Math.max(0, 0.78 * (1 - pulsePhase));
+        const ringRadius = (5 + pulsePhase * 15) * cPt.scale;
+        ctx.strokeStyle = "rgba(" + pinColor + ", " + ringAlpha.toFixed(3) + ")";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(cPt.sx, cPt.sy, ringRadius, 0, Math.PI * 2);
+        ctx.stroke();
 
-      ctx.fillStyle = "rgba(" + pinColor + ", 0.28)";
-      ctx.beginPath();
-      ctx.arc(cPt.sx, cPt.sy, 6.8 * cPt.scale, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.fillStyle = "rgba(" + pinColor + ", 0.28)";
+        ctx.beginPath();
+        ctx.arc(cPt.sx, cPt.sy, 6.8 * cPt.scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       ctx.fillStyle = isDark ? "#38bdf8" : "#1d4ed8";
       ctx.beginPath();
-      ctx.arc(cPt.sx, cPt.sy, 3.8 * cPt.scale, 0, Math.PI * 2);
+      ctx.arc(cPt.sx, cPt.sy, (isSelected ? 4.3 : 2.8) * cPt.scale, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = isDark ? "#0b0e14" : "#ffffff";
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = isSelected ? 1.3 : 0.9;
       ctx.stroke();
 
-      ctx.font = "700 11px 'Pretendard Variable', Pretendard, sans-serif";
-      const labelX = cPt.sx + 9;
-      const labelY = cPt.sy + 4;
-      ctx.fillStyle = isDark ? "rgba(15, 23, 42, 0.84)" : "rgba(255, 255, 255, 0.92)";
-      const textW = ctx.measureText(target.label).width;
-      ctx.fillRect(labelX - 4, labelY - 11, textW + 8, 15);
-      ctx.fillStyle = isDark ? "#e2e8f0" : "#0f172a";
-      ctx.fillText(target.label, labelX, labelY);
+      if (isSelected) {
+        ctx.font = "700 11px 'Pretendard Variable', Pretendard, sans-serif";
+        const labelX = cPt.sx + 9;
+        const labelY = cPt.sy + 4;
+        ctx.fillStyle = isDark ? "rgba(15, 23, 42, 0.84)" : "rgba(255, 255, 255, 0.92)";
+        const textW = ctx.measureText(target.label).width;
+        ctx.fillRect(labelX - 4, labelY - 11, textW + 8, 15);
+        ctx.fillStyle = isDark ? "#e2e8f0" : "#0f172a";
+        ctx.fillText(target.label, labelX, labelY);
+      }
       ctx.restore();
     }
   }

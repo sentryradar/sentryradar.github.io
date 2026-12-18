@@ -1,14 +1,4 @@
 (function () {
-  const RANGE_BAR_COUNTS = {
-    "1m": { source: "daily_bars", count: 22 },
-    "3m": { source: "daily_bars", count: 64 },
-    "6m": { source: "daily_bars", count: 128 },
-    "1y": { source: "daily_bars", count: 265 },
-    "3y": { source: "weekly_bars", count: 156 },
-    "5y": { source: "weekly_bars", count: 260 },
-    "max": { source: "weekly_bars", count: 0 }
-  };
-
   let metaItems = [];
   const chartCache = {};
   let activeCat = "equity";
@@ -86,19 +76,57 @@
     }
   }
 
+  function shiftIsoDate(isoDate, monthsDelta, yearsDelta) {
+    const parts = String(isoDate).split("-");
+    const y = Number(parts[0]);
+    const m = Number(parts[1]) - 1;
+    const d = Number(parts[2]);
+    const dt = new Date(Date.UTC(y - (yearsDelta || 0), m - (monthsDelta || 0), d));
+    return dt.toISOString().slice(0, 10);
+  }
+
   function getRangeBars(dataset) {
     if (!dataset) return [];
-    const cfg = RANGE_BAR_COUNTS[activeRange] || RANGE_BAR_COUNTS["3m"];
-    const series = Array.isArray(dataset[cfg.source]) && dataset[cfg.source].length
-      ? dataset[cfg.source]
-      : (dataset.daily_bars || dataset.bars || []);
-    if (!cfg.count || cfg.count >= series.length) return series.slice();
-    return series.slice(-cfg.count);
+    const daily = Array.isArray(dataset.daily_bars) ? dataset.daily_bars : (dataset.bars || []);
+    const weekly = Array.isArray(dataset.weekly_bars) && dataset.weekly_bars.length ? dataset.weekly_bars : daily;
+    const monthly = Array.isArray(dataset.monthly_bars) && dataset.monthly_bars.length ? dataset.monthly_bars : weekly;
+
+    if (activeRange === "max") {
+      return monthly.slice();
+    }
+
+    const useWeekly = activeRange === "3y" || activeRange === "5y";
+    const baseSeries = useWeekly ? weekly : daily;
+    if (!baseSeries.length) return [];
+
+    const lastTime = baseSeries[baseSeries.length - 1].time;
+    let cutoff = lastTime;
+    if (activeRange === "1m") cutoff = shiftIsoDate(lastTime, 1, 0);
+    else if (activeRange === "3m") cutoff = shiftIsoDate(lastTime, 3, 0);
+    else if (activeRange === "6m") cutoff = shiftIsoDate(lastTime, 6, 0);
+    else if (activeRange === "1y") cutoff = shiftIsoDate(lastTime, 0, 1);
+    else if (activeRange === "3y") cutoff = shiftIsoDate(lastTime, 0, 3);
+    else if (activeRange === "5y") cutoff = shiftIsoDate(lastTime, 0, 5);
+
+    const sliced = baseSeries.filter(function (bar) {
+      return bar.time >= cutoff;
+    });
+    if (sliced.length >= 2) return sliced;
+    return baseSeries.slice(-Math.min(2, baseSeries.length));
+  }
+
+  function formatDisplayTitle(item) {
+    if (!item) return "";
+    if (item.category === "policy") return item.country;
+    if (item.category === "commodity" || item.category === "fx") return item.name;
+    return item.name ? (item.country + " " + item.name) : item.country;
   }
 
   function updateIndexStats(dataset, hoverBar) {
     const statsEl = document.getElementById("index-stats");
+    const metaEl = document.getElementById("chart-ohlc-meta");
     if (!statsEl || !dataset) return;
+
     const isPos = dataset.change >= 0;
     const sign = isPos ? "+" : "";
     const deltaClass = isPos ? "delta--up" : "delta--down";
@@ -108,9 +136,7 @@
 
     const decimals = getDecimals(dataset);
     const isRate = dataset.chartType === "area" || dataset.category === "policy" || dataset.category === "bond" || dataset.category === "rate";
-    const prefix = (dataset.category === "commodity" || dataset.category === "fx")
-      ? ""
-      : (escapeHtml(dataset.country) + " ");
+    const titleLabel = formatDisplayTitle(dataset);
 
     if (isRate) {
       const bp = dataset.change * 100;
@@ -118,37 +144,40 @@
       statsEl.innerHTML =
         '<div class="index-stat-top">' +
           '<div class="index-stat-main">' +
-            '<span class="index-name">' + prefix + escapeHtml(dataset.name) + '</span>' +
+            '<span class="index-name">' + escapeHtml(titleLabel) + '</span>' +
             '<strong class="index-price">' + formatNum(shownVal, 2) + '%</strong>' +
             '<span class="index-delta ' + deltaClass + '">' +
               sign + formatNum(dataset.change, 2) + "%p (" + sign + formatNum(bp, 1) + "bp)" +
             '</span>' +
           '</div>' +
-        '</div>' +
-        '<div class="index-stat-meta">' +
-          '<span>기준 ' + escapeHtml(ohlcBar.time) + '</span>' +
-          '<span>금리 ' + formatNum(ohlcBar.close, 2) + '%</span>' +
         '</div>';
+      if (metaEl) {
+        metaEl.innerHTML =
+          '<span>기준 ' + escapeHtml(ohlcBar.time) + '</span>' +
+          '<span>금리 ' + formatNum(ohlcBar.close, 2) + '%</span>';
+      }
       return;
     }
 
     statsEl.innerHTML =
       '<div class="index-stat-top">' +
         '<div class="index-stat-main">' +
-          '<span class="index-name">' + prefix + escapeHtml(dataset.name) + '</span>' +
+          '<span class="index-name">' + escapeHtml(titleLabel) + '</span>' +
           '<strong class="index-price">' + formatNum(dataset.last_close, decimals) + '</strong>' +
           '<span class="index-delta ' + deltaClass + '">' +
             sign + formatNum(dataset.change, decimals) + " (" + sign + formatNum(dataset.change_pct, 2) + "%)" +
           '</span>' +
         '</div>' +
-      '</div>' +
-      '<div class="index-stat-meta">' +
+      '</div>';
+
+    if (metaEl) {
+      metaEl.innerHTML =
         '<span>기준 ' + escapeHtml(ohlcBar.time) + '</span>' +
         '<span>시 ' + formatNum(ohlcBar.open, decimals) + '</span>' +
         '<span>고 ' + formatNum(ohlcBar.high, decimals) + '</span>' +
         '<span>저 ' + formatNum(ohlcBar.low, decimals) + '</span>' +
-        '<span>종 ' + formatNum(ohlcBar.close, decimals) + '</span>' +
-      '</div>';
+        '<span>종 ' + formatNum(ohlcBar.close, decimals) + '</span>';
+    }
   }
 
   function drawPeriodLines() {
@@ -165,8 +194,8 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    const isWeekly = activeRange === "3y" || activeRange === "5y" || activeRange === "max";
-    const keySliceEnd = isWeekly ? 4 : 7;
+    const isMultiYear = activeRange === "3y" || activeRange === "5y" || activeRange === "max";
+    const keySliceEnd = isMultiYear ? 4 : 7;
 
     const c = getThemeColors();
     const timeScale = chart.timeScale();
@@ -211,7 +240,7 @@
     if (!chart) {
       chart = window.LightweightCharts.createChart(container, {
         width: container.clientWidth,
-        height: container.clientHeight || 300,
+        height: container.clientHeight || 380,
         layout: {
           background: { type: "solid", color: c.bg },
           textColor: c.text,
@@ -300,7 +329,7 @@
           if (chart && container) {
             chart.applyOptions({
               width: container.clientWidth,
-              height: container.clientHeight || 300
+              height: container.clientHeight || 380
             });
             chart.timeScale().fitContent();
             window.requestAnimationFrame(drawPeriodLines);
@@ -336,10 +365,12 @@
     window.requestAnimationFrame(drawPeriodLines);
   }
 
-  function loadAndRenderSymbol(key) {
+  function loadAndRenderSymbol(key, triggerGlobe) {
     activeKey = key;
-    const metaMatch = metaItems.find(function (m) { return m.key === key; });
-    if (metaMatch) syncGlobeForItem(metaMatch);
+    if (triggerGlobe) {
+      const metaMatch = metaItems.find(function (m) { return m.key === key; });
+      if (metaMatch) syncGlobeForItem(metaMatch);
+    }
 
     if (chartCache[key]) {
       renderChartFromDataset(chartCache[key]);
@@ -363,7 +394,7 @@
       });
   }
 
-  function renderSymbolTabs(cat) {
+  function renderSymbolTabs(cat, triggerGlobe) {
     const tabWrap = document.getElementById("index-tabs");
     if (!tabWrap) return;
 
@@ -376,9 +407,7 @@
     }
 
     tabWrap.innerHTML = filtered.map(function (item, idx) {
-      const label = (item.category === "commodity" || item.category === "fx")
-        ? item.name
-        : (item.country + " " + item.name);
+      const label = formatDisplayTitle(item);
       const cls = idx === 0 ? "pill is-active" : "pill";
       return '<button class="' + cls + '" type="button" data-index-key="' + escapeHtml(item.key) + '">' +
         escapeHtml(label) +
@@ -391,11 +420,11 @@
           b.classList.remove("is-active");
         });
         btn.classList.add("is-active");
-        loadAndRenderSymbol(btn.getAttribute("data-index-key"));
+        loadAndRenderSymbol(btn.getAttribute("data-index-key"), true);
       });
     });
 
-    loadAndRenderSymbol(filtered[0].key);
+    loadAndRenderSymbol(filtered[0].key, triggerGlobe);
   }
 
   function applyChartTheme() {
@@ -460,7 +489,7 @@
           });
           btn.classList.add("is-active");
           activeCat = btn.getAttribute("data-cat") || "equity";
-          renderSymbolTabs(activeCat);
+          renderSymbolTabs(activeCat, true);
         });
       });
     }
@@ -475,7 +504,7 @@
         if (!metaItems.length) {
           throw new Error("Empty indices_meta.json");
         }
-        renderSymbolTabs(activeCat);
+        renderSymbolTabs(activeCat, false);
       })
       .catch(function () {
         const statsEl = document.getElementById("index-stats");
