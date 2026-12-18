@@ -157,7 +157,7 @@
 
   const COUNTRY_COORDS = {
     KR: { lat: 37.57, lon: 126.98, label: "서울" },
-    US: { lat: 38.90, lon: -77.04, label: "워싱턴" },
+    US: { lat: 38.90, lon: -77.04, label: "워싱턴 D.C." },
     JP: { lat: 35.68, lon: 139.69, label: "도쿄" },
     CN: { lat: 39.90, lon: 116.40, label: "베이징" },
     HK: { lat: 22.32, lon: 114.17, label: "홍콩" },
