@@ -1,4 +1,4 @@
-"""Fetch 3-month daily OHLC for 7 global indices and upcoming AI/Health conferences."""
+"""Fetch 15 global indices & commodities (1y daily + max weekly) and AI conferences."""
 
 from __future__ import annotations
 
@@ -13,17 +13,26 @@ from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
-INDICES_PATH = DATA_DIR / "indices.json"
+INDICES_DIR = DATA_DIR / "indices"
+INDICES_META_PATH = DATA_DIR / "indices_meta.json"
 CONFERENCES_PATH = DATA_DIR / "conferences.json"
 
 INDEX_SPECS: list[dict[str, str]] = [
-    {"key": "US_SP500", "country": "미국", "name": "S&P 500", "symbol": "^GSPC"},
-    {"key": "US_NASDAQ", "country": "미국", "name": "나스닥", "symbol": "^IXIC"},
-    {"key": "US_RUT", "country": "미국", "name": "러셀 2000", "symbol": "^RUT"},
-    {"key": "KR_KOSPI", "country": "한국", "name": "코스피", "symbol": "^KS11"},
-    {"key": "KR_KOSDAQ", "country": "한국", "name": "코스닥", "symbol": "^KQ11"},
-    {"key": "JP_N225", "country": "일본", "name": "니케이 225", "symbol": "^N225"},
-    {"key": "CN_SSE", "country": "중국", "name": "상하이종합", "symbol": "000001.SS"},
+    {"key": "US_SP500", "category": "equity", "country": "미국", "name": "S&P 500", "symbol": "^GSPC"},
+    {"key": "US_NASDAQ", "category": "equity", "country": "미국", "name": "나스닥", "symbol": "^IXIC"},
+    {"key": "US_DOW", "category": "equity", "country": "미국", "name": "다우", "symbol": "^DJI"},
+    {"key": "US_RUT", "category": "equity", "country": "미국", "name": "러셀 2000", "symbol": "^RUT"},
+    {"key": "US_SOX", "category": "equity", "country": "미국", "name": "필라델피아 반도체", "symbol": "^SOX"},
+    {"key": "US_VIX", "category": "equity", "country": "미국", "name": "VIX", "symbol": "^VIX"},
+    {"key": "KR_KOSPI", "category": "equity", "country": "한국", "name": "코스피", "symbol": "^KS11"},
+    {"key": "KR_KOSDAQ", "category": "equity", "country": "한국", "name": "코스닥", "symbol": "^KQ11"},
+    {"key": "JP_N225", "category": "equity", "country": "일본", "name": "니케이 225", "symbol": "^N225"},
+    {"key": "CN_SSE", "category": "equity", "country": "중국", "name": "상하이종합", "symbol": "000001.SS"},
+    {"key": "CMD_GOLD", "category": "commodity", "country": "원자재", "name": "금", "symbol": "GC=F"},
+    {"key": "CMD_SILVER", "category": "commodity", "country": "원자재", "name": "은", "symbol": "SI=F"},
+    {"key": "CMD_COPPER", "category": "commodity", "country": "원자재", "name": "구리", "symbol": "HG=F"},
+    {"key": "CMD_WTI", "category": "commodity", "country": "원자재", "name": "WTI", "symbol": "CL=F"},
+    {"key": "CMD_BRENT", "category": "commodity", "country": "원자재", "name": "브렌트유", "symbol": "BZ=F"},
 ]
 
 DEADLINE_SLUGS: tuple[str, ...] = (
@@ -140,24 +149,10 @@ CURATED_BASELINES: list[dict[str, Any]] = [
         "start": "2027-06-28",
         "end": "2027-06-30",
         "date_text": "2027-06-28 ~ 2027-06-30",
-        "location": "Chicago, USA",
+        "location": "Boston, USA",
         "deadline_date": "",
         "deadline_label": "",
         "link": "https://chil.ahli.cc/",
-    },
-    {
-        "id": "embc27",
-        "title": "EMBC",
-        "year": 2027,
-        "full_name": "IEEE Engineering in Medicine and Biology Society Conference",
-        "field": "Healthcare",
-        "start": "2027-07-11",
-        "end": "2027-07-15",
-        "date_text": "2027-07-11 ~ 2027-07-15",
-        "location": "Singapore",
-        "deadline_date": "",
-        "deadline_label": "",
-        "link": "https://embc.embs.org/2027/",
     },
     {
         "id": "icml27",
@@ -165,13 +160,27 @@ CURATED_BASELINES: list[dict[str, Any]] = [
         "year": 2027,
         "full_name": "International Conference on Machine Learning",
         "field": "AI·ML",
-        "start": "2027-07-31",
-        "end": "2027-08-06",
-        "date_text": "2027-07-31 ~ 2027-08-06",
-        "location": "Rio de Janeiro, Brazil",
+        "start": "2027-07-18",
+        "end": "2027-07-24",
+        "date_text": "2027-07-18 ~ 2027-07-24",
+        "location": "Honolulu, Hawaii, USA",
         "deadline_date": "",
         "deadline_label": "",
         "link": "https://icml.cc/",
+    },
+    {
+        "id": "embc27",
+        "title": "EMBC",
+        "year": 2027,
+        "full_name": "IEEE Engineering in Medicine & Biology Conference",
+        "field": "Healthcare",
+        "start": "2027-07-19",
+        "end": "2027-07-23",
+        "date_text": "2027-07-19 ~ 2027-07-23",
+        "location": "Glasgow, UK",
+        "deadline_date": "",
+        "deadline_label": "",
+        "link": "https://embc.embs.org/2027/",
     },
     {
         "id": "mlhc27",
@@ -179,10 +188,10 @@ CURATED_BASELINES: list[dict[str, Any]] = [
         "year": 2027,
         "full_name": "Machine Learning for Healthcare Conference",
         "field": "Healthcare",
-        "start": "2027-08-11",
-        "end": "2027-08-13",
-        "date_text": "2027-08-11 ~ 2027-08-13",
-        "location": "Zurich, Switzerland",
+        "start": "2027-08-12",
+        "end": "2027-08-14",
+        "date_text": "2027-08-12 ~ 2027-08-14",
+        "location": "TBA",
         "deadline_date": "",
         "deadline_label": "",
         "link": "https://www.mlforhc.org/",
@@ -312,10 +321,13 @@ def load_existing_json(path: Path, default: dict[str, Any]) -> dict[str, Any]:
         return default
 
 
-def fetch_index_bars(spec: dict[str, str], bar_limit: int = 135) -> dict[str, Any]:
-    """Fetch 3-month daily OHLC bars for one index from Yahoo Finance Chart API."""
-    encoded = urllib.parse.quote(spec["symbol"], safe="")
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{encoded}?range=6mo&interval=1d"
+def _parse_chart_bars(symbol: str, range_arg: str, interval_arg: str) -> list[dict[str, Any]]:
+    """Fetch deduplicated OHLC bars from Yahoo Finance Chart API for a given range/interval."""
+    encoded = urllib.parse.quote(symbol, safe="")
+    url = (
+        f"https://query1.finance.yahoo.com/v8/finance/chart/{encoded}"
+        f"?range={range_arg}&interval={interval_arg}"
+    )
     payload: dict[str, Any] = json.loads(fetch_text(url))
     result = payload["chart"]["result"][0]
     meta: dict[str, Any] = result.get("meta", {})
@@ -342,17 +354,24 @@ def fetch_index_bars(spec: dict[str, str], bar_limit: int = 135) -> dict[str, An
             "close": round(float(c_val), 2),
         }
 
-    bars = [dedup_bars[k] for k in sorted(dedup_bars.keys())][-bar_limit:]
-    if len(bars) < 2:
-        raise ValueError(f"Insufficient bars for {spec['symbol']}")
+    return [dedup_bars[k] for k in sorted(dedup_bars.keys())]
 
-    last_bar = bars[-1]
-    prev_bar = bars[-2]
+
+def fetch_symbol_dataset(spec: dict[str, str]) -> dict[str, Any]:
+    """Fetch 1-year daily bars and max-range weekly bars for a market benchmark."""
+    daily_bars = _parse_chart_bars(spec["symbol"], "1y", "1d")[-265:]
+    weekly_bars = _parse_chart_bars(spec["symbol"], "max", "1wk")
+    if len(daily_bars) < 2:
+        raise ValueError(f"Insufficient daily bars for {spec['symbol']}")
+
+    last_bar = daily_bars[-1]
+    prev_bar = daily_bars[-2]
     change = round(last_bar["close"] - prev_bar["close"], 2)
     change_pct = round((change / prev_bar["close"]) * 100.0, 2) if prev_bar["close"] else 0.0
 
     return {
         "key": spec["key"],
+        "category": spec["category"],
         "country": spec["country"],
         "name": spec["name"],
         "symbol": spec["symbol"],
@@ -361,60 +380,50 @@ def fetch_index_bars(spec: dict[str, str], bar_limit: int = 135) -> dict[str, An
         "prev_close": prev_bar["close"],
         "change": change,
         "change_pct": change_pct,
-        "high_6m": max(bar["high"] for bar in bars),
-        "low_6m": min(bar["low"] for bar in bars),
-        "bars": bars,
+        "daily_bars": daily_bars,
+        "weekly_bars": weekly_bars,
     }
 
 
 def strip_quotes(value: str) -> str:
-    """Trim whitespace and matching single/double quotes from a YAML scalar."""
+    """Trim surrounding whitespace and matching quotes from scalar strings."""
     cleaned = value.strip()
-    if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in ("'", '"'):
+    if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in ('"', "'"):
         return cleaned[1:-1].strip()
     return cleaned
 
 
 def parse_conference_yaml(raw_yaml: str) -> list[dict[str, Any]]:
-    """Parse conference blocks from an ai-deadlines YAML file using stdlib only."""
-    blocks = re.split(r"(?m)^-\s+(?=title:\s)", raw_yaml.strip())
+    """Parse ai-deadlines conference YAML entries without external dependencies."""
+    blocks = re.split(r"(?m)^-\s+", raw_yaml.strip())
     parsed: list[dict[str, Any]] = []
 
     for block in blocks:
-        block = block.strip()
-        if not block.startswith("title:") and not block.startswith("- title:"):
+        if not block.strip() or block.lstrip().startswith("#"):
             continue
         lines = block.splitlines()
-        entry: dict[str, Any] = {"tags": [], "deadlines": []}
-        in_tags = False
+        entry: dict[str, Any] = {"deadlines": []}
         in_deadlines = False
         current_deadline: dict[str, str] | None = None
 
         for idx, line in enumerate(lines):
-            normalized = line[2:] if idx == 0 and line.startswith("- ") else line
-            stripped = normalized.strip()
+            raw_line = ("  " + line) if idx == 0 else line
+            stripped = raw_line.strip()
             if not stripped or stripped.startswith("#"):
                 continue
 
-            indent = len(normalized) - len(normalized.lstrip(" "))
-            if indent <= 2 and not stripped.startswith("- "):
-                in_tags = False
+            indent = len(raw_line) - len(raw_line.lstrip(" "))
+            if indent <= 2 and not stripped.startswith("-"):
                 in_deadlines = False
                 current_deadline = None
                 if ":" in stripped:
-                    k, v = stripped.split(":", 1)
-                    k = k.strip()
-                    v = v.strip()
-                    if k == "tags":
-                        in_tags = True
-                    elif k == "deadlines":
+                    key, val = stripped.split(":", 1)
+                    k_clean = key.strip()
+                    v_clean = strip_quotes(val)
+                    if k_clean == "deadlines":
                         in_deadlines = True
-                    else:
-                        entry[k] = strip_quotes(v)
-                continue
-
-            if in_tags and stripped.startswith("- "):
-                entry["tags"].append(strip_quotes(stripped[2:]))
+                    elif v_clean:
+                        entry[k_clean] = v_clean
                 continue
 
             if in_deadlines:
@@ -508,31 +517,58 @@ def fetch_merged_conferences(today_str: str) -> list[dict[str, Any]]:
 
 
 def main() -> None:
-    """Update indices.json and conferences.json with fallback preservation."""
+    """Update per-symbol indices/*.json, indices_meta.json, and conferences.json."""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
+    INDICES_DIR.mkdir(parents=True, exist_ok=True)
     now_utc = datetime.now(timezone.utc)
     today_str = now_utc.strftime("%Y-%m-%d")
 
-    existing_indices = load_existing_json(INDICES_PATH, {"indices": {}})
-    prev_map: dict[str, Any] = existing_indices.get("indices", {})
-    next_map: dict[str, Any] = {}
+    prev_meta = load_existing_json(INDICES_META_PATH, {"items": []})
+    prev_by_key = {
+        str(item.get("key")): item
+        for item in prev_meta.get("items", [])
+        if isinstance(item, dict) and item.get("key")
+    }
+    meta_items: list[dict[str, Any]] = []
 
     for spec in INDEX_SPECS:
         key = spec["key"]
+        symbol_path = INDICES_DIR / f"{key}.json"
         try:
-            next_map[key] = fetch_index_bars(spec, bar_limit=135)
+            dataset = fetch_symbol_dataset(spec)
+            symbol_path.write_text(
+                json.dumps(dataset, ensure_ascii=False, separators=(",", ":")) + "\n",
+                encoding="utf-8",
+            )
+            meta_items.append(
+                {
+                    "key": dataset["key"],
+                    "category": dataset["category"],
+                    "country": dataset["country"],
+                    "name": dataset["name"],
+                    "symbol": dataset["symbol"],
+                    "last_date": dataset["last_date"],
+                    "last_close": dataset["last_close"],
+                    "change": dataset["change"],
+                    "change_pct": dataset["change_pct"],
+                }
+            )
+            print(
+                f"[OK] {key} ({spec['symbol']}): "
+                f"1y={len(dataset['daily_bars'])}, max_wk={len(dataset['weekly_bars'])}"
+            )
         except Exception as exc:  # noqa: BLE001
             print(f"[WARN] Failed to fetch {spec['symbol']}: {exc}")
-            if key in prev_map:
-                next_map[key] = prev_map[key]
+            if key in prev_by_key:
+                meta_items.append(prev_by_key[key])
 
-    if next_map:
-        INDICES_PATH.write_text(
+    if meta_items:
+        INDICES_META_PATH.write_text(
             json.dumps(
                 {
                     "updated_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
                     "source": "Yahoo Finance",
-                    "indices": next_map,
+                    "items": meta_items,
                 },
                 ensure_ascii=False,
                 indent=2,

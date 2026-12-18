@@ -1,0 +1,171 @@
+{
+  "updated_at": "2026-12-17T17:10:29Z",
+  "source": "Yahoo Finance",
+  "items": [
+    {
+      "key": "US_SP500",
+      "category": "equity",
+      "country": "미국",
+      "name": "S&P 500",
+      "symbol": "^GSPC",
+      "last_date": "2026-12-17",
+      "last_close": 7169.18,
+      "change": 195.1,
+      "change_pct": 2.8
+    },
+    {
+      "key": "US_NASDAQ",
+      "category": "equity",
+      "country": "미국",
+      "name": "나스닥",
+      "symbol": "^IXIC",
+      "last_date": "2026-12-17",
+      "last_close": 24299.62,
+      "change": 851.12,
+      "change_pct": 3.63
+    },
+    {
+      "key": "US_DOW",
+      "category": "equity",
+      "country": "미국",
+      "name": "다우",
+      "symbol": "^DJI",
+      "last_date": "2026-12-17",
+      "last_close": 48856.37,
+      "change": 939.95,
+      "change_pct": 1.96
+    },
+    {
+      "key": "US_RUT",
+      "category": "equity",
+      "country": "미국",
+      "name": "러셀 2000",
+      "symbol": "^RUT",
+      "last_date": "2026-12-17",
+      "last_close": 2662.27,
+      "change": 55.5,
+      "change_pct": 2.13
+    },
+    {
+      "key": "US_SOX",
+      "category": "equity",
+      "country": "미국",
+      "name": "필라델피아 반도체",
+      "symbol": "^SOX",
+      "last_date": "2026-12-17",
+      "last_close": 10021.92,
+      "change": 651.99,
+      "change_pct": 6.96
+    },
+    {
+      "key": "US_VIX",
+      "category": "equity",
+      "country": "미국",
+      "name": "VIX",
+      "symbol": "^VIX",
+      "last_date": "2026-12-17",
+      "last_close": 20.85,
+      "change": -2.92,
+      "change_pct": -12.28
+    },
+    {
+      "key": "KR_KOSPI",
+      "category": "equity",
+      "country": "한국",
+      "name": "코스피",
+      "symbol": "^KS11",
+      "last_date": "2026-12-16",
+      "last_close": 5039.69,
+      "change": 29.65,
+      "change_pct": 0.59
+    },
+    {
+      "key": "KR_KOSDAQ",
+      "category": "equity",
+      "country": "한국",
+      "name": "코스닥",
+      "symbol": "^KQ11",
+      "last_date": "2026-12-16",
+      "last_close": 732.52,
+      "change": -8.0,
+      "change_pct": -1.08
+    },
+    {
+      "key": "JP_N225",
+      "category": "equity",
+      "country": "일본",
+      "name": "니케이 225",
+      "symbol": "^N225",
+      "last_date": "2026-12-16",
+      "last_close": 58033.11,
+      "change": -165.1,
+      "change_pct": -0.28
+    },
+    {
+      "key": "CN_SSE",
+      "category": "equity",
+      "country": "중국",
+      "name": "상하이종합",
+      "symbol": "000001.SS",
+      "last_date": "2026-12-16",
+      "last_close": 3622.14,
+      "change": -5.42,
+      "change_pct": -0.15
+    },
+    {
+      "key": "CMD_GOLD",
+      "category": "commodity",
+      "country": "원자재",
+      "name": "금",
+      "symbol": "GC=F",
+      "last_date": "2026-12-17",
+      "last_close": 3700.5,
+      "change": 61.7,
+      "change_pct": 1.7
+    },
+    {
+      "key": "CMD_SILVER",
+      "category": "commodity",
+      "country": "원자재",
+      "name": "은",
+      "symbol": "SI=F",
+      "last_date": "2026-12-17",
+      "last_close": 43.28,
+      "change": 1.9,
+      "change_pct": 4.59
+    },
+    {
+      "key": "CMD_COPPER",
+      "category": "commodity",
+      "country": "원자재",
+      "name": "구리",
+      "symbol": "HG=F",
+      "last_date": "2026-12-17",
+      "last_close": 5.47,
+      "change": 0.25,
+      "change_pct": 4.79
+    },
+    {
+      "key": "CMD_WTI",
+      "category": "commodity",
+      "country": "원자재",
+      "name": "WTI",
+      "symbol": "CL=F",
+      "last_date": "2026-12-17",
+      "last_close": 81.0,
+      "change": 2.66,
+      "change_pct": 3.4
+    },
+    {
+      "key": "CMD_BRENT",
+      "category": "commodity",
+      "country": "원자재",
+      "name": "브렌트유",
+      "symbol": "BZ=F",
+      "last_date": "2026-12-17",
+      "last_close": 87.44,
+      "change": 1.26,
+      "change_pct": 1.46
+    }
+  ]
+}

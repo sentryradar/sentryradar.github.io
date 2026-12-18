@@ -1,22 +1,22 @@
 (function () {
-  const ORDER = [
-    "US_SP500",
-    "US_NASDAQ",
-    "US_RUT",
-    "KR_KOSPI",
-    "KR_KOSDAQ",
-    "JP_N225",
-    "CN_SSE"
-  ];
-  let indicesData = null;
+  const RANGE_BAR_COUNTS = {
+    "1m": { source: "daily_bars", count: 22 },
+    "3m": { source: "daily_bars", count: 64 },
+    "6m": { source: "daily_bars", count: 128 },
+    "1y": { source: "daily_bars", count: 265 },
+    "3y": { source: "weekly_bars", count: 156 },
+    "5y": { source: "weekly_bars", count: 260 },
+    "max": { source: "weekly_bars", count: 0 }
+  };
+
+  let metaItems = [];
+  const chartCache = {};
+  let activeCat = "equity";
   let activeKey = "US_SP500";
   let activeRange = "3m";
   let activeBars = [];
   let chart = null;
   let candleSeries = null;
-
-  let conferencesData = [];
-  let activeField = "전체";
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -59,30 +59,38 @@
         };
   }
 
-  function getRangeBars(idxObj) {
-    if (!idxObj || !Array.isArray(idxObj.bars)) return [];
-    return activeRange === "3m" ? idxObj.bars.slice(-64) : idxObj.bars.slice();
+  function getRangeBars(dataset) {
+    if (!dataset) return [];
+    const cfg = RANGE_BAR_COUNTS[activeRange] || RANGE_BAR_COUNTS["3m"];
+    const series = Array.isArray(dataset[cfg.source]) && dataset[cfg.source].length
+      ? dataset[cfg.source]
+      : (dataset.daily_bars || dataset.bars || []);
+    if (!cfg.count || cfg.count >= series.length) return series.slice();
+    return series.slice(-cfg.count);
   }
 
-  function updateIndexStats(idxObj, hoverBar) {
+  function updateIndexStats(dataset, hoverBar) {
     const statsEl = document.getElementById("index-stats");
-    if (!statsEl || !idxObj) return;
-    const isPos = idxObj.change >= 0;
+    if (!statsEl || !dataset) return;
+    const isPos = dataset.change >= 0;
     const sign = isPos ? "+" : "";
     const deltaClass = isPos ? "delta--up" : "delta--down";
-    const ohlcBar = hoverBar || idxObj.bars[idxObj.bars.length - 1];
+    const fallbackBars = dataset.daily_bars || dataset.bars || [];
+    const ohlcBar = hoverBar || (activeBars.length ? activeBars[activeBars.length - 1] : fallbackBars[fallbackBars.length - 1]);
+    if (!ohlcBar) return;
 
+    const prefix = dataset.category === "commodity" ? "" : (escapeHtml(dataset.country) + " ");
     statsEl.innerHTML =
       '<div class="index-stat-top">' +
         '<div class="index-stat-main">' +
-          '<span class="index-name">' + escapeHtml(idxObj.country) + " " + escapeHtml(idxObj.name) + '</span>' +
-          '<strong class="index-price mono">' + formatNum(idxObj.last_close, 2) + '</strong>' +
-          '<span class="index-delta mono ' + deltaClass + '">' +
-            sign + formatNum(idxObj.change, 2) + " (" + sign + formatNum(idxObj.change_pct, 2) + "%)" +
+          '<span class="index-name">' + prefix + escapeHtml(dataset.name) + '</span>' +
+          '<strong class="index-price">' + formatNum(dataset.last_close, 2) + '</strong>' +
+          '<span class="index-delta ' + deltaClass + '">' +
+            sign + formatNum(dataset.change, 2) + " (" + sign + formatNum(dataset.change_pct, 2) + "%)" +
           '</span>' +
         '</div>' +
       '</div>' +
-      '<div class="index-stat-meta mono">' +
+      '<div class="index-stat-meta">' +
         '<span>기준 ' + escapeHtml(ohlcBar.time) + '</span>' +
         '<span>시 ' + formatNum(ohlcBar.open, 2) + '</span>' +
         '<span>고 ' + formatNum(ohlcBar.high, 2) + '</span>' +
@@ -91,7 +99,7 @@
       '</div>';
   }
 
-  function drawMonthLines() {
+  function drawPeriodLines() {
     const overlay = document.getElementById("chart-month-overlay");
     if (!overlay || !chart || !activeBars.length) return;
     const rect = overlay.getBoundingClientRect();
@@ -105,6 +113,9 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
+    const isWeekly = activeRange === "3y" || activeRange === "5y" || activeRange === "max";
+    const keySliceEnd = isWeekly ? 4 : 7;
+
     const c = getThemeColors();
     const timeScale = chart.timeScale();
     const priceScaleWidth = chart.priceScale("right").width() || 60;
@@ -114,11 +125,11 @@
     ctx.strokeStyle = c.monthLine;
     ctx.lineWidth = 1.6;
 
-    let prevYm = activeBars[0].time.slice(0, 7);
+    let prevKey = activeBars[0].time.slice(0, keySliceEnd);
     for (let i = 1; i < activeBars.length; i++) {
-      const ym = activeBars[i].time.slice(0, 7);
-      if (ym !== prevYm) {
-        prevYm = ym;
+      const curKey = activeBars[i].time.slice(0, keySliceEnd);
+      if (curKey !== prevKey) {
+        prevKey = curKey;
         const x = timeScale.timeToCoordinate(activeBars[i].time);
         if (x !== null && x > 2 && x < plotRight - 2) {
           const px = Math.round(x) + 0.5;
@@ -131,12 +142,10 @@
     }
   }
 
-  function renderChart(key) {
-    if (!indicesData || !indicesData.indices || !indicesData.indices[key]) return;
-    activeKey = key;
-    const idxObj = indicesData.indices[key];
-    activeBars = getRangeBars(idxObj);
-    updateIndexStats(idxObj, null);
+  function renderChartFromDataset(dataset) {
+    activeKey = dataset.key;
+    activeBars = getRangeBars(dataset);
+    updateIndexStats(dataset, null);
 
     const container = document.getElementById("index-chart-canvas");
     if (!container) return;
@@ -154,7 +163,7 @@
         layout: {
           background: { type: "solid", color: c.bg },
           textColor: c.text,
-          fontFamily: "'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif"
+          fontFamily: "'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif"
         },
         grid: {
           vertLines: { color: c.grid },
@@ -194,8 +203,8 @@
       });
 
       chart.subscribeCrosshairMove(function (param) {
-        if (!indicesData || !indicesData.indices[activeKey]) return;
-        const cur = indicesData.indices[activeKey];
+        const cur = chartCache[activeKey];
+        if (!cur) return;
         if (!param || !param.time || !param.seriesData) {
           updateIndexStats(cur, null);
           return;
@@ -222,7 +231,7 @@
               height: container.clientHeight || 300
             });
             chart.timeScale().fitContent();
-            window.requestAnimationFrame(drawMonthLines);
+            window.requestAnimationFrame(drawPeriodLines);
           }
         });
         ro.observe(container);
@@ -231,7 +240,66 @@
 
     candleSeries.setData(activeBars);
     chart.timeScale().fitContent();
-    window.requestAnimationFrame(drawMonthLines);
+    window.requestAnimationFrame(drawPeriodLines);
+  }
+
+  function loadAndRenderSymbol(key) {
+    activeKey = key;
+    if (chartCache[key]) {
+      renderChartFromDataset(chartCache[key]);
+      return;
+    }
+
+    fetch("data/indices/" + encodeURIComponent(key) + ".json")
+      .then(function (resp) {
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        return resp.json();
+      })
+      .then(function (dataset) {
+        chartCache[key] = dataset;
+        if (activeKey === key) {
+          renderChartFromDataset(dataset);
+        }
+      })
+      .catch(function () {
+        const statsEl = document.getElementById("index-stats");
+        if (statsEl) statsEl.textContent = "선택한 지수 데이터를 불러오지 못했습니다.";
+      });
+  }
+
+  function renderSymbolTabs(cat) {
+    const tabWrap = document.getElementById("index-tabs");
+    if (!tabWrap) return;
+
+    const filtered = metaItems.filter(function (item) {
+      return (item.category || "equity") === cat;
+    });
+    if (!filtered.length) {
+      tabWrap.innerHTML = "";
+      return;
+    }
+
+    tabWrap.innerHTML = filtered.map(function (item, idx) {
+      const label = item.category === "commodity"
+        ? item.name
+        : (item.country + " " + item.name);
+      const cls = idx === 0 ? "pill is-active" : "pill";
+      return '<button class="' + cls + '" type="button" data-index-key="' + escapeHtml(item.key) + '">' +
+        escapeHtml(label) +
+      "</button>";
+    }).join("");
+
+    tabWrap.querySelectorAll(".pill").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        tabWrap.querySelectorAll(".pill").forEach(function (b) {
+          b.classList.remove("is-active");
+        });
+        btn.classList.add("is-active");
+        loadAndRenderSymbol(btn.getAttribute("data-index-key"));
+      });
+    });
+
+    loadAndRenderSymbol(filtered[0].key);
   }
 
   function applyChartTheme() {
@@ -261,13 +329,12 @@
       wickUpColor: c.up,
       wickDownColor: c.down
     });
-    window.requestAnimationFrame(drawMonthLines);
+    window.requestAnimationFrame(drawPeriodLines);
   }
 
   function initIndices() {
-    const tabWrap = document.getElementById("index-tabs");
+    const catWrap = document.getElementById("market-cat-tabs");
     const rangeWrap = document.getElementById("range-toggle");
-    if (!tabWrap) return;
 
     if (rangeWrap) {
       rangeWrap.querySelectorAll(".pill").forEach(function (btn) {
@@ -277,42 +344,34 @@
           });
           btn.classList.add("is-active");
           activeRange = btn.getAttribute("data-range") || "3m";
-          renderChart(activeKey);
+          if (chartCache[activeKey]) {
+            renderChartFromDataset(chartCache[activeKey]);
+          }
         });
       });
     }
 
-    fetch("data/indices.json")
+    if (catWrap) {
+      catWrap.querySelectorAll(".pill").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          catWrap.querySelectorAll(".pill").forEach(function (b) {
+            b.classList.remove("is-active");
+          });
+          btn.classList.add("is-active");
+          activeCat = btn.getAttribute("data-cat") || "equity";
+          renderSymbolTabs(activeCat);
+        });
+      });
+    }
+
+    fetch("data/indices_meta.json")
       .then(function (resp) {
-        if (!resp.ok) throw new Error("Failed to load indices");
+        if (!resp.ok) throw new Error("Failed to load indices metadata");
         return resp.json();
       })
       .then(function (data) {
-        indicesData = data;
-        const keys = ORDER.filter(function (k) {
-          return data.indices && data.indices[k];
-        });
-        if (!keys.length) return;
-
-        tabWrap.innerHTML = keys.map(function (k, idx) {
-          const item = data.indices[k];
-          const cls = idx === 0 ? "pill is-active" : "pill";
-          return '<button class="' + cls + '" type="button" data-index-key="' + escapeHtml(k) + '">' +
-            escapeHtml(item.country) + " " + escapeHtml(item.name) +
-          '</button>';
-        }).join("");
-
-        tabWrap.querySelectorAll(".pill").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            tabWrap.querySelectorAll(".pill").forEach(function (b) {
-              b.classList.remove("is-active");
-            });
-            btn.classList.add("is-active");
-            renderChart(btn.getAttribute("data-index-key"));
-          });
-        });
-
-        renderChart(keys[0]);
+        metaItems = Array.isArray(data.items) ? data.items : [];
+        renderSymbolTabs(activeCat);
       })
       .catch(function () {
         const statsEl = document.getElementById("index-stats");
@@ -320,98 +379,8 @@
       });
   }
 
-  function computeDday(isoDate) {
-    if (!isoDate) return { label: "일정 발표 대기", urgent: false };
-    const now = new Date();
-    const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-    const parts = isoDate.split("-");
-    if (parts.length !== 3) return { label: isoDate, urgent: false };
-    const targetUtc = Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    const diffDays = Math.round((targetUtc - todayUtc) / 86400000);
-    if (diffDays > 0) {
-      return { label: "D-" + diffDays, urgent: diffDays <= 45 };
-    }
-    if (diffDays === 0) {
-      return { label: "오늘", urgent: true };
-    }
-    return { label: "진행 중", urgent: true };
-  }
-
-  function renderConferences() {
-    const grid = document.getElementById("conf-grid");
-    if (!grid) return;
-
-    const filtered = conferencesData.filter(function (c) {
-      return activeField === "전체" || c.field === activeField;
-    });
-
-    if (!filtered.length) {
-      grid.innerHTML = '<div class="empty-state">해당 분야의 예정된 학회 일정이 없습니다.</div>';
-      return;
-    }
-
-    grid.innerHTML = filtered.map(function (c) {
-      const dday = computeDday(c.start);
-      const ddayCls = dday.urgent ? "badge badge--urgent" : "badge badge--dday";
-      const dateStr = c.start ? (c.start + " ~ " + c.end) : c.date_text;
-      const dlHtml = c.deadline_date
-        ? '<div class="conf-meta-row"><span>주요 일정</span><strong>' + escapeHtml(c.deadline_label) + " (" + escapeHtml(c.deadline_date) + ")</strong></div>"
-        : '<div class="conf-meta-row"><span>제출 마감</span><strong>공식 일정 발표 대기</strong></div>';
-
-      return (
-        '<article class="conf-card">' +
-          '<div class="conf-top">' +
-            '<div class="conf-badges">' +
-              '<span class="badge badge--ai">' + escapeHtml(c.field) + '</span>' +
-              '<span class="' + ddayCls + ' mono">' + escapeHtml(dday.label) + '</span>' +
-            '</div>' +
-            '<a class="conf-link" href="' + escapeHtml(c.link) + '" target="_blank" rel="noopener noreferrer">공식 사이트 &nearr;</a>' +
-          '</div>' +
-          '<h3 class="conf-title">' + escapeHtml(c.title) + " " + escapeHtml(c.year) + '</h3>' +
-          '<p class="conf-fullname">' + escapeHtml(c.full_name) + '</p>' +
-          '<div class="conf-meta">' +
-            '<div class="conf-meta-row"><span>개최 기간</span><strong class="mono">' + escapeHtml(dateStr) + '</strong></div>' +
-            '<div class="conf-meta-row"><span>장소</span><strong>' + escapeHtml(c.location) + '</strong></div>' +
-            dlHtml +
-          '</div>' +
-        '</article>'
-      );
-    }).join("");
-  }
-
-  function initConferences() {
-    const filterWrap = document.getElementById("conf-filters");
-    if (!filterWrap) return;
-
-    filterWrap.querySelectorAll(".pill").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        filterWrap.querySelectorAll(".pill").forEach(function (b) {
-          b.classList.remove("is-active");
-        });
-        btn.classList.add("is-active");
-        activeField = btn.getAttribute("data-field");
-        renderConferences();
-      });
-    });
-
-    fetch("data/conferences.json")
-      .then(function (resp) {
-        if (!resp.ok) throw new Error("Failed to load conferences");
-        return resp.json();
-      })
-      .then(function (data) {
-        conferencesData = Array.isArray(data.conferences) ? data.conferences : [];
-        renderConferences();
-      })
-      .catch(function () {
-        const grid = document.getElementById("conf-grid");
-        if (grid) grid.innerHTML = '<div class="empty-state">컨퍼런스 캘린더 데이터를 불러오지 못했습니다.</div>';
-      });
-  }
-
   document.addEventListener("DOMContentLoaded", function () {
     initIndices();
-    initConferences();
 
     if (typeof MutationObserver !== "undefined") {
       const mo = new MutationObserver(function () {
