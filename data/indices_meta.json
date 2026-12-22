@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T17:01:40Z",
+  "updated_at": "2026-12-22T03:26:17Z",
   "source": "Yahoo Finance · ECOS · MOF · ECB · BIS · FRED",
   "items": [
     {
@@ -15,9 +15,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 802.9,
-      "change": 5.0,
-      "change_pct": 0.63
+      "last_close": 804.78,
+      "change": 6.88,
+      "change_pct": 0.86
     },
     {
       "key": "KR_KOSPI",
@@ -31,10 +31,10 @@
       "globeMode": "country",
       "globeCode": "KR",
       "globePair": [],
-      "last_date": "2026-12-18",
-      "last_close": 5150.48,
-      "change": -3.18,
-      "change_pct": -0.06
+      "last_date": "2026-12-22",
+      "last_close": 5194.92,
+      "change": -95.42,
+      "change_pct": -1.8
     },
     {
       "key": "KR_KOSDAQ",
@@ -48,10 +48,10 @@
       "globeMode": "country",
       "globeCode": "KR",
       "globePair": [],
-      "last_date": "2026-12-18",
-      "last_close": 746.92,
-      "change": 3.46,
-      "change_pct": 0.47
+      "last_date": "2026-12-22",
+      "last_close": 746.75,
+      "change": -12.44,
+      "change_pct": -1.64
     },
     {
       "key": "JP_N225",
@@ -65,10 +65,10 @@
       "globeMode": "country",
       "globeCode": "JP",
       "globePair": [],
-      "last_date": "2026-12-18",
-      "last_close": 60482.35,
-      "change": 716.39,
-      "change_pct": 1.2
+      "last_date": "2026-12-22",
+      "last_close": 61489.32,
+      "change": 50.56,
+      "change_pct": 0.08
     },
     {
       "key": "CN_SSE",
@@ -82,10 +82,10 @@
       "globeMode": "country",
       "globeCode": "CN",
       "globePair": [],
-      "last_date": "2026-12-18",
-      "last_close": 3619.74,
-      "change": 3.7,
-      "change_pct": 0.1
+      "last_date": "2026-12-22",
+      "last_close": 3609.31,
+      "change": -14.95,
+      "change_pct": -0.41
     },
     {
       "key": "CN_SZSE",
@@ -99,10 +99,10 @@
       "globeMode": "country",
       "globeCode": "CN",
       "globePair": [],
-      "last_date": "2026-12-18",
-      "last_close": 10722.55,
-      "change": -90.68,
-      "change_pct": -0.84
+      "last_date": "2026-12-22",
+      "last_close": 10711.89,
+      "change": -121.14,
+      "change_pct": -1.12
     },
     {
       "key": "HK_HSI",
@@ -116,10 +116,10 @@
       "globeMode": "country",
       "globeCode": "HK",
       "globePair": [],
-      "last_date": "2026-12-18",
-      "last_close": 22006.64,
-      "change": 133.97,
-      "change_pct": 0.61
+      "last_date": "2026-12-22",
+      "last_close": 22284.91,
+      "change": 70.11,
+      "change_pct": 0.32
     },
     {
       "key": "TW_TWII",
@@ -133,10 +133,10 @@
       "globeMode": "country",
       "globeCode": "TW",
       "globePair": [],
-      "last_date": "2026-12-18",
-      "last_close": 38437.38,
-      "change": 170.15,
-      "change_pct": 0.44
+      "last_date": "2026-12-22",
+      "last_close": 39247.65,
+      "change": -273.04,
+      "change_pct": -0.69
     },
     {
       "key": "IN_NIFTY",
@@ -167,10 +167,10 @@
       "globeMode": "country",
       "globeCode": "SG",
       "globePair": [],
-      "last_date": "2026-12-18",
-      "last_close": 4705.43,
-      "change": 17.58,
-      "change_pct": 0.38
+      "last_date": "2026-12-22",
+      "last_close": 4785.85,
+      "change": 11.46,
+      "change_pct": 0.24
     },
     {
       "key": "ID_IDX",
@@ -184,10 +184,10 @@
       "globeMode": "country",
       "globeCode": "ID",
       "globePair": [],
-      "last_date": "2026-12-18",
-      "last_close": 5191.5,
-      "change": 130.22,
-      "change_pct": 2.57
+      "last_date": "2026-12-22",
+      "last_close": 5168.88,
+      "change": -22.95,
+      "change_pct": -0.44
     },
     {
       "key": "MY_KLCI",
@@ -201,10 +201,10 @@
       "globeMode": "country",
       "globeCode": "MY",
       "globePair": [],
-      "last_date": "2026-12-18",
-      "last_close": 1516.48,
-      "change": 4.84,
-      "change_pct": 0.32
+      "last_date": "2026-12-22",
+      "last_close": 1518.43,
+      "change": 8.76,
+      "change_pct": 0.58
     },
     {
       "key": "AU_ASX200",
@@ -218,10 +218,10 @@
       "globeMode": "country",
       "globeCode": "AU",
       "globePair": [],
-      "last_date": "2026-12-21",
-      "last_close": 8875.3,
-      "change": 87.0,
-      "change_pct": 0.99
+      "last_date": "2026-12-22",
+      "last_close": 8882.6,
+      "change": 7.3,
+      "change_pct": 0.08
     },
     {
       "key": "NZ_NZ50",
@@ -235,10 +235,10 @@
       "globeMode": "country",
       "globeCode": "NZ",
       "globePair": [],
-      "last_date": "2026-12-21",
-      "last_close": 14389.48,
-      "change": 81.36,
-      "change_pct": 0.57
+      "last_date": "2026-12-22",
+      "last_close": 14477.21,
+      "change": 64.17,
+      "change_pct": 0.45
     },
     {
       "key": "US_SP500",
@@ -253,9 +253,9 @@
       "globeCode": "US",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 7324.89,
-      "change": 23.56,
-      "change_pct": 0.32
+      "last_close": 7349.16,
+      "change": 47.83,
+      "change_pct": 0.66
     },
     {
       "key": "US_NDX",
@@ -270,9 +270,9 @@
       "globeCode": "US",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 27742.38,
-      "change": -84.38,
-      "change_pct": -0.3
+      "last_close": 27897.92,
+      "change": 71.16,
+      "change_pct": 0.26
     },
     {
       "key": "US_DOW",
@@ -287,9 +287,9 @@
       "globeCode": "US",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 49689.66,
-      "change": 115.03,
-      "change_pct": 0.23
+      "last_close": 49799.83,
+      "change": 225.2,
+      "change_pct": 0.45
     },
     {
       "key": "US_RUT",
@@ -304,9 +304,9 @@
       "globeCode": "US",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 2694.61,
-      "change": 7.44,
-      "change_pct": 0.28
+      "last_close": 2695.66,
+      "change": 8.49,
+      "change_pct": 0.32
     },
     {
       "key": "US_SOX",
@@ -321,9 +321,9 @@
       "globeCode": "US",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 9984.1,
-      "change": -210.31,
-      "change_pct": -2.06
+      "last_close": 10125.62,
+      "change": -68.79,
+      "change_pct": -0.67
     },
     {
       "key": "US_VIX",
@@ -338,9 +338,9 @@
       "globeCode": "US",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 17.68,
-      "change": 0.29,
-      "change_pct": 1.67
+      "last_close": 17.0,
+      "change": -0.39,
+      "change_pct": -2.24
     },
     {
       "key": "CA_TSX",
@@ -355,9 +355,9 @@
       "globeCode": "CA",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 34818.03,
-      "change": 38.73,
-      "change_pct": 0.11
+      "last_close": 34956.56,
+      "change": 177.26,
+      "change_pct": 0.51
     },
     {
       "key": "MX_IPC",
@@ -372,9 +372,9 @@
       "globeCode": "MX",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 69117.4,
-      "change": -720.02,
-      "change_pct": -1.03
+      "last_close": 69650.22,
+      "change": -187.2,
+      "change_pct": -0.27
     },
     {
       "key": "EU_STOXX50",
@@ -440,8 +440,8 @@
       "globeCode": "GB",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 10753.45,
-      "change": 68.65,
+      "last_close": 10753.5,
+      "change": 68.7,
       "change_pct": 0.64
     },
     {
@@ -508,8 +508,8 @@
       "globeCode": "IT",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 50336.17,
-      "change": 562.17,
+      "last_close": 50336.0,
+      "change": 562.0,
       "change_pct": 1.13
     },
     {
@@ -712,9 +712,9 @@
       "globeCode": "BR",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 166683.19,
-      "change": 1622.19,
-      "change_pct": 0.98
+      "last_close": 167388.0,
+      "change": 2327.0,
+      "change_pct": 1.41
     },
     {
       "key": "CMD_GOLD",
@@ -729,9 +729,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 3644.7,
-      "change": -33.2,
-      "change_pct": -0.9
+      "last_close": 3635.0,
+      "change": -42.9,
+      "change_pct": -1.17
     },
     {
       "key": "CMD_SILVER",
@@ -746,9 +746,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 42.35,
-      "change": -0.4,
-      "change_pct": -0.94
+      "last_close": 42.1,
+      "change": -0.65,
+      "change_pct": -1.52
     },
     {
       "key": "CMD_COPPER",
@@ -763,9 +763,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 5.48,
-      "change": 0.1,
-      "change_pct": 1.86
+      "last_close": 5.49,
+      "change": 0.11,
+      "change_pct": 2.04
     },
     {
       "key": "CMD_PLATINUM",
@@ -780,9 +780,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 1316.2,
-      "change": -4.9,
-      "change_pct": -0.37
+      "last_close": 1319.3,
+      "change": -1.8,
+      "change_pct": -0.14
     },
     {
       "key": "CMD_PALLADIUM",
@@ -797,9 +797,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 916.5,
-      "change": 8.4,
-      "change_pct": 0.93
+      "last_close": 913.5,
+      "change": 5.4,
+      "change_pct": 0.59
     },
     {
       "key": "CMD_ALUMINUM",
@@ -814,9 +814,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 2783.25,
-      "change": -145.75,
-      "change_pct": -4.98
+      "last_close": 2796.75,
+      "change": -132.25,
+      "change_pct": -4.52
     },
     {
       "key": "CMD_WTI",
@@ -831,9 +831,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 81.51,
-      "change": 0.26,
-      "change_pct": 0.32
+      "last_close": 81.45,
+      "change": 0.2,
+      "change_pct": 0.25
     },
     {
       "key": "CMD_BRENT",
@@ -848,9 +848,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 88.24,
-      "change": -1.78,
-      "change_pct": -1.98
+      "last_close": 88.39,
+      "change": -1.63,
+      "change_pct": -1.81
     },
     {
       "key": "CMD_NATGAS",
@@ -865,9 +865,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 3.5,
-      "change": -0.07,
-      "change_pct": -1.96
+      "last_close": 3.52,
+      "change": -0.05,
+      "change_pct": -1.4
     },
     {
       "key": "CMD_HEATINGOIL",
@@ -882,9 +882,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 3.34,
-      "change": 0.01,
-      "change_pct": 0.3
+      "last_close": 3.37,
+      "change": 0.04,
+      "change_pct": 1.2
     },
     {
       "key": "CMD_GASOLINE",
@@ -916,9 +916,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 560.0,
-      "change": 9.5,
-      "change_pct": 1.73
+      "last_close": 557.5,
+      "change": 7.0,
+      "change_pct": 1.27
     },
     {
       "key": "CMD_CORN",
@@ -933,9 +933,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 449.0,
-      "change": 7.75,
-      "change_pct": 1.76
+      "last_close": 447.25,
+      "change": 6.0,
+      "change_pct": 1.36
     },
     {
       "key": "CMD_SOYBEAN",
@@ -950,9 +950,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 1295.0,
-      "change": 23.75,
-      "change_pct": 1.87
+      "last_close": 1294.25,
+      "change": 23.0,
+      "change_pct": 1.81
     },
     {
       "key": "CMD_SOYOIL",
@@ -967,9 +967,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 59.29,
-      "change": 0.85,
-      "change_pct": 1.45
+      "last_close": 59.24,
+      "change": 0.8,
+      "change_pct": 1.37
     },
     {
       "key": "CMD_SOYMEAL",
@@ -984,9 +984,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 351.4,
-      "change": 14.1,
-      "change_pct": 4.18
+      "last_close": 350.8,
+      "change": 13.5,
+      "change_pct": 4.0
     },
     {
       "key": "CMD_COFFEE",
@@ -1001,9 +1001,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 286.55,
-      "change": -7.75,
-      "change_pct": -2.63
+      "last_close": 287.8,
+      "change": -6.5,
+      "change_pct": -2.21
     },
     {
       "key": "CMD_SUGAR",
@@ -1035,9 +1035,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 89.99,
-      "change": -1.83,
-      "change_pct": -1.99
+      "last_close": 89.86,
+      "change": -1.96,
+      "change_pct": -2.13
     },
     {
       "key": "CMD_COCOA",
@@ -1069,9 +1069,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 224.15,
-      "change": 6.2,
-      "change_pct": 2.84
+      "last_close": 224.93,
+      "change": 6.98,
+      "change_pct": 3.2
     },
     {
       "key": "CMD_FEEDER",
@@ -1086,9 +1086,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 317.38,
-      "change": -0.2,
-      "change_pct": -0.06
+      "last_close": 319.67,
+      "change": 2.09,
+      "change_pct": 0.66
     },
     {
       "key": "CMD_HOGS",
@@ -1103,9 +1103,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 59.1,
-      "change": 0.72,
-      "change_pct": 1.23
+      "last_close": 59.45,
+      "change": 1.07,
+      "change_pct": 1.83
     },
     {
       "key": "CMD_OATS",
@@ -1120,9 +1120,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 360.5,
-      "change": 6.25,
-      "change_pct": 1.76
+      "last_close": 365.75,
+      "change": 11.5,
+      "change_pct": 3.25
     },
     {
       "key": "CMD_RICE",
@@ -1137,9 +1137,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 19.66,
-      "change": 0.3,
-      "change_pct": 1.55
+      "last_close": 19.75,
+      "change": 0.39,
+      "change_pct": 2.01
     },
     {
       "key": "CMD_LUMBER",
@@ -1154,9 +1154,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 526.0,
-      "change": 2.0,
-      "change_pct": 0.38
+      "last_close": 530.0,
+      "change": 6.0,
+      "change_pct": 1.15
     },
     {
       "key": "FX_DXY",
@@ -1171,9 +1171,9 @@
       "globeCode": "US",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 106.2,
-      "change": -0.09,
-      "change_pct": -0.08
+      "last_close": 106.27,
+      "change": -0.02,
+      "change_pct": -0.02
     },
     {
       "key": "FX_USDKRW",
@@ -1190,9 +1190,9 @@
         "US",
         "KR"
       ],
-      "last_date": "2026-12-21",
-      "last_close": 1334.6,
-      "change": -4.2,
+      "last_date": "2026-12-22",
+      "last_close": 1338.28,
+      "change": -4.12,
       "change_pct": -0.31
     },
     {
@@ -1210,10 +1210,10 @@
         "JP",
         "KR"
       ],
-      "last_date": "2026-12-21",
-      "last_close": 8.23,
-      "change": -0.06,
-      "change_pct": -0.72
+      "last_date": "2026-12-22",
+      "last_close": 8.25,
+      "change": -0.05,
+      "change_pct": -0.6
     },
     {
       "key": "FX_CNYKRW",
@@ -1230,10 +1230,10 @@
         "CN",
         "KR"
       ],
-      "last_date": "2026-12-21",
-      "last_close": 200.28,
-      "change": -0.47,
-      "change_pct": -0.23
+      "last_date": "2026-12-22",
+      "last_close": 198.81,
+      "change": -1.47,
+      "change_pct": -0.73
     },
     {
       "key": "FX_EURKRW",
@@ -1250,10 +1250,10 @@
         "EU",
         "KR"
       ],
-      "last_date": "2026-12-21",
-      "last_close": 1426.5,
-      "change": -9.89,
-      "change_pct": -0.69
+      "last_date": "2026-12-22",
+      "last_close": 1428.9,
+      "change": -4.57,
+      "change_pct": -0.32
     },
     {
       "key": "FX_GBPKRW",
@@ -1270,10 +1270,10 @@
         "GB",
         "KR"
       ],
-      "last_date": "2026-12-21",
-      "last_close": 1702.78,
-      "change": -9.96,
-      "change_pct": -0.58
+      "last_date": "2026-12-22",
+      "last_close": 1704.19,
+      "change": -12.27,
+      "change_pct": -0.71
     },
     {
       "key": "FX_USDJPY",
@@ -1290,10 +1290,10 @@
         "US",
         "JP"
       ],
-      "last_date": "2026-12-21",
-      "last_close": 161.66,
-      "change": 0.16,
-      "change_pct": 0.1
+      "last_date": "2026-12-22",
+      "last_close": 161.71,
+      "change": 0.02,
+      "change_pct": 0.01
     },
     {
       "key": "FX_USDCNY",
@@ -1310,10 +1310,10 @@
         "US",
         "CN"
       ],
-      "last_date": "2026-12-21",
-      "last_close": 6.69,
-      "change": -0.02,
-      "change_pct": -0.3
+      "last_date": "2026-12-22",
+      "last_close": 6.71,
+      "change": 0.0,
+      "change_pct": 0.0
     },
     {
       "key": "FX_EURUSD",
@@ -1330,10 +1330,10 @@
         "EU",
         "US"
       ],
-      "last_date": "2026-12-21",
-      "last_close": 1.0697,
-      "change": -0.0034,
-      "change_pct": -0.32
+      "last_date": "2026-12-22",
+      "last_close": 1.0691,
+      "change": 0.001,
+      "change_pct": 0.09
     },
     {
       "key": "FX_GBPUSD",
@@ -1350,7 +1350,7 @@
         "GB",
         "US"
       ],
-      "last_date": "2026-12-21",
+      "last_date": "2026-12-22",
       "last_close": 1.28,
       "change": 0.0,
       "change_pct": 0.0
@@ -1996,10 +1996,10 @@
       "globeMode": "country",
       "globeCode": "US",
       "globePair": [],
-      "last_date": "2026-12-17",
-      "last_close": 4.81,
-      "change": 0.11,
-      "change_pct": 2.34
+      "last_date": "2026-12-18",
+      "last_close": 4.82,
+      "change": 0.01,
+      "change_pct": 0.21
     },
     {
       "key": "RATE_US5Y",
@@ -2014,9 +2014,9 @@
       "globeCode": "US",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 4.853,
-      "change": 0.035,
-      "change_pct": 0.73
+      "last_close": 4.854,
+      "change": 0.036,
+      "change_pct": 0.75
     },
     {
       "key": "RATE_US10Y",
@@ -2031,9 +2031,9 @@
       "globeCode": "US",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 5.011,
-      "change": 0.032,
-      "change_pct": 0.64
+      "last_close": 5.01,
+      "change": 0.031,
+      "change_pct": 0.62
     },
     {
       "key": "RATE_US20Y",
@@ -2047,10 +2047,10 @@
       "globeMode": "country",
       "globeCode": "US",
       "globePair": [],
-      "last_date": "2026-12-17",
+      "last_date": "2026-12-18",
       "last_close": 5.41,
-      "change": 0.08,
-      "change_pct": 1.5
+      "change": 0.0,
+      "change_pct": 0.0
     },
     {
       "key": "RATE_US30Y",
@@ -2065,9 +2065,9 @@
       "globeCode": "US",
       "globePair": [],
       "last_date": "2026-12-21",
-      "last_close": 5.403,
-      "change": 0.031,
-      "change_pct": 0.58
+      "last_close": 5.399,
+      "change": 0.027,
+      "change_pct": 0.5
     },
     {
       "key": "RATE_JP2Y",
@@ -2166,10 +2166,10 @@
       "globeMode": "country",
       "globeCode": "EU",
       "globePair": [],
-      "last_date": "2026-12-17",
+      "last_date": "2026-12-18",
       "last_close": 2.969,
-      "change": 0.102,
-      "change_pct": 3.56
+      "change": 0.0,
+      "change_pct": 0.0
     },
     {
       "key": "RATE_EU5Y",
@@ -2183,10 +2183,10 @@
       "globeMode": "country",
       "globeCode": "EU",
       "globePair": [],
-      "last_date": "2026-12-17",
-      "last_close": 2.958,
-      "change": 0.091,
-      "change_pct": 3.17
+      "last_date": "2026-12-18",
+      "last_close": 2.971,
+      "change": 0.013,
+      "change_pct": 0.44
     },
     {
       "key": "RATE_EU10Y",
@@ -2200,10 +2200,10 @@
       "globeMode": "country",
       "globeCode": "EU",
       "globePair": [],
-      "last_date": "2026-12-17",
-      "last_close": 3.214,
-      "change": 0.062,
-      "change_pct": 1.97
+      "last_date": "2026-12-18",
+      "last_close": 3.235,
+      "change": 0.021,
+      "change_pct": 0.65
     },
     {
       "key": "RATE_EU20Y",
@@ -2217,10 +2217,10 @@
       "globeMode": "country",
       "globeCode": "EU",
       "globePair": [],
-      "last_date": "2026-12-17",
-      "last_close": 3.56,
-      "change": 0.049,
-      "change_pct": 1.4
+      "last_date": "2026-12-18",
+      "last_close": 3.583,
+      "change": 0.023,
+      "change_pct": 0.65
     },
     {
       "key": "RATE_EU30Y",
@@ -2234,10 +2234,10 @@
       "globeMode": "country",
       "globeCode": "EU",
       "globePair": [],
-      "last_date": "2026-12-17",
-      "last_close": 3.602,
-      "change": 0.044,
-      "change_pct": 1.24
+      "last_date": "2026-12-18",
+      "last_close": 3.617,
+      "change": 0.015,
+      "change_pct": 0.42
     }
   ]
 }
