@@ -1,14 +1,32 @@
 const CRON_TARGETS = {
+  "7 * * * *": {
+    owner: "sentryradar",
+    repo: "semiconductors",
+    workflow: "auto-draft-news.yml",
+    ref: "main"
+  },
   "17 * * * *": {
     owner: "sentryradar",
     repo: "frontier-ai",
     workflow: "auto-draft-ai-news.yml",
     ref: "main"
   },
+  "27 * * * *": {
+    owner: "sentryradar",
+    repo: "physical-ai",
+    workflow: "auto-draft-news.yml",
+    ref: "main"
+  },
   "37 * * * *": {
     owner: "sentryradar",
     repo: "macro",
     workflow: "auto-draft-macro.yml",
+    ref: "main"
+  },
+  "47 * * * *": {
+    owner: "sentryradar",
+    repo: "healthcare-ai",
+    workflow: "auto-draft-news.yml",
     ref: "main"
   }
 };
