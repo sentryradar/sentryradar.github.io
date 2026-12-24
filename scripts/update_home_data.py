@@ -594,15 +594,21 @@ def _parse_chart_bars(spec: dict[str, Any], range_arg: str, interval_arg: str) -
 
     dedup_bars: dict[str, dict[str, Any]] = {}
     for ts, o_val, h_val, l_val, c_val in zip(timestamps, opens, highs, lows, closes):
-        if None in (o_val, h_val, l_val, c_val):
+        if c_val is None:
             continue
+        c_f = float(c_val)
+        o_f = float(o_val) if o_val is not None else c_f
+        h_raw = float(h_val) if h_val is not None else c_f
+        l_raw = float(l_val) if l_val is not None else c_f
+        h_f = max(o_f, h_raw, l_raw, c_f)
+        l_f = min(o_f, h_raw, l_raw, c_f)
         dt_str = datetime.fromtimestamp(int(ts), tz=tz).strftime("%Y-%m-%d")
         dedup_bars[dt_str] = {
             "time": dt_str,
-            "open": _round_val(float(o_val), spec),
-            "high": _round_val(float(h_val), spec),
-            "low": _round_val(float(l_val), spec),
-            "close": _round_val(float(c_val), spec),
+            "open": _round_val(o_f, spec),
+            "high": _round_val(h_f, spec),
+            "low": _round_val(l_f, spec),
+            "close": _round_val(c_f, spec),
         }
 
     return [dedup_bars[k] for k in sorted(dedup_bars.keys())]
@@ -861,6 +867,77 @@ def fetch_symbol_dataset(spec: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _merge_bar_series(
+    prev_bars: list[dict[str, Any]],
+    new_bars: list[dict[str, Any]],
+    limit: int | None = None,
+) -> list[dict[str, Any]]:
+    """Merge historical and freshly fetched OHLC bars by ISO date, preferring new values."""
+    merged: dict[str, dict[str, Any]] = {}
+    for bar in prev_bars:
+        if isinstance(bar, dict):
+            dt_key = bar.get("time")
+            if isinstance(dt_key, str) and dt_key:
+                merged[dt_key] = dict(bar)
+    for bar in new_bars:
+        if isinstance(bar, dict):
+            dt_key = bar.get("time")
+            if isinstance(dt_key, str) and dt_key:
+                merged[dt_key] = dict(bar)
+    ordered = [merged[k] for k in sorted(merged.keys())]
+    if limit is not None:
+        return ordered[-limit:]
+    return ordered
+
+
+def _merge_with_previous_dataset(
+    dataset: dict[str, Any],
+    prev_dataset: dict[str, Any] | None,
+    spec: dict[str, Any],
+) -> dict[str, Any]:
+    """Preserve previously valid historical bars temporarily omitted by upstream APIs."""
+    if not isinstance(prev_dataset, dict) or not prev_dataset:
+        return dataset
+
+    prev_daily = prev_dataset.get("daily_bars")
+    prev_weekly = prev_dataset.get("weekly_bars")
+    prev_monthly = prev_dataset.get("monthly_bars")
+
+    merged_daily = _merge_bar_series(
+        prev_daily if isinstance(prev_daily, list) else [],
+        dataset.get("daily_bars", []),
+        limit=265,
+    )
+    merged_daily = sanitize_ohlc_bars(merged_daily, spec)
+    merged_weekly = _merge_bar_series(
+        prev_weekly if isinstance(prev_weekly, list) else [],
+        dataset.get("weekly_bars", []),
+    )
+    merged_monthly = _merge_bar_series(
+        prev_monthly if isinstance(prev_monthly, list) else [],
+        dataset.get("monthly_bars", []),
+    )
+
+    updated = dict(dataset)
+    updated["daily_bars"] = merged_daily
+    updated["weekly_bars"] = merged_weekly
+    updated["monthly_bars"] = merged_monthly
+
+    if len(merged_daily) >= 2:
+        last_bar = merged_daily[-1]
+        prev_bar = merged_daily[-2]
+        change = _round_val(float(last_bar["close"]) - float(prev_bar["close"]), spec)
+        prev_close = float(prev_bar["close"])
+        change_pct = round((change / prev_close) * 100.0, 2) if prev_close else 0.0
+        updated["last_date"] = last_bar["time"]
+        updated["last_close"] = last_bar["close"]
+        updated["prev_close"] = prev_bar["close"]
+        updated["change"] = change
+        updated["change_pct"] = change_pct
+
+    return updated
+
+
 def strip_quotes(value: str) -> str:
     """Trim surrounding whitespace and matching quotes from scalar strings."""
     cleaned = value.strip()
@@ -1012,6 +1089,8 @@ def main() -> None:
         symbol_path = INDICES_DIR / f"{key}.json"
         try:
             dataset = fetch_symbol_dataset(spec)
+            prev_dataset = load_existing_json(symbol_path, {}) if symbol_path.exists() else None
+            dataset = _merge_with_previous_dataset(dataset, prev_dataset, spec)
             symbol_path.write_text(
                 json.dumps(dataset, ensure_ascii=False, separators=(",", ":")) + "\n",
                 encoding="utf-8",
