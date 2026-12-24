@@ -1413,16 +1413,24 @@ tr:last-child td {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.55rem 0.85rem;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .market-cat-tabs {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.25rem;
   padding: 0.2rem;
   border-radius: 7px;
   background: var(--surface-subtle);
   border: 1px solid var(--border);
+  max-width: 100%;
+}
+
+.market-cat-tabs .pill {
+  white-space: nowrap;
 }
 
 .range-toggle--right {
@@ -1970,6 +1978,9 @@ tr:last-child td {
   }
   .mobile-drawer {
     padding-inline: 1.25rem;
+  }
+  .widget-card {
+    padding: 1.05rem 1rem;
   }
 }
 
