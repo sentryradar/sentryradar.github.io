@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T02:41:58Z",
+  "updated_at": "2026-12-25T14:58:40Z",
   "source": "huggingface/ai-deadlines + official schedules",
   "conferences": [
     {
@@ -20,12 +20,12 @@
       "id": "iclr27",
       "title": "ICLR",
       "year": 2027,
-      "full_name": "The Fifteenth International Conference on Learning Representations",
+      "full_name": "International Conference on Learning Representations",
       "field": "AI·ML",
       "start": "2027-04-26",
       "end": "2027-04-30",
       "date_text": "2027-04-26 ~ 2027-04-30",
-      "location": "San Francisco, United States",
+      "location": "San Francisco, USA",
       "deadline_date": "2026-12-16",
       "deadline_label": "Final Decisions",
       "link": "https://iclr.cc/Conferences/2027"
