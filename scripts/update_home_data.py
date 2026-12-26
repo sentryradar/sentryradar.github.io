@@ -23,7 +23,7 @@ INDICES_META_PATH = DATA_DIR / "indices_meta.json"
 CONFERENCES_PATH = DATA_DIR / "conferences.json"
 
 INDEX_SPECS: list[dict[str, Any]] = [
-    # Equity (28, grouped by sector: 글로벌 / 아시아 / 오세아니아 / 북미 / 유럽 / 남미)
+    # Equity (45, grouped by sector: 글로벌 / 아시아 / 오세아니아 / 미주 / 유럽)
     {"key": "GLOBAL_W1DOW", "category": "equity", "sector": "글로벌", "country": "", "name": "다우존스 글로벌", "symbol": "^W1DOW", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "free"},
     {"key": "KR_KOSPI", "category": "equity", "sector": "아시아", "country": "한국", "name": "코스피", "symbol": "^KS11", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "KR"},
     {"key": "KR_KOSDAQ", "category": "equity", "sector": "아시아", "country": "한국", "name": "코스닥", "symbol": "^KQ11", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "KR"},
@@ -38,14 +38,15 @@ INDEX_SPECS: list[dict[str, Any]] = [
     {"key": "MY_KLCI", "category": "equity", "sector": "아시아", "country": "말레이시아", "name": "KLCI", "symbol": "^KLSE", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "MY"},
     {"key": "AU_ASX200", "category": "equity", "sector": "오세아니아", "country": "호주", "name": "ASX 200", "symbol": "^AXJO", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "AU"},
     {"key": "NZ_NZ50", "category": "equity", "sector": "오세아니아", "country": "뉴질랜드", "name": "NZX 50", "symbol": "^NZ50", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "NZ"},
-    {"key": "US_SP500", "category": "equity", "sector": "북미", "country": "미국", "name": "S&P 500", "symbol": "^GSPC", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
-    {"key": "US_NDX", "category": "equity", "sector": "북미", "country": "미국", "name": "나스닥 100", "symbol": "^NDX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
-    {"key": "US_DOW", "category": "equity", "sector": "북미", "country": "미국", "name": "다우", "symbol": "^DJI", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
-    {"key": "US_RUT", "category": "equity", "sector": "북미", "country": "미국", "name": "러셀 2000", "symbol": "^RUT", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
-    {"key": "US_SOX", "category": "equity", "sector": "북미", "country": "미국", "name": "필라델피아 반도체", "symbol": "^SOX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
-    {"key": "US_VIX", "category": "equity", "sector": "북미", "country": "미국", "name": "VIX", "symbol": "^VIX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
-    {"key": "CA_TSX", "category": "equity", "sector": "북미", "country": "캐나다", "name": "S&P/TSX", "symbol": "^GSPTSE", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "CA"},
-    {"key": "MX_IPC", "category": "equity", "sector": "북미", "country": "멕시코", "name": "IPC", "symbol": "^MXX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "MX"},
+    {"key": "US_SP500", "category": "equity", "sector": "미주", "country": "미국", "name": "S&P 500", "symbol": "^GSPC", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
+    {"key": "US_NDX", "category": "equity", "sector": "미주", "country": "미국", "name": "나스닥 100", "symbol": "^NDX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
+    {"key": "US_DOW", "category": "equity", "sector": "미주", "country": "미국", "name": "다우", "symbol": "^DJI", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
+    {"key": "US_RUT", "category": "equity", "sector": "미주", "country": "미국", "name": "러셀 2000", "symbol": "^RUT", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
+    {"key": "US_SOX", "category": "equity", "sector": "미주", "country": "미국", "name": "필라델피아 반도체", "symbol": "^SOX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
+    {"key": "US_VIX", "category": "equity", "sector": "미주", "country": "미국", "name": "VIX", "symbol": "^VIX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
+    {"key": "CA_TSX", "category": "equity", "sector": "미주", "country": "캐나다", "name": "S&P/TSX", "symbol": "^GSPTSE", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "CA"},
+    {"key": "MX_IPC", "category": "equity", "sector": "미주", "country": "멕시코", "name": "IPC", "symbol": "^MXX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "MX"},
+    {"key": "BR_BVSP", "category": "equity", "sector": "미주", "country": "브라질", "name": "보베스파", "symbol": "^BVSP", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "BR"},
     {"key": "EU_STOXX50", "category": "equity", "sector": "유럽", "country": "", "name": "유로 Stoxx 50", "symbol": "^STOXX50E", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "EU"},
     {"key": "EU_STOXX600", "category": "equity", "sector": "유럽", "country": "", "name": "유로 Stoxx 600", "symbol": "^STOXX", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "EU"},
     {"key": "DE_DAX", "category": "equity", "sector": "유럽", "country": "독일", "name": "DAX", "symbol": "^GDAXI", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "DE"},
@@ -65,7 +66,9 @@ INDEX_SPECS: list[dict[str, Any]] = [
     {"key": "PT_PSI20", "category": "equity", "sector": "유럽", "country": "포르투갈", "name": "PSI 20", "symbol": "PSI20.LS", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "PT"},
     {"key": "GR_GD", "category": "equity", "sector": "유럽", "country": "그리스", "name": "ASE", "symbol": "GD.AT", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "GR"},
     {"key": "TR_BIST100", "category": "equity", "sector": "유럽", "country": "튀르키예", "name": "BIST 100", "symbol": "XU100.IS", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "TR"},
-    {"key": "BR_BVSP", "category": "equity", "sector": "남미", "country": "브라질", "name": "보베스파", "symbol": "^BVSP", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "BR"},
+    {"key": "LT_OMXVGI", "category": "equity", "sector": "유럽", "country": "리투아니아", "name": "OMX Vilnius", "symbol": "^OMXVGI", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "LT"},
+    {"key": "EE_OMXTGI", "category": "equity", "sector": "유럽", "country": "에스토니아", "name": "OMX Tallinn", "symbol": "^OMXTGI", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "EE"},
+    {"key": "LV_OMXRGI", "category": "equity", "sector": "유럽", "country": "라트비아", "name": "OMX Riga", "symbol": "^OMXRGI", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "LV"},
 
     # Commodity (23, grouped by sector: 광물 / 에너지 / 농축산물, free-rotating globe)
     {"key": "CMD_GOLD", "category": "commodity", "sector": "광물", "country": "원자재", "name": "금", "symbol": "GC=F", "source": "yahoo", "chartType": "candlestick", "unit": "USD/oz", "globeMode": "free"},
