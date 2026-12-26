@@ -14,7 +14,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -112,8 +112,8 @@ INDEX_SPECS: list[dict[str, Any]] = [
     {"key": "FX_EURUSD", "category": "fx", "sector": "", "country": "환율", "name": "유로/달러", "symbol": "EURUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["EU", "US"]},
     {"key": "FX_GBPUSD", "category": "fx", "sector": "", "country": "환율", "name": "파운드/달러", "symbol": "GBPUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["GB", "US"]},
 
-    # Policy Rates (31 countries via BIS official daily API, 5 sectors: 아시아 / 오세아니아 / 북미 / 유럽 / 남미)
-    {"key": "POLICY_KR", "category": "policy", "sector": "아시아", "country": "한국", "name": "", "symbol": "KR", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
+    # Policy Rates (32 countries: KR via BOK ECOS with BIS fallback, 31 via BIS, 5 sectors: 아시아 / 오세아니아 / 북미 / 유럽 / 남미)
+    {"key": "POLICY_KR", "category": "policy", "sector": "아시아", "country": "한국", "name": "", "symbol": "722Y001/D/0101000", "source": "ecos", "fallbackSource": "bis", "fallbackSymbol": "KR", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "KR"},
     {"key": "POLICY_JP", "category": "policy", "sector": "아시아", "country": "일본", "name": "", "symbol": "JP", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "JP"},
     {"key": "POLICY_CN", "category": "policy", "sector": "아시아", "country": "중국", "name": "", "symbol": "CN", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "CN"},
     {"key": "POLICY_IN", "category": "policy", "sector": "아시아", "country": "인도", "name": "", "symbol": "IN", "source": "bis", "chartType": "area", "unit": "%", "globeMode": "country", "globeCode": "IN"},
@@ -900,6 +900,45 @@ def _fetch_bis_policy_series(spec: dict[str, Any]) -> tuple[list[dict[str, Any]]
     return _series_to_bars(pts, spec)
 
 
+def _extend_policy_series(
+    daily_bars: list[dict[str, Any]],
+    weekly_bars: list[dict[str, Any]],
+    spec: dict[str, Any],
+    max_business_days: int = 10,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Forward-fill flat policy rate bars up to max_business_days to latest weekday."""
+    if spec.get("category") != "policy" or not daily_bars:
+        return daily_bars, weekly_bars
+    latest_weekday = datetime.now(timezone.utc).date()
+    while latest_weekday.weekday() >= 5:
+        latest_weekday -= timedelta(days=1)
+    last_bar = daily_bars[-1]
+    last_d = date.fromisoformat(str(last_bar["time"]))
+    if last_d >= latest_weekday:
+        return daily_bars, weekly_bars
+    weekdays: list[date] = []
+    cur = last_d + timedelta(days=1)
+    while cur <= latest_weekday:
+        if cur.weekday() < 5:
+            weekdays.append(cur)
+        cur += timedelta(days=1)
+    if not weekdays or len(weekdays) > max_business_days:
+        return daily_bars, weekly_bars
+    val = float(last_bar["close"])
+    extended_daily = list(daily_bars)
+    for d in weekdays:
+        dt_str = d.isoformat()
+        extended_daily.append(
+            {"time": dt_str, "open": val, "high": val, "low": val, "close": val}
+        )
+    extended_daily = extended_daily[-265:]
+    extended_weekly = list(weekly_bars)
+    end_bar = extended_daily[-1]
+    if not extended_weekly or str(end_bar["time"]) > str(extended_weekly[-1]["time"]):
+        extended_weekly.append(dict(end_bar))
+    return extended_daily, extended_weekly
+
+
 def fetch_symbol_dataset(spec: dict[str, Any]) -> dict[str, Any]:
     """Fetch daily, 10y weekly, and max monthly bars from Yahoo, ECOS, MOF, ECB, FRED, or BIS."""
     source = spec.get("source", "yahoo")
@@ -914,7 +953,19 @@ def fetch_symbol_dataset(spec: dict[str, Any]) -> dict[str, Any]:
         if daily_bars and (not monthly_bars or daily_bars[-1]["time"] > monthly_bars[-1]["time"]):
             monthly_bars.append(daily_bars[-1])
     elif source == "ecos":
-        daily_bars, weekly_bars = _fetch_ecos_series(spec)
+        try:
+            daily_bars, weekly_bars = _fetch_ecos_series(spec)
+            if len(daily_bars) < 2:
+                raise ValueError(f"Insufficient ECOS daily bars for {spec['symbol']}")
+        except Exception as exc:  # noqa: BLE001
+            if spec.get("fallbackSource") == "bis":
+                print(f"[WARN] ECOS fetch failed for {spec['key']} ({exc}); falling back to BIS")
+                fb_spec = dict(spec)
+                fb_spec["source"] = "bis"
+                fb_spec["symbol"] = spec.get("fallbackSymbol", spec["symbol"])
+                daily_bars, weekly_bars = _fetch_bis_policy_series(fb_spec)
+            else:
+                raise
         monthly_bars = weekly_bars
     elif source == "mof":
         daily_bars, weekly_bars = _fetch_mof_series(spec)
@@ -930,6 +981,12 @@ def fetch_symbol_dataset(spec: dict[str, Any]) -> dict[str, Any]:
         monthly_bars = weekly_bars
     else:
         raise ValueError(f"Unsupported source: {source}")
+
+    if spec.get("category") == "policy":
+        daily_bars, weekly_bars = _extend_policy_series(
+            daily_bars, weekly_bars, spec, max_business_days=10
+        )
+        monthly_bars = weekly_bars
 
     if len(daily_bars) < 2:
         raise ValueError(f"Insufficient daily bars for {spec['symbol']}")
