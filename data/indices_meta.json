@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T20:44:47Z",
+  "updated_at": "2026-12-26T02:30:10Z",
   "source": "Yahoo Finance · ECOS · MOF · ECB · BIS · FRED",
   "items": [
     {
@@ -15,9 +15,9 @@
       "globeCode": "",
       "globePair": [],
       "last_date": "2026-12-25",
-      "last_close": 811.9,
-      "change": -0.2,
-      "change_pct": -0.02
+      "last_close": 811.7,
+      "change": -0.4,
+      "change_pct": -0.05
     },
     {
       "key": "KR_KOSPI",
