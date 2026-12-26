@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T17:56:35Z",
+  "updated_at": "2026-12-26T18:04:30Z",
   "source": "Yahoo Finance · ECOS · MOF · ECB · BIS · FRED",
   "items": [
     {
@@ -1435,10 +1435,10 @@
       "globeMode": "country",
       "globeCode": "JP",
       "globePair": [],
-      "last_date": "2026-12-15",
-      "last_close": 1.25,
-      "change": 0.0,
-      "change_pct": 0.0
+      "last_date": "2026-12-21",
+      "last_close": 1.5,
+      "change": 0.25,
+      "change_pct": 20.0
     },
     {
       "key": "POLICY_CN",
@@ -1452,7 +1452,7 @@
       "globeMode": "country",
       "globeCode": "CN",
       "globePair": [],
-      "last_date": "2026-12-15",
+      "last_date": "2026-12-19",
       "last_close": 3.0,
       "change": 0.0,
       "change_pct": 0.0
@@ -1486,7 +1486,7 @@
       "globeMode": "country",
       "globeCode": "HK",
       "globePair": [],
-      "last_date": "2026-12-11",
+      "last_date": "2026-12-17",
       "last_close": 4.5,
       "change": 0.0,
       "change_pct": 0.0
@@ -1503,8 +1503,8 @@
       "globeMode": "country",
       "globeCode": "ID",
       "globePair": [],
-      "last_date": "2026-12-15",
-      "last_close": 6.0,
+      "last_date": "2026-12-21",
+      "last_close": 6.25,
       "change": 0.0,
       "change_pct": 0.0
     },
@@ -1520,7 +1520,7 @@
       "globeMode": "country",
       "globeCode": "MY",
       "globePair": [],
-      "last_date": "2026-12-14",
+      "last_date": "2026-12-21",
       "last_close": 2.75,
       "change": 0.0,
       "change_pct": 0.0
@@ -1537,7 +1537,7 @@
       "globeMode": "country",
       "globeCode": "TH",
       "globePair": [],
-      "last_date": "2026-12-09",
+      "last_date": "2026-12-17",
       "last_close": 1.0,
       "change": 0.0,
       "change_pct": 0.0
@@ -1554,10 +1554,10 @@
       "globeMode": "country",
       "globeCode": "PH",
       "globePair": [],
-      "last_date": "2026-12-11",
-      "last_close": 5.5,
-      "change": 0.0,
-      "change_pct": 0.0
+      "last_date": "2026-12-18",
+      "last_close": 5.75,
+      "change": 0.25,
+      "change_pct": 4.55
     },
     {
       "key": "POLICY_AU",
@@ -1571,7 +1571,7 @@
       "globeMode": "country",
       "globeCode": "AU",
       "globePair": [],
-      "last_date": "2026-12-10",
+      "last_date": "2026-12-17",
       "last_close": 4.85,
       "change": 0.0,
       "change_pct": 0.0
@@ -1588,7 +1588,7 @@
       "globeMode": "country",
       "globeCode": "NZ",
       "globePair": [],
-      "last_date": "2026-12-11",
+      "last_date": "2026-12-18",
       "last_close": 3.0,
       "change": 0.0,
       "change_pct": 0.0
@@ -1605,7 +1605,7 @@
       "globeMode": "country",
       "globeCode": "US",
       "globePair": [],
-      "last_date": "2026-12-15",
+      "last_date": "2026-12-21",
       "last_close": 4.125,
       "change": 0.0,
       "change_pct": 0.0
@@ -1622,7 +1622,7 @@
       "globeMode": "country",
       "globeCode": "CA",
       "globePair": [],
-      "last_date": "2026-12-11",
+      "last_date": "2026-12-18",
       "last_close": 2.75,
       "change": 0.0,
       "change_pct": 0.0
@@ -1639,7 +1639,7 @@
       "globeMode": "country",
       "globeCode": "MX",
       "globePair": [],
-      "last_date": "2026-12-15",
+      "last_date": "2026-12-21",
       "last_close": 6.25,
       "change": 0.0,
       "change_pct": 0.0
@@ -1656,7 +1656,7 @@
       "globeMode": "country",
       "globeCode": "EU",
       "globePair": [],
-      "last_date": "2026-12-15",
+      "last_date": "2026-12-21",
       "last_close": 2.5,
       "change": 0.0,
       "change_pct": 0.0
@@ -1673,7 +1673,7 @@
       "globeMode": "country",
       "globeCode": "GB",
       "globePair": [],
-      "last_date": "2026-12-14",
+      "last_date": "2026-12-18",
       "last_close": 4.0,
       "change": 0.0,
       "change_pct": 0.0
@@ -1690,7 +1690,7 @@
       "globeMode": "country",
       "globeCode": "CH",
       "globePair": [],
-      "last_date": "2026-12-15",
+      "last_date": "2026-12-21",
       "last_close": 0.0,
       "change": 0.0,
       "change_pct": 0.0
@@ -1707,7 +1707,7 @@
       "globeMode": "country",
       "globeCode": "SE",
       "globePair": [],
-      "last_date": "2026-12-15",
+      "last_date": "2026-12-21",
       "last_close": 2.0,
       "change": 0.0,
       "change_pct": 0.0
@@ -1724,7 +1724,7 @@
       "globeMode": "country",
       "globeCode": "NO",
       "globePair": [],
-      "last_date": "2026-12-14",
+      "last_date": "2026-12-16",
       "last_close": 4.5,
       "change": 0.0,
       "change_pct": 0.0
@@ -1741,10 +1741,10 @@
       "globeMode": "country",
       "globeCode": "DK",
       "globePair": [],
-      "last_date": "2026-12-14",
-      "last_close": 2.1,
-      "change": 0.0,
-      "change_pct": 0.0
+      "last_date": "2026-12-18",
+      "last_close": 2.35,
+      "change": 0.25,
+      "change_pct": 11.9
     },
     {
       "key": "POLICY_PL",
@@ -1758,7 +1758,7 @@
       "globeMode": "country",
       "globeCode": "PL",
       "globePair": [],
-      "last_date": "2026-12-15",
+      "last_date": "2026-12-21",
       "last_close": 3.75,
       "change": 0.0,
       "change_pct": 0.0
@@ -1775,7 +1775,7 @@
       "globeMode": "country",
       "globeCode": "CZ",
       "globePair": [],
-      "last_date": "2026-12-14",
+      "last_date": "2026-12-18",
       "last_close": 4.0,
       "change": 0.0,
       "change_pct": 0.0
@@ -1792,7 +1792,7 @@
       "globeMode": "country",
       "globeCode": "HU",
       "globePair": [],
-      "last_date": "2026-12-09",
+      "last_date": "2026-12-16",
       "last_close": 5.5,
       "change": 0.0,
       "change_pct": 0.0
@@ -1809,7 +1809,7 @@
       "globeMode": "country",
       "globeCode": "RO",
       "globePair": [],
-      "last_date": "2026-12-15",
+      "last_date": "2026-12-21",
       "last_close": 6.5,
       "change": 0.0,
       "change_pct": 0.0
@@ -1826,7 +1826,7 @@
       "globeMode": "country",
       "globeCode": "IS",
       "globePair": [],
-      "last_date": "2026-12-15",
+      "last_date": "2026-12-21",
       "last_close": 8.0,
       "change": 0.0,
       "change_pct": 0.0
@@ -1860,7 +1860,7 @@
       "globeMode": "country",
       "globeCode": "TR",
       "globePair": [],
-      "last_date": "2026-12-04",
+      "last_date": "2026-12-18",
       "last_close": 36.0,
       "change": 0.0,
       "change_pct": 0.0
@@ -1877,7 +1877,7 @@
       "globeMode": "country",
       "globeCode": "RU",
       "globePair": [],
-      "last_date": "2026-12-15",
+      "last_date": "2026-12-21",
       "last_close": 14.0,
       "change": 0.0,
       "change_pct": 0.0
@@ -1894,7 +1894,7 @@
       "globeMode": "country",
       "globeCode": "BR",
       "globePair": [],
-      "last_date": "2026-12-15",
+      "last_date": "2026-12-21",
       "last_close": 13.75,
       "change": 0.0,
       "change_pct": 0.0
@@ -1911,8 +1911,8 @@
       "globeMode": "country",
       "globeCode": "CL",
       "globePair": [],
-      "last_date": "2026-12-15",
-      "last_close": 4.5,
+      "last_date": "2026-12-21",
+      "last_close": 4.75,
       "change": 0.0,
       "change_pct": 0.0
     },
@@ -1928,10 +1928,10 @@
       "globeMode": "country",
       "globeCode": "CO",
       "globePair": [],
-      "last_date": "2026-12-14",
-      "last_close": 12.25,
-      "change": 0.0,
-      "change_pct": 0.0
+      "last_date": "2026-12-21",
+      "last_close": 12.5,
+      "change": 0.25,
+      "change_pct": 2.04
     },
     {
       "key": "POLICY_PE",
@@ -1945,7 +1945,7 @@
       "globeMode": "country",
       "globeCode": "PE",
       "globePair": [],
-      "last_date": "2026-12-15",
+      "last_date": "2026-12-18",
       "last_close": 4.5,
       "change": 0.0,
       "change_pct": 0.0
