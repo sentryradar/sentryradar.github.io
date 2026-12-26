@@ -13,6 +13,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -806,8 +807,59 @@ _BIS_CACHE: dict[str, list[tuple[str, float]]] = {}
 _BIS_FAILED: bool = False
 
 
+def _load_bis_bulk_zip(start_period: str) -> dict[str, dict[str, float]]:
+    """Download and parse the official BIS WS_CBPOL bulk daily CSV ZIP."""
+    url = "https://data.bis.org/static/bulk/WS_CBPOL_csv_col.zip"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; SentryRadarBot/1.0)",
+            "Accept": "application/zip, */*",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        raw: bytes = resp.read()
+    grouped: dict[str, dict[str, float]] = {}
+    with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+        csv_names = [n for n in zf.namelist() if n.lower().endswith(".csv")]
+        if not csv_names:
+            raise ValueError("No CSV found inside BIS bulk ZIP")
+        with zf.open(csv_names[0]) as fh:
+            reader = csv.reader(io.TextIOWrapper(fh, encoding="utf-8", errors="replace"))
+            header = next(reader, [])
+            freq_idx = header.index("FREQ") if "FREQ" in header else 0
+            area_idx = header.index("REF_AREA") if "REF_AREA" in header else 2
+            date_cols = [
+                (idx, col)
+                for idx, col in enumerate(header)
+                if len(col) == 10 and col[4] == "-" and col[7] == "-" and col >= start_period
+            ]
+            for row in reader:
+                if len(row) <= max(freq_idx, area_idx):
+                    continue
+                if row[freq_idx].strip().split(":")[0] != "D":
+                    continue
+                area = row[area_idx].strip().split(":")[0]
+                if not area:
+                    continue
+                area_map = grouped.setdefault(area, {})
+                for idx, dt_str in date_cols:
+                    if idx >= len(row):
+                        continue
+                    val_str = row[idx].strip()
+                    if not val_str:
+                        continue
+                    try:
+                        val = float(val_str)
+                        if math.isfinite(val):
+                            area_map[dt_str] = val
+                    except ValueError:
+                        continue
+    return grouped
+
+
 def _fetch_bis_policy_series(spec: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Fetch official central bank daily policy rates from BIS SDMX CSV API."""
+    """Fetch official central bank daily policy rates from BIS SDMX API or bulk ZIP."""
     global _BIS_FAILED  # noqa: PLW0603
     if _BIS_FAILED:
         raise RuntimeError("BIS API unavailable")
@@ -818,25 +870,29 @@ def _fetch_bis_policy_series(spec: dict[str, Any]) -> tuple[list[dict[str, Any]]
             f"D.KR+JP+CN+IN+HK+ID+MY+TH+PH+AU+NZ+US+CA+MX+XM+GB+CH+SE+NO+DK+PL+CZ+HU+RO+IS+RS+TR+RU+BR+CL+CO+PE"
             f"?startPeriod={start_period}&format=csv"
         )
+        grouped: dict[str, dict[str, float]] = {}
         try:
             text = fetch_text(url, timeout=25)
-        except Exception:
-            _BIS_FAILED = True
-            raise
-        reader = csv.DictReader(io.StringIO(text))
-        grouped: dict[str, dict[str, float]] = {}
-        for row in reader:
-            area = str(row.get("REF_AREA", "")).strip()
-            dt_str = str(row.get("TIME_PERIOD", "")).strip()
-            val_str = str(row.get("OBS_VALUE", "")).strip()
-            if not area or not dt_str or not val_str:
-                continue
+            reader = csv.DictReader(io.StringIO(text))
+            for row in reader:
+                area = str(row.get("REF_AREA", "")).strip()
+                dt_str = str(row.get("TIME_PERIOD", "")).strip()
+                val_str = str(row.get("OBS_VALUE", "")).strip()
+                if not area or not dt_str or not val_str:
+                    continue
+                try:
+                    val = float(val_str)
+                    if math.isfinite(val):
+                        grouped.setdefault(area, {})[dt_str[:10]] = val
+                except ValueError:
+                    continue
+        except Exception as exc:  # noqa: BLE001
+            print(f"[WARN] BIS SDMX API failed ({exc}); falling back to official bulk ZIP")
             try:
-                val = float(val_str)
-                if math.isfinite(val):
-                    grouped.setdefault(area, {})[dt_str[:10]] = val
-            except ValueError:
-                continue
+                grouped = _load_bis_bulk_zip(start_period)
+            except Exception:
+                _BIS_FAILED = True
+                raise
         for area, mp in grouped.items():
             _BIS_CACHE[area] = sorted(mp.items(), key=lambda x: x[0])
 
