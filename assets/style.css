@@ -1797,9 +1797,11 @@ tr:last-child td {
 }
 
 .flag-ico {
-  width: 15px;
-  height: 10px;
+  width: 16px;
+  height: 12px;
   border-radius: 2px;
+  object-fit: cover;
+  display: block;
   flex-shrink: 0;
   box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.14);
 }
@@ -1831,8 +1833,8 @@ tr:last-child td {
 }
 
 .index-stat-main .flag-ico {
-  width: 19px;
-  height: 13px;
+  width: 20px;
+  height: 15px;
   align-self: center;
 }
 

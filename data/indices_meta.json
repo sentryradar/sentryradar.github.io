@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T18:39:23Z",
+  "updated_at": "2026-12-26T18:40:59Z",
   "source": "Yahoo Finance · ECOS · MOF · ECB · BIS · FRED",
   "items": [
     {
@@ -712,8 +712,8 @@
       "globeCode": "TR",
       "globePair": [],
       "last_date": "2026-12-25",
-      "last_close": 11073.51,
-      "change": -20.89,
+      "last_close": 11073.5,
+      "change": -20.9,
       "change_pct": -0.19
     },
     {
@@ -1241,10 +1241,10 @@
         "US",
         "KR"
       ],
-      "last_date": "2026-12-25",
-      "last_close": 1332.86,
-      "change": -3.39,
-      "change_pct": -0.25
+      "last_date": "2026-12-26",
+      "last_close": 1332.78,
+      "change": -0.08,
+      "change_pct": -0.01
     },
     {
       "key": "FX_JPYKRW",
@@ -1361,10 +1361,10 @@
         "US",
         "CN"
       ],
-      "last_date": "2026-12-25",
+      "last_date": "2026-12-26",
       "last_close": 6.67,
-      "change": -0.04,
-      "change_pct": -0.6
+      "change": 0.0,
+      "change_pct": 0.0
     },
     {
       "key": "FX_EURUSD",
@@ -1418,7 +1418,7 @@
       "globeMode": "country",
       "globeCode": "KR",
       "globePair": [],
-      "last_date": "2026-12-07",
+      "last_date": "2026-12-25",
       "last_close": 3.25,
       "change": 0.0,
       "change_pct": 0.0
