@@ -24,10 +24,16 @@
     });
   }
 
+  function isRateDataset(dataset) {
+    return Boolean(
+      dataset && (dataset.category === "policy" || dataset.category === "bond" || dataset.category === "rate")
+    );
+  }
+
   function getDecimals(dataset) {
     if (!dataset) return 2;
     if (dataset.symbol === "EURUSD=X" || dataset.symbol === "GBPUSD=X") return 4;
-    if (dataset.chartType === "area" || dataset.category === "policy" || dataset.category === "bond" || dataset.category === "rate") return 2;
+    if (isRateDataset(dataset)) return 2;
     return 2;
   }
 
@@ -176,7 +182,7 @@
     const sign = isPos ? "+" : "";
     const deltaClass = isPos ? "delta--up" : "delta--down";
     const decimals = getDecimals(dataset);
-    const isRate = dataset.chartType === "area" || dataset.category === "policy" || dataset.category === "bond" || dataset.category === "rate";
+    const isRate = isRateDataset(dataset);
     const titleLabel = formatDisplayTitle(dataset);
 
     if (isRate) {
@@ -224,11 +230,17 @@
     }
 
     const decimals = getDecimals(dataset);
-    const isRate = dataset.chartType === "area" || dataset.category === "policy" || dataset.category === "bond" || dataset.category === "rate";
+    const isRate = isRateDataset(dataset);
+    const isArea = dataset.chartType === "area" || isRate;
     if (isRate) {
       tip.innerHTML =
         '<div class="chart-tooltip__date">기준일 ' + escapeHtml(bar.time) + '</div>' +
         '<div class="chart-tooltip__row"><span>금리</span><strong>' + formatNum(bar.close, 2) + '%</strong></div>';
+    } else if (isArea) {
+      const unitStr = dataset.unit ? " " + escapeHtml(dataset.unit) : "";
+      tip.innerHTML =
+        '<div class="chart-tooltip__date">기준일 ' + escapeHtml(bar.time) + '</div>' +
+        '<div class="chart-tooltip__row"><span>종가</span><strong>' + formatNum(bar.close, decimals) + unitStr + '</strong></div>';
     } else {
       const unitStr = dataset.unit ? " " + escapeHtml(dataset.unit) : "";
       tip.innerHTML =
@@ -502,15 +514,19 @@
       }
     }
 
-    const isArea = dataset.chartType === "area" || dataset.category === "policy" || dataset.category === "bond" || dataset.category === "rate";
+    const isRate = isRateDataset(dataset);
+    const isArea = dataset.chartType === "area" || isRate;
     activeSeriesKind = isArea ? "area" : "candlestick";
 
     if (isArea) {
+      const decimals = getDecimals(dataset);
       candleSeries.setData([]);
       candleSeries.applyOptions({ visible: false });
       areaSeries.applyOptions({
         visible: true,
-        priceFormat: { type: "custom", formatter: function (p) { return p.toFixed(2) + "%"; } }
+        priceFormat: isRate
+          ? { type: "custom", formatter: function (p) { return p.toFixed(2) + "%"; } }
+          : { type: "price", precision: decimals, minMove: Math.pow(10, -decimals) }
       });
       areaSeries.setData(activeBars.map(function (b) {
         return { time: b.time, value: b.close };
