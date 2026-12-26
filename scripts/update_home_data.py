@@ -9,6 +9,7 @@ import math
 import os
 import re
 import statistics
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -430,7 +431,7 @@ CURATED_BASELINES: list[dict[str, Any]] = [
 
 
 def fetch_text(url: str, timeout: int = 15) -> str:
-    """Fetch UTF-8 text from an HTTP endpoint."""
+    """Fetch HTTP text with UTF-8 to cp932 fallback and 1 transient retry."""
     req = urllib.request.Request(
         url,
         headers={
@@ -438,8 +439,31 @@ def fetch_text(url: str, timeout: int = 15) -> str:
             "Accept": "application/json, text/plain, */*",
         },
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8")
+    attempts = 1 if "stats.bis.org" in url else 2
+    last_exc: Exception | None = None
+    for attempt in range(attempts):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw: bytes = resp.read()
+            try:
+                return raw.decode("utf-8")
+            except UnicodeDecodeError:
+                return raw.decode("cp932", errors="replace")
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            if attempt + 1 < attempts and exc.code in (429, 500, 502, 503, 504):
+                time.sleep(2.0)
+                continue
+            raise
+        except urllib.error.URLError as exc:
+            last_exc = exc
+            if attempt + 1 < attempts:
+                time.sleep(2.0)
+                continue
+            raise
+    if last_exc is not None:
+        raise last_exc
+    raise RuntimeError(f"Failed to fetch {url}")
 
 
 def load_existing_json(path: Path, default: dict[str, Any]) -> dict[str, Any]:
@@ -671,7 +695,8 @@ def _load_mof_cache() -> dict[str, list[tuple[str, float]]]:
     for url in urls:
         try:
             text = fetch_text(url, timeout=20)
-        except Exception:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001
+            print(f"[WARN] MOF fetch failed for {url}: {exc}")
             continue
         reader = csv.reader(io.StringIO(text))
         col_map: dict[str, int] = {}
@@ -778,10 +803,14 @@ def _fetch_fred_series(spec: dict[str, Any]) -> tuple[list[dict[str, Any]], list
 
 
 _BIS_CACHE: dict[str, list[tuple[str, float]]] = {}
+_BIS_FAILED: bool = False
 
 
 def _fetch_bis_policy_series(spec: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Fetch official central bank daily policy rates from BIS SDMX CSV API."""
+    global _BIS_FAILED  # noqa: PLW0603
+    if _BIS_FAILED:
+        raise RuntimeError("BIS API unavailable")
     if not _BIS_CACHE:
         start_period = (datetime.now(timezone.utc) - timedelta(days=3650)).strftime("%Y-%m-%d")
         url = (
@@ -789,7 +818,11 @@ def _fetch_bis_policy_series(spec: dict[str, Any]) -> tuple[list[dict[str, Any]]
             f"D.KR+JP+CN+IN+HK+ID+MY+TH+PH+AU+NZ+US+CA+MX+XM+GB+CH+SE+NO+DK+PL+CZ+HU+RO+IS+RS+TR+RU+BR+CL+CO+PE"
             f"?startPeriod={start_period}&format=csv"
         )
-        text = fetch_text(url, timeout=25)
+        try:
+            text = fetch_text(url, timeout=25)
+        except Exception:
+            _BIS_FAILED = True
+            raise
         reader = csv.DictReader(io.StringIO(text))
         grouped: dict[str, dict[str, float]] = {}
         for row in reader:
@@ -817,6 +850,9 @@ def fetch_symbol_dataset(spec: dict[str, Any]) -> dict[str, Any]:
     monthly_bars: list[dict[str, Any]] = []
     if source == "yahoo":
         daily_bars = sanitize_ohlc_bars(_parse_chart_bars(spec, "1y", "1d")[-265:], spec)
+        if len(daily_bars) < 2:
+            time.sleep(2.0)
+            daily_bars = sanitize_ohlc_bars(_parse_chart_bars(spec, "1y", "1d")[-265:], spec)
         weekly_bars = sanitize_ohlc_bars(_parse_chart_bars(spec, "10y", "1wk"), spec)
         monthly_bars = sanitize_ohlc_bars(_parse_chart_bars(spec, "max", "1mo"), spec)
         if daily_bars and (not monthly_bars or daily_bars[-1]["time"] > monthly_bars[-1]["time"]):
