@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <!-- Google tag (GTM-P6SFV6WM) -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P6SFV6WM"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>404 — SENTRYRADAR</title>
+  <meta name="description" content="요청하신 페이지를 찾을 수 없습니다." />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=20261224" />
+  <link rel="stylesheet" href="/assets/style.css?v=20261226b" />
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem("sentryradar-theme");
+        if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-top">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/assets/brand-logo.png?v=20261224b" alt="" width="30" height="30" />
+        <span>SENTRYRADAR</span>
+      </a>
+      <button class="theme-switch" type="button" role="switch" aria-checked="false" data-theme-toggle aria-label="화면 테마 전환" title="다크 모드로 전환">
+        <span class="theme-switch__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"></path></svg>
+        </span>
+        <span class="theme-switch__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </span>
+        <span class="theme-switch__thumb" aria-hidden="true"></span>
+      </button>
+    </div>
+    <nav class="header-subnav" aria-label="주요 메뉴">
+      <div class="container header-subnav-inner">
+        <a class="subnav-link" href="/">홈</a>
+        <span class="subnav-sep" aria-hidden="true">|</span>
+        <a class="subnav-link" href="https://sentryradar.github.io/macro/">거시경제</a>
+        <span class="subnav-sep" aria-hidden="true">|</span>
+        <a class="subnav-link" href="https://sentryradar.github.io/semiconductors/">반도체</a>
+        <span class="subnav-sep" aria-hidden="true">|</span>
+        <a class="subnav-link" href="https://sentryradar.github.io/frontier-ai/">프론티어 AI</a>
+        <span class="subnav-sep" aria-hidden="true">|</span>
+        <a class="subnav-link" href="https://sentryradar.github.io/physical-ai/">피지컬 AI</a>
+        <span class="subnav-sep" aria-hidden="true">|</span>
+        <a class="subnav-link" href="https://sentryradar.github.io/healthcare-ai/">헬스케어 AI</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="container error-stage" aria-label="페이지를 찾을 수 없음">
+      <div class="error-card">
+        <div class="error-card-body">
+          <svg class="error-radar" viewBox="0 0 200 200" aria-hidden="true">
+            <defs>
+              <radialGradient id="radarBg" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="currentColor" stop-opacity="0.10" />
+                <stop offset="100%" stop-color="currentColor" stop-opacity="0.01" />
+              </radialGradient>
+              <linearGradient id="radarSweepGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#00d4aa" stop-opacity="0" />
+                <stop offset="100%" stop-color="#00d4aa" stop-opacity="0.45" />
+              </linearGradient>
+            </defs>
+            <g style="color: var(--radar-teal);">
+              <circle cx="100" cy="100" r="88" fill="url(#radarBg)" stroke="currentColor" stroke-opacity="0.34" stroke-width="1.6" />
+              <circle cx="100" cy="100" r="60" fill="none" stroke="currentColor" stroke-opacity="0.20" stroke-width="1.2" stroke-dasharray="3 4" />
+              <circle cx="100" cy="100" r="32" fill="none" stroke="currentColor" stroke-opacity="0.20" stroke-width="1.2" />
+              <line x1="12" y1="100" x2="188" y2="100" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.1" />
+              <line x1="100" y1="12" x2="100" y2="188" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.1" />
+              <g class="radar-sweep-group">
+                <path d="M100 100 L100 12 A88 88 0 0 1 162.2 37.8 Z" fill="url(#radarSweepGrad)" />
+                <line x1="100" y1="100" x2="162.2" y2="37.8" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.86" />
+              </g>
+            </g>
+          </svg>
+
+          <p class="error-code">404</p>
+          <p class="error-kicker">SIGNAL NOT FOUND</p>
+
+          <h1 class="error-title">요청하신 페이지를 찾을 수 없습니다</h1>
+          <p class="error-desc">
+            입력하신 주소가 변경되었거나 삭제된 경로입니다.<br />
+            주소를 다시 확인하시거나 아래 버튼으로 이동해 주세요.
+          </p>
+          <div class="error-actions">
+            <a class="error-btn error-btn--primary" href="/">홈으로 돌아가기</a>
+            <button class="error-btn error-btn--secondary" type="button" data-go-back>이전 페이지</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 SENTRYRADAR</span>
+      <div class="footer-links">
+        <a href="/about.html">운영 원칙</a>
+        <a href="/privacy.html">개인정보처리방침</a>
+      </div>
+    </div>
+    <div class="container footer-disclaimer">
+      <p class="footer-disclaimer__title">[면책 조항 및 투자 유의사항]</p>
+      <p>본 웹사이트(SENTRYRADAR)에서 제공하는 모든 거시경제·반도체·프론티어 AI·피지컬 AI·헬스케어 AI 브리핑, 글로벌 시장 지수·원자재·환율·금리 차트 및 데이터는 이용자의 정보 이해를 돕기 위한 단순 참고용 자료이며, 특정 금융투자상품의 매수·매도를 권유하거나 투자·법률·세무·의료 자문을 목적으로 하지 않습니다.</p>
+      <p>제공되는 시세·지표 데이터 및 원어 번역·요약 콘텐츠는 정보 제공처(Yahoo Finance, 한국은행 ECOS, 일본 재무성, ECB, BIS, FRED 및 각 공식·언론 출처)의 사정에 따라 지연, 누락 또는 오류가 발생할 수 있으며, 운영자는 정보의 정확성, 완전성, 최신성을 보장하지 않습니다. 본 사이트의 정보를 활용한 모든 투자 및 의사결정의 최종 판단과 그에 따른 손실 책임은 이용자 본인에게 있습니다.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/theme.js?v=20261225nav"></script>
+  <script>
+    (function () {
+      var backBtn = document.querySelector("[data-go-back]");
+      if (backBtn) {
+        backBtn.addEventListener("click", function () {
+          if (window.history.length > 1) window.history.back();
+          else window.location.href = "/";
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
