@@ -24,6 +24,87 @@ INDICES_DIR = DATA_DIR / "indices"
 INDICES_META_PATH = DATA_DIR / "indices_meta.json"
 CONFERENCES_PATH = DATA_DIR / "conferences.json"
 
+R2_NOT_FOUND_CODES = frozenset({"NoSuchKey", "404", "NotFound"})
+
+
+def _build_r2_client() -> tuple[Any, str] | tuple[None, str]:
+    """Create a Cloudflare R2 S3-compatible client when all R2_* env vars are set."""
+    account_id = os.environ.get("R2_ACCOUNT_ID", "").strip()
+    access_key = os.environ.get("R2_ACCESS_KEY_ID", "").strip()
+    secret_key = os.environ.get("R2_SECRET_ACCESS_KEY", "").strip()
+    bucket = os.environ.get("R2_BUCKET_NAME", "").strip()
+    if not (account_id and access_key and secret_key and bucket):
+        print("[R2] Env vars incomplete; running in local-only mode.", flush=True)
+        return None, ""
+    import boto3
+    from botocore.config import Config
+
+    client = boto3.client(
+        "s3",
+        endpoint_url=f"https://{account_id}.r2.cloudflarestorage.com",
+        aws_access_key_id=access_key,
+        aws_secret_access_key=secret_key,
+        region_name="auto",
+        config=Config(retries={"max_attempts": 3, "mode": "standard"}),
+    )
+    return client, bucket
+
+
+def _r2_load_json(client: Any, bucket: str, key: str) -> dict[str, Any] | None:
+    """Download and parse a JSON object from R2, returning None if absent."""
+    from botocore.exceptions import ClientError
+
+    try:
+        resp = client.get_object(Bucket=bucket, Key=key)
+        raw = resp["Body"].read().decode("utf-8")
+        parsed = json.loads(raw)
+        return parsed if isinstance(parsed, dict) else None
+    except ClientError as exc:
+        code = str(exc.response.get("Error", {}).get("Code", ""))
+        if code in R2_NOT_FOUND_CODES:
+            return None
+        print(f"[R2] WARN get_object({key}) failed ({code}): {exc}", flush=True)
+        return None
+    except Exception as exc:  # noqa: BLE001
+        print(f"[R2] WARN get_object({key}) failed: {exc}", flush=True)
+        return None
+
+
+def _r2_head_exists(client: Any, bucket: str, key: str) -> bool:
+    """Return True if an object already exists in R2."""
+    from botocore.exceptions import ClientError
+
+    try:
+        client.head_object(Bucket=bucket, Key=key)
+        return True
+    except ClientError as exc:
+        code = str(exc.response.get("Error", {}).get("Code", ""))
+        if code in R2_NOT_FOUND_CODES:
+            return False
+        raise
+
+
+def _r2_put_json(
+    client: Any,
+    bucket: str,
+    key: str,
+    payload: dict[str, Any],
+    cache_control: str = "public, max-age=300",
+    compact: bool = True,
+) -> None:
+    """Upload a JSON object to R2 with explicit content type and cache headers."""
+    if compact:
+        text = json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
+    else:
+        text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    client.put_object(
+        Bucket=bucket,
+        Key=key,
+        Body=text.encode("utf-8"),
+        ContentType="application/json; charset=utf-8",
+        CacheControl=cache_control,
+    )
+
 INDEX_SPECS: list[dict[str, Any]] = [
     # Equity (45, grouped by sector: 글로벌 / 아시아 / 오세아니아 / 미주 / 유럽)
     {"key": "GLOBAL_W1DOW", "category": "equity", "sector": "글로벌", "country": "", "name": "다우존스 글로벌", "symbol": "^W1DOW", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "free"},
@@ -1229,7 +1310,17 @@ def main() -> None:
     now_utc = datetime.now(timezone.utc)
     today_str = now_utc.strftime("%Y-%m-%d")
 
-    prev_meta = load_existing_json(INDICES_META_PATH, {"items": []})
+    r2_client, r2_bucket = _build_r2_client()
+    r2_uploaded = 0
+    r2_uploaded_keys: set[str] = set()
+
+    prev_meta = (
+        _r2_load_json(r2_client, r2_bucket, "home/indices_meta.json")
+        if r2_client
+        else None
+    )
+    if prev_meta is None:
+        prev_meta = load_existing_json(INDICES_META_PATH, {"items": []})
     prev_by_key = {
         str(item.get("key")): item
         for item in prev_meta.get("items", [])
@@ -1240,14 +1331,30 @@ def main() -> None:
     for spec in INDEX_SPECS:
         key = spec["key"]
         symbol_path = INDICES_DIR / f"{key}.json"
+        r2_key = f"home/indices/{key}.json"
         try:
             dataset = fetch_symbol_dataset(spec)
-            prev_dataset = load_existing_json(symbol_path, {}) if symbol_path.exists() else None
+            prev_dataset = (
+                _r2_load_json(r2_client, r2_bucket, r2_key) if r2_client else None
+            )
+            if prev_dataset is None and symbol_path.exists():
+                prev_dataset = load_existing_json(symbol_path, {})
             dataset = _merge_with_previous_dataset(dataset, prev_dataset, spec)
             symbol_path.write_text(
                 json.dumps(dataset, ensure_ascii=False, separators=(",", ":")) + "\n",
                 encoding="utf-8",
             )
+            if r2_client:
+                _r2_put_json(
+                    r2_client,
+                    r2_bucket,
+                    r2_key,
+                    dataset,
+                    cache_control="public, max-age=300",
+                    compact=True,
+                )
+                r2_uploaded += 1
+                r2_uploaded_keys.add(r2_key)
             meta_items.append(
                 {
                     "key": dataset["key"],
@@ -1275,36 +1382,89 @@ def main() -> None:
             print(f"[WARN] Failed to fetch {spec['symbol']}: {exc}")
             if key in prev_by_key:
                 meta_items.append(prev_by_key[key])
+            if (
+                r2_client
+                and symbol_path.exists()
+                and r2_key not in r2_uploaded_keys
+                and not _r2_head_exists(r2_client, r2_bucket, r2_key)
+            ):
+                fallback_payload = load_existing_json(symbol_path, {})
+                if fallback_payload:
+                    _r2_put_json(
+                        r2_client,
+                        r2_bucket,
+                        r2_key,
+                        fallback_payload,
+                        cache_control="public, max-age=300",
+                        compact=True,
+                    )
+                    r2_uploaded += 1
+                    r2_uploaded_keys.add(r2_key)
+                    print(f"[R2] Seeded missing fallback {r2_key}", flush=True)
 
     if meta_items:
+        meta_payload = {
+            "updated_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "source": "Yahoo Finance · ECOS · MOF · ECB · BIS · FRED",
+            "items": meta_items,
+        }
         INDICES_META_PATH.write_text(
-            json.dumps(
-                {
-                    "updated_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    "source": "Yahoo Finance · ECOS · MOF · ECB · BIS · FRED",
-                    "items": meta_items,
-                },
-                ensure_ascii=False,
-                indent=2,
-            )
-            + "\n",
+            json.dumps(meta_payload, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
+        if r2_client:
+            _r2_put_json(
+                r2_client,
+                r2_bucket,
+                "home/indices_meta.json",
+                meta_payload,
+                cache_control="public, max-age=300",
+                compact=True,
+            )
+            r2_uploaded += 1
 
     conferences = fetch_merged_conferences(today_str=today_str)
     if conferences:
+        conf_payload = {
+            "updated_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "source": "huggingface/ai-deadlines + official schedules",
+            "conferences": conferences,
+        }
         CONFERENCES_PATH.write_text(
-            json.dumps(
-                {
-                    "updated_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    "source": "huggingface/ai-deadlines + official schedules",
-                    "conferences": conferences,
-                },
-                ensure_ascii=False,
-                indent=2,
-            )
-            + "\n",
+            json.dumps(conf_payload, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
+        )
+        if r2_client:
+            _r2_put_json(
+                r2_client,
+                r2_bucket,
+                "home/conferences.json",
+                conf_payload,
+                cache_control="public, max-age=3600",
+                compact=True,
+            )
+            r2_uploaded += 1
+    elif (
+        r2_client
+        and CONFERENCES_PATH.exists()
+        and not _r2_head_exists(r2_client, r2_bucket, "home/conferences.json")
+    ):
+        fallback_conf = load_existing_json(CONFERENCES_PATH, {})
+        if fallback_conf:
+            _r2_put_json(
+                r2_client,
+                r2_bucket,
+                "home/conferences.json",
+                fallback_conf,
+                cache_control="public, max-age=3600",
+                compact=True,
+            )
+            r2_uploaded += 1
+
+    if r2_client:
+        print(
+            f"[R2] Uploaded {r2_uploaded} objects to s3://{r2_bucket}/home/",
+            flush=True,
         )
 
 
