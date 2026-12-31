@@ -1,4 +1,20 @@
 (function () {
+  const R2_DATA_BASE = "https://pub-070b72d9b3324f78a116f0cfb15f49d2.r2.dev/home";
+
+  function fetchJsonWithR2Fallback(relPath) {
+    return fetch(R2_DATA_BASE + "/" + relPath)
+      .then(function (resp) {
+        if (!resp.ok) throw new Error("R2 HTTP " + resp.status);
+        return resp.json();
+      })
+      .catch(function () {
+        return fetch("data/" + relPath).then(function (resp) {
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          return resp.json();
+        });
+      });
+  }
+
   let metaItems = [];
   const chartCache = {};
   let activeCat = "equity";
@@ -558,11 +574,7 @@
       return;
     }
 
-    fetch("data/indices/" + encodeURIComponent(key) + ".json")
-      .then(function (resp) {
-        if (!resp.ok) throw new Error("HTTP " + resp.status);
-        return resp.json();
-      })
+    fetchJsonWithR2Fallback("indices/" + encodeURIComponent(key) + ".json")
       .then(function (dataset) {
         chartCache[key] = dataset;
         if (activeKey === key) {
@@ -705,11 +717,7 @@
       });
     }
 
-    fetch("data/indices_meta.json")
-      .then(function (resp) {
-        if (!resp.ok) throw new Error("HTTP " + resp.status);
-        return resp.json();
-      })
+    fetchJsonWithR2Fallback("indices_meta.json")
       .then(function (data) {
         metaItems = Array.isArray(data.items) ? data.items : [];
         if (!metaItems.length) {

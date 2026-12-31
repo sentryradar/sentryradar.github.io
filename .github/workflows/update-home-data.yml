@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   update-data:
@@ -21,20 +21,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch latest 30-day OHLC and AI conferences
+      - name: Install boto3 for Cloudflare R2 upload
+        run: pip install --quiet boto3
+
+      - name: Fetch latest market OHLC, AI conferences, and upload to R2
         env:
           ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
         run: python scripts/update_home_data.py
-
-      - name: Commit and push updated data files
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/indices_meta.json data/indices data/conferences.json
-          if git diff --cached --quiet; then
-            echo "No data changes to commit."
-            exit 0
-          fi
-          git commit -m "[Update] Refresh daily index OHLC and AI conferences"
-          git push
