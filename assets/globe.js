@@ -204,7 +204,23 @@
     CO: { lat: 4.71, lon: -74.07, label: "보고타" },
     PE: { lat: -12.05, lon: -77.04, label: "리마" },
     CA: { lat: 45.42, lon: -75.70, label: "오타와" },
-    MX: { lat: 19.43, lon: -99.13, label: "멕시코시티" }
+    MX: { lat: 19.43, lon: -99.13, label: "멕시코시티" },
+    VN: { lat: 21.03, lon: 105.85, label: "하노이" },
+    BN: { lat: 4.90, lon: 114.94, label: "반다르스리브가완" },
+    PK: { lat: 33.68, lon: 73.05, label: "이슬라마바드" },
+    BD: { lat: 23.81, lon: 90.41, label: "다카" },
+    MN: { lat: 47.92, lon: 106.91, label: "울란바토르" },
+    KZ: { lat: 51.17, lon: 71.45, label: "아스타나" },
+    AR: { lat: -34.60, lon: -58.38, label: "부에노스아이레스" },
+    AE: { lat: 24.45, lon: 54.38, label: "아부다비" },
+    SA: { lat: 24.71, lon: 46.68, label: "리야드" },
+    QA: { lat: 25.29, lon: 51.53, label: "도하" },
+    KW: { lat: 29.38, lon: 47.98, label: "쿠웨이트시티" },
+    BH: { lat: 26.23, lon: 50.59, label: "마나마" },
+    JO: { lat: 31.95, lon: 35.93, label: "암만" },
+    IL: { lat: 31.77, lon: 35.21, label: "예루살렘" },
+    EG: { lat: 30.04, lon: 31.24, label: "카이로" },
+    ZA: { lat: -25.75, lon: 28.23, label: "프리토리아" }
   };
 
   const DEFAULT_LAT_RAD = 24 * (Math.PI / 180);
