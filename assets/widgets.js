@@ -328,6 +328,28 @@
     }
   }
 
+  function syncChartVisibleRange() {
+    if (!chart) return;
+    if (activeSeriesKind === "area" && activeBars.length >= 2) {
+      chart.timeScale().applyOptions({
+        fixLeftEdge: true,
+        fixRightEdge: true,
+        rightOffset: 0
+      });
+      chart.timeScale().setVisibleLogicalRange({
+        from: 0,
+        to: activeBars.length - 1
+      });
+    } else {
+      chart.timeScale().applyOptions({
+        fixLeftEdge: false,
+        fixRightEdge: false,
+        rightOffset: 0
+      });
+      chart.timeScale().fitContent();
+    }
+  }
+
   function renderChartFromDataset(dataset) {
     activeKey = dataset.key;
     activeBars = getRangeBars(dataset);
@@ -436,7 +458,7 @@
               width: container.clientWidth,
               height: container.clientHeight || 380
             });
-            chart.timeScale().fitContent();
+            syncChartVisibleRange();
             window.requestAnimationFrame(drawPeriodLines);
           }
         });
@@ -560,7 +582,7 @@
 
     chart.priceScale("right").applyOptions({ autoScale: true });
     chart.timeScale().resetTimeScale();
-    chart.timeScale().fitContent();
+    syncChartVisibleRange();
     window.requestAnimationFrame(drawPeriodLines);
   }
 
