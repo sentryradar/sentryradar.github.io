@@ -735,9 +735,10 @@ def _load_mof_cache() -> dict[str, list[tuple[str, float]]]:
 
 
 def _fetch_mof_series(spec: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Return daily and weekly bars for a Japan MOF JGB tenor."""
+    """Return daily and weekly bars (last 10 years, matching ECB/FRED/ECOS) for a Japan MOF JGB tenor."""
     cache = _load_mof_cache()
-    pts = cache.get(str(spec["symbol"]), [])
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=3650)).strftime("%Y-%m-%d")
+    pts = [(dt, val) for dt, val in cache.get(str(spec["symbol"]), []) if dt >= cutoff]
     return _series_to_bars(pts, spec)
 
 
