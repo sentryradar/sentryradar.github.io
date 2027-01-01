@@ -51,7 +51,9 @@
     if (
       dataset.symbol === "EURUSD=X" ||
       dataset.symbol === "GBPUSD=X" ||
-      dataset.symbol === "KRWUSD=X"
+      dataset.symbol === "KRWUSD=X" ||
+      dataset.symbol === "JPY=X" ||
+      dataset.symbol === "CNY=X"
     ) {
       return 4;
     }
