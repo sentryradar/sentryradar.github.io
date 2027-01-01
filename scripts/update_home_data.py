@@ -1096,8 +1096,6 @@ def fetch_symbol_dataset(spec: dict[str, Any]) -> dict[str, Any]:
             daily_bars = sanitize_ohlc_bars(_parse_chart_bars(spec, "1y", "1d")[-265:], spec)
         weekly_bars = sanitize_ohlc_bars(_parse_chart_bars(spec, "10y", "1wk"), spec)
         monthly_bars = sanitize_ohlc_bars(_parse_chart_bars(spec, "max", "1mo"), spec)
-        if daily_bars and (not monthly_bars or daily_bars[-1]["time"] > monthly_bars[-1]["time"]):
-            monthly_bars.append(daily_bars[-1])
     elif source == "ecos":
         try:
             daily_bars, weekly_bars = _fetch_ecos_series(spec)
@@ -1188,6 +1186,22 @@ def _merge_bar_series(
     return ordered
 
 
+def _replace_or_prepend_series(
+    prev_bars: list[dict[str, Any]],
+    new_bars: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Keep pre-window historical bars while replacing intra-window bars with fresh Yahoo series."""
+    if len(new_bars) < 10:
+        return _merge_bar_series(prev_bars, new_bars)
+    first_new_time = str(new_bars[0].get("time", ""))
+    older_bars = [
+        bar
+        for bar in prev_bars
+        if isinstance(bar, dict) and bar.get("time") and str(bar["time"]) < first_new_time
+    ]
+    return _merge_bar_series(older_bars, new_bars)
+
+
 def _merge_with_previous_dataset(
     dataset: dict[str, Any],
     prev_dataset: dict[str, Any] | None,
@@ -1234,14 +1248,24 @@ def _merge_with_previous_dataset(
         limit=265,
     )
     merged_daily = sanitize_ohlc_bars(merged_daily, spec)
-    merged_weekly = _merge_bar_series(
-        prev_weekly if isinstance(prev_weekly, list) else [],
-        dataset.get("weekly_bars", []),
-    )
-    merged_monthly = _merge_bar_series(
-        prev_monthly if isinstance(prev_monthly, list) else [],
-        dataset.get("monthly_bars", []),
-    )
+    if spec.get("source", "yahoo") == "yahoo":
+        merged_weekly = _replace_or_prepend_series(
+            prev_weekly if isinstance(prev_weekly, list) else [],
+            dataset.get("weekly_bars", []),
+        )
+        merged_monthly = _replace_or_prepend_series(
+            prev_monthly if isinstance(prev_monthly, list) else [],
+            dataset.get("monthly_bars", []),
+        )
+    else:
+        merged_weekly = _merge_bar_series(
+            prev_weekly if isinstance(prev_weekly, list) else [],
+            dataset.get("weekly_bars", []),
+        )
+        merged_monthly = _merge_bar_series(
+            prev_monthly if isinstance(prev_monthly, list) else [],
+            dataset.get("monthly_bars", []),
+        )
 
     updated = dict(dataset)
     updated["daily_bars"] = merged_daily
