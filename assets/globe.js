@@ -218,7 +218,7 @@
     KW: { lat: 29.38, lon: 47.98, label: "쿠웨이트시티" },
     BH: { lat: 26.23, lon: 50.59, label: "마나마" },
     JO: { lat: 31.95, lon: 35.93, label: "암만" },
-    IL: { lat: 31.77, lon: 35.21, label: "예루살렘" },
+    IL: { lat: 32.09, lon: 34.78, label: "텔아비브" },
     EG: { lat: 30.04, lon: 31.24, label: "카이로" },
     ZA: { lat: -25.75, lon: 28.23, label: "프리토리아" }
   };
