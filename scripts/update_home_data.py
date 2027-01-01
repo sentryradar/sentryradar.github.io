@@ -185,8 +185,8 @@ INDEX_SPECS: list[dict[str, Any]] = [
     # 달러 관련 (6)
     {"key": "FX_DXY", "category": "fx", "sector": "달러 관련", "country": "글로벌", "name": "달러 인덱스", "symbol": "DX-Y.NYB", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
     {"key": "FX_KRWUSD", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "1000원/달러", "symbol": "KRWUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "scale": 1000, "globeMode": "pair", "globePair": ["KR", "US"]},
-    {"key": "FX_USDJPY", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "엔/달러", "symbol": "JPY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["JP", "US"]},
-    {"key": "FX_USDCNY", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "위안/달러", "symbol": "CNY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["CN", "US"]},
+    {"key": "FX_USDJPY", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "달러/엔", "symbol": "JPY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["US", "JP"]},
+    {"key": "FX_USDCNY", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "달러/위안", "symbol": "CNY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["US", "CN"]},
     {"key": "FX_EURUSD", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "유로/달러", "symbol": "EURUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["EU", "US"]},
     {"key": "FX_GBPUSD", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "파운드/달러", "symbol": "GBPUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["GB", "US"]},
     # 한국 원 관련 (43): 주요(5) -> 핵심 교역·금융 -> 아시아·신흥·중동 -> 유럽·에너지·신흥 -> 기타 지역
