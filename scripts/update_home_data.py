@@ -749,6 +749,7 @@ def _parse_chart_bars(spec: dict[str, Any], range_arg: str, interval_arg: str) -
     for ts, o_val, h_val, l_val, c_val in zip(timestamps, opens, highs, lows, closes):
         if c_val is None:
             continue
+        dt_str = datetime.fromtimestamp(int(ts), tz=tz).strftime("%Y-%m-%d")
         if invert:
             c_raw = float(c_val)
             if c_raw <= 0.0:
@@ -763,19 +764,24 @@ def _parse_chart_bars(spec: dict[str, Any], range_arg: str, interval_arg: str) -
             h_f = max(o_f, h_cand, l_cand, c_f)
             l_f = min(o_f, h_cand, l_cand, c_f)
         else:
+            allow_non_pos = spec.get("key") == "CMD_WTI" and dt_str.startswith("2020-04")
             c_raw = float(c_val)
+            if c_raw <= 0.0 and not allow_non_pos:
+                continue
             eff_scale = (
                 scale
                 if (scale_if_below is None or c_raw < float(scale_if_below))
                 else 1.0
             )
+            o_raw = float(o_val) if o_val is not None and (allow_non_pos or float(o_val) > 0.0) else c_raw
+            h_raw_in = float(h_val) if h_val is not None and (allow_non_pos or float(h_val) > 0.0) else c_raw
+            l_raw_in = float(l_val) if l_val is not None and (allow_non_pos or float(l_val) > 0.0) else c_raw
             c_f = c_raw * eff_scale
-            o_f = (float(o_val) if o_val is not None else c_raw) * eff_scale
-            h_raw = (float(h_val) if h_val is not None else c_raw) * eff_scale
-            l_raw = (float(l_val) if l_val is not None else c_raw) * eff_scale
+            o_f = o_raw * eff_scale
+            h_raw = h_raw_in * eff_scale
+            l_raw = l_raw_in * eff_scale
             h_f = max(o_f, h_raw, l_raw, c_f)
             l_f = min(o_f, h_raw, l_raw, c_f)
-        dt_str = datetime.fromtimestamp(int(ts), tz=tz).strftime("%Y-%m-%d")
         dedup_bars[dt_str] = {
             "time": dt_str,
             "open": _round_val(o_f, spec),
@@ -1266,6 +1272,9 @@ def _merge_with_previous_dataset(
             prev_monthly if isinstance(prev_monthly, list) else [],
             dataset.get("monthly_bars", []),
         )
+
+    merged_weekly = sanitize_ohlc_bars(merged_weekly, spec)
+    merged_monthly = sanitize_ohlc_bars(merged_monthly, spec)
 
     updated = dict(dataset)
     updated["daily_bars"] = merged_daily
