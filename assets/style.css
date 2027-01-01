@@ -1838,6 +1838,58 @@ tr:last-child td {
   align-self: center;
 }
 
+.flag-pair-overlap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 24px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.flag-pair-overlap__left,
+.flag-pair-overlap__right {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  position: absolute;
+  top: 0;
+}
+
+.flag-pair-overlap__left {
+  left: 0;
+  z-index: 2;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.22);
+}
+
+.flag-pair-overlap__right {
+  left: 10px;
+  z-index: 1;
+  box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 2.2px rgba(15, 23, 42, 0.18);
+}
+
+.pill.is-active .flag-pair-overlap__right {
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+.index-stat-main .flag-pair-overlap {
+  width: 30px;
+  height: 18px;
+  align-self: center;
+}
+
+.index-stat-main .flag-pair-overlap__left,
+.index-stat-main .flag-pair-overlap__right {
+  width: 18px;
+  height: 18px;
+}
+
+.index-stat-main .flag-pair-overlap__right {
+  left: 12px;
+}
+
 @media (max-width: 960px) {
   .hero-stage--home {
     display: block;
