@@ -48,7 +48,8 @@
 
   function getDecimals(dataset) {
     if (!dataset) return 2;
-    if (dataset.symbol === "EURUSD=X" || dataset.symbol === "GBPUSD=X" || dataset.symbol === "IDRKRW=X") return 4;
+    if (dataset.symbol === "KRWUSD=X") return 6;
+    if (dataset.symbol === "EURUSD=X" || dataset.symbol === "GBPUSD=X") return 4;
     if (isRateDataset(dataset)) return 2;
     return 2;
   }
@@ -138,10 +139,12 @@
   }
 
   const SUPPORTED_FLAGS = new Set([
-    "at", "au", "be", "br", "ca", "ch", "cl", "cn", "co", "cz", "de", "dk",
-    "ee", "es", "eu", "fi", "fr", "gb", "gr", "hk", "hu", "id", "ie", "in",
-    "is", "it", "jp", "kr", "lt", "lv", "mx", "my", "nl", "no", "nz", "pe",
-    "ph", "pl", "pt", "ro", "rs", "ru", "se", "sg", "th", "tr", "tw", "us"
+    "ae", "ar", "at", "au", "bd", "be", "bh", "bn", "br", "ca", "ch", "cl",
+    "cn", "co", "cz", "de", "dk", "ee", "eg", "es", "eu", "fi", "fr", "gb",
+    "gr", "hk", "hu", "id", "ie", "il", "in", "is", "it", "jo", "jp", "kr",
+    "kw", "kz", "lt", "lv", "mn", "mx", "my", "nl", "no", "nz", "pe", "ph",
+    "pk", "pl", "pt", "qa", "ro", "rs", "ru", "sa", "se", "sg", "th", "tr",
+    "tw", "us", "vn", "za"
   ]);
 
   const COMMODITY_ICONS = {
@@ -177,6 +180,21 @@
     if (!item) return "";
     if (item.key === "GLOBAL_W1DOW") return '<span class="emoji-ico" aria-hidden="true">🌎</span>';
     if (item.category === "commodity") return COMMODITY_ICONS[item.key] || "";
+    if (item.category === "fx") {
+      if (item.globeMode === "pair" && Array.isArray(item.globePair) && item.globePair.length === 2) {
+        const left = String(item.globePair[0] || "").toLowerCase();
+        const right = String(item.globePair[1] || "").toLowerCase();
+        if (SUPPORTED_FLAGS.has(left) && SUPPORTED_FLAGS.has(right)) {
+          return '<span class="flag-pair-overlap" aria-hidden="true">' +
+            '<img class="flag-pair-overlap__left" src="assets/flags/' + left + '.svg" alt="" width="14" height="14" loading="lazy" decoding="async" />' +
+            '<img class="flag-pair-overlap__right" src="assets/flags/' + right + '.svg" alt="" width="14" height="14" loading="lazy" decoding="async" />' +
+          '</span>';
+        }
+      }
+      const fxCode = String(item.globeCode || "").toLowerCase();
+      if (!SUPPORTED_FLAGS.has(fxCode)) return "";
+      return '<img class="flag-ico" src="assets/flags/' + fxCode + '.svg" alt="" width="16" height="12" loading="lazy" decoding="async" />';
+    }
     if (item.category !== "equity" && item.category !== "policy" && item.category !== "bond") return "";
     const code = String(item.globeCode || "").toLowerCase();
     if (!SUPPORTED_FLAGS.has(code)) return "";

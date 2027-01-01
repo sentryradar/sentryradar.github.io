@@ -181,15 +181,16 @@ INDEX_SPECS: list[dict[str, Any]] = [
     {"key": "CMD_RICE", "category": "commodity", "sector": "농축산물", "country": "원자재", "name": "쌀", "symbol": "ZR=F", "source": "yahoo", "chartType": "candlestick", "unit": "USD/cwt", "globeMode": "free"},
     {"key": "CMD_LUMBER", "category": "commodity", "sector": "농축산물", "country": "원자재", "name": "목재", "symbol": "LBR=F", "source": "yahoo", "chartType": "candlestick", "unit": "USD/1k bf", "globeMode": "free"},
 
-    # FX (48 total: 5 달러 관련 + 43 한국 원 관련; non-Yahoo KRW pairs via official BOK ECOS 731Y001/D/*)
-    # 달러 관련 (5)
+    # FX (49 total: 6 달러 관련 + 43 한국 원 관련; non-Yahoo KRW pairs via official BOK ECOS 731Y001/D/*)
+    # 달러 관련 (6)
     {"key": "FX_DXY", "category": "fx", "sector": "달러 관련", "country": "글로벌", "name": "달러 인덱스", "symbol": "DX-Y.NYB", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
-    {"key": "FX_USDJPY", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "엔/달러", "symbol": "JPY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["US", "JP"]},
-    {"key": "FX_USDCNY", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "위안/달러", "symbol": "CNY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["US", "CN"]},
+    {"key": "FX_KRWUSD", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "원/달러", "symbol": "KRWUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["KR", "US"]},
+    {"key": "FX_USDJPY", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "엔/달러", "symbol": "JPY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["JP", "US"]},
+    {"key": "FX_USDCNY", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "위안/달러", "symbol": "CNY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["CN", "US"]},
     {"key": "FX_EURUSD", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "유로/달러", "symbol": "EURUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["EU", "US"]},
     {"key": "FX_GBPUSD", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "파운드/달러", "symbol": "GBPUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["GB", "US"]},
     # 한국 원 관련 (43): 주요(5) -> 핵심 교역·금융 -> 아시아·신흥·중동 -> 유럽·에너지·신흥 -> 기타 지역
-    {"key": "FX_USDKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "원/달러", "symbol": "KRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["US", "KR"]},
+    {"key": "FX_USDKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "달러/원", "symbol": "KRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["US", "KR"]},
     {"key": "FX_JPYKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "엔/원", "symbol": "JPYKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["JP", "KR"]},
     {"key": "FX_CNYKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "위안/원", "symbol": "731Y001/D/0000053", "source": "ecos", "chartType": "area", "unit": "", "globeMode": "pair", "globePair": ["CN", "KR"]},
     {"key": "FX_EURKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "유로/원", "symbol": "EURKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["EU", "KR"]},
@@ -200,11 +201,11 @@ INDEX_SPECS: list[dict[str, Any]] = [
     {"key": "FX_HKDKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "홍콩 달러/원", "symbol": "HKDKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["HK", "KR"]},
     {"key": "FX_TWDKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "대만 달러/원", "symbol": "TWDKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["TW", "KR"]},
     {"key": "FX_SGDKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "싱가포르 달러/원", "symbol": "SGDKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["SG", "KR"]},
-    {"key": "FX_VNDKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "베트남 동(100동)/원", "symbol": "731Y001/D/0000035", "source": "ecos", "chartType": "area", "unit": "", "globeMode": "pair", "globePair": ["VN", "KR"]},
+    {"key": "FX_VNDKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "베트남 100동/원", "symbol": "731Y001/D/0000035", "source": "ecos", "chartType": "area", "unit": "", "globeMode": "pair", "globePair": ["VN", "KR"]},
     {"key": "FX_NZDKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "뉴질랜드 달러/원", "symbol": "NZDKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["NZ", "KR"]},
     {"key": "FX_THBKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "태국 바트/원", "symbol": "THBKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["TH", "KR"]},
     {"key": "FX_INRKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "인도 루피/원", "symbol": "INRKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["IN", "KR"]},
-    {"key": "FX_IDRKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "인도네시아 루피아/원", "symbol": "IDRKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["ID", "KR"]},
+    {"key": "FX_IDRKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "인도네시아 100루피아/원", "symbol": "IDRKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "scale": 100, "globeMode": "pair", "globePair": ["ID", "KR"]},
     {"key": "FX_MYRKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "말레이시아 링깃/원", "symbol": "MYRKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["MY", "KR"]},
     {"key": "FX_PHPKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "필리핀 페소/원", "symbol": "731Y001/D/0000034", "source": "ecos", "chartType": "area", "unit": "", "globeMode": "pair", "globePair": ["PH", "KR"]},
     {"key": "FX_MXNKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "멕시코 페소/원", "symbol": "731Y001/D/0000040", "source": "ecos", "chartType": "area", "unit": "", "globeMode": "pair", "globePair": ["MX", "KR"]},
@@ -601,7 +602,9 @@ def load_existing_json(path: Path, default: dict[str, Any]) -> dict[str, Any]:
 
 def _round_val(val: float, spec: dict[str, Any]) -> float:
     """Round price/rate according to asset precision."""
-    if spec.get("symbol") in ("EURUSD=X", "GBPUSD=X", "IDRKRW=X"):
+    if spec.get("symbol") == "KRWUSD=X":
+        return round(float(val), 6)
+    if spec.get("symbol") in ("EURUSD=X", "GBPUSD=X"):
         return round(float(val), 4)
     if spec.get("category") in ("rate", "policy", "bond"):
         return round(float(val), 3)
@@ -741,14 +744,15 @@ def _parse_chart_bars(spec: dict[str, Any], range_arg: str, interval_arg: str) -
     lows = quote.get("low", [])
     closes = quote.get("close", [])
 
+    scale = float(spec.get("scale", 1.0))
     dedup_bars: dict[str, dict[str, Any]] = {}
     for ts, o_val, h_val, l_val, c_val in zip(timestamps, opens, highs, lows, closes):
         if c_val is None:
             continue
-        c_f = float(c_val)
-        o_f = float(o_val) if o_val is not None else c_f
-        h_raw = float(h_val) if h_val is not None else c_f
-        l_raw = float(l_val) if l_val is not None else c_f
+        c_f = float(c_val) * scale
+        o_f = (float(o_val) if o_val is not None else float(c_val)) * scale
+        h_raw = (float(h_val) if h_val is not None else float(c_val)) * scale
+        l_raw = (float(l_val) if l_val is not None else float(c_val)) * scale
         h_f = max(o_f, h_raw, l_raw, c_f)
         l_f = min(o_f, h_raw, l_raw, c_f)
         dt_str = datetime.fromtimestamp(int(ts), tz=tz).strftime("%Y-%m-%d")
@@ -1172,6 +1176,24 @@ def _merge_with_previous_dataset(
     """Preserve previously valid historical bars temporarily omitted by upstream APIs."""
     if not isinstance(prev_dataset, dict) or not prev_dataset:
         return dataset
+
+    # Discard unscaled historical series when a spec switches unit scale (e.g. IDR 1 -> 100).
+    if float(spec.get("scale", 1.0)) != 1.0:
+        prev_last = prev_dataset.get("last_close")
+        new_last = dataset.get("last_close")
+        if (
+            isinstance(prev_last, (int, float))
+            and isinstance(new_last, (int, float))
+            and prev_last > 0
+            and new_last > 0
+        ):
+            ratio = new_last / prev_last
+            if ratio > 10.0 or ratio < 0.1:
+                print(
+                    f"[SCALE] Resetting {spec['key']} history ({prev_last} -> {new_last})",
+                    flush=True,
+                )
+                return dataset
 
     prev_daily = prev_dataset.get("daily_bars")
     prev_weekly = prev_dataset.get("weekly_bars")
