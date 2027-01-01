@@ -48,8 +48,13 @@
 
   function getDecimals(dataset) {
     if (!dataset) return 2;
-    if (dataset.symbol === "KRWUSD=X") return 6;
-    if (dataset.symbol === "EURUSD=X" || dataset.symbol === "GBPUSD=X") return 4;
+    if (
+      dataset.symbol === "EURUSD=X" ||
+      dataset.symbol === "GBPUSD=X" ||
+      dataset.symbol === "KRWUSD=X"
+    ) {
+      return 4;
+    }
     if (isRateDataset(dataset)) return 2;
     return 2;
   }

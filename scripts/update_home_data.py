@@ -184,7 +184,7 @@ INDEX_SPECS: list[dict[str, Any]] = [
     # FX (49 total: 6 달러 관련 + 43 한국 원 관련; non-Yahoo KRW pairs via official BOK ECOS 731Y001/D/*)
     # 달러 관련 (6)
     {"key": "FX_DXY", "category": "fx", "sector": "달러 관련", "country": "글로벌", "name": "달러 인덱스", "symbol": "DX-Y.NYB", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
-    {"key": "FX_KRWUSD", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "원/달러", "symbol": "KRWUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["KR", "US"]},
+    {"key": "FX_KRWUSD", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "1000원/달러", "symbol": "KRWUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "scale": 1000, "globeMode": "pair", "globePair": ["KR", "US"]},
     {"key": "FX_USDJPY", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "엔/달러", "symbol": "JPY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["JP", "US"]},
     {"key": "FX_USDCNY", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "위안/달러", "symbol": "CNY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["CN", "US"]},
     {"key": "FX_EURUSD", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "유로/달러", "symbol": "EURUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["EU", "US"]},
@@ -602,9 +602,7 @@ def load_existing_json(path: Path, default: dict[str, Any]) -> dict[str, Any]:
 
 def _round_val(val: float, spec: dict[str, Any]) -> float:
     """Round price/rate according to asset precision."""
-    if spec.get("symbol") == "KRWUSD=X":
-        return round(float(val), 6)
-    if spec.get("symbol") in ("EURUSD=X", "GBPUSD=X"):
+    if spec.get("symbol") in ("EURUSD=X", "GBPUSD=X", "KRWUSD=X"):
         return round(float(val), 4)
     if spec.get("category") in ("rate", "policy", "bond"):
         return round(float(val), 3)
