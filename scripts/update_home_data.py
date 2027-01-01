@@ -205,7 +205,7 @@ INDEX_SPECS: list[dict[str, Any]] = [
     {"key": "FX_NZDKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "뉴질랜드 달러/원", "symbol": "NZDKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["NZ", "KR"]},
     {"key": "FX_THBKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "태국 바트/원", "symbol": "THBKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["TH", "KR"]},
     {"key": "FX_INRKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "인도 루피/원", "symbol": "INRKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["IN", "KR"]},
-    {"key": "FX_IDRKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "인도네시아 100루피아/원", "symbol": "IDRKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "scale": 100, "globeMode": "pair", "globePair": ["ID", "KR"]},
+    {"key": "FX_IDRKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "인도네시아 100루피아/원", "symbol": "IDRKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "scale": 100, "scale_if_below": 1.0, "globeMode": "pair", "globePair": ["ID", "KR"]},
     {"key": "FX_MYRKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "말레이시아 링깃/원", "symbol": "MYRKRW=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["MY", "KR"]},
     {"key": "FX_PHPKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "필리핀 페소/원", "symbol": "731Y001/D/0000034", "source": "ecos", "chartType": "area", "unit": "", "globeMode": "pair", "globePair": ["PH", "KR"]},
     {"key": "FX_MXNKRW", "category": "fx", "sector": "한국 원 관련", "country": "환율", "name": "멕시코 페소/원", "symbol": "731Y001/D/0000040", "source": "ecos", "chartType": "area", "unit": "", "globeMode": "pair", "globePair": ["MX", "KR"]},
@@ -743,6 +743,7 @@ def _parse_chart_bars(spec: dict[str, Any], range_arg: str, interval_arg: str) -
     closes = quote.get("close", [])
 
     scale = float(spec.get("scale", 1.0))
+    scale_if_below = spec.get("scale_if_below")
     invert = bool(spec.get("invert", False))
     dedup_bars: dict[str, dict[str, Any]] = {}
     for ts, o_val, h_val, l_val, c_val in zip(timestamps, opens, highs, lows, closes):
@@ -762,10 +763,16 @@ def _parse_chart_bars(spec: dict[str, Any], range_arg: str, interval_arg: str) -
             h_f = max(o_f, h_cand, l_cand, c_f)
             l_f = min(o_f, h_cand, l_cand, c_f)
         else:
-            c_f = float(c_val) * scale
-            o_f = (float(o_val) if o_val is not None else float(c_val)) * scale
-            h_raw = (float(h_val) if h_val is not None else float(c_val)) * scale
-            l_raw = (float(l_val) if l_val is not None else float(c_val)) * scale
+            c_raw = float(c_val)
+            eff_scale = (
+                scale
+                if (scale_if_below is None or c_raw < float(scale_if_below))
+                else 1.0
+            )
+            c_f = c_raw * eff_scale
+            o_f = (float(o_val) if o_val is not None else c_raw) * eff_scale
+            h_raw = (float(h_val) if h_val is not None else c_raw) * eff_scale
+            l_raw = (float(l_val) if l_val is not None else c_raw) * eff_scale
             h_f = max(o_f, h_raw, l_raw, c_f)
             l_f = min(o_f, h_raw, l_raw, c_f)
         dt_str = datetime.fromtimestamp(int(ts), tz=tz).strftime("%Y-%m-%d")
@@ -1194,19 +1201,28 @@ def _merge_with_previous_dataset(
     if float(spec.get("scale", 1.0)) != 1.0 or bool(spec.get("invert", False)):
         prev_last = prev_dataset.get("last_close")
         new_last = dataset.get("last_close")
-        if (
-            isinstance(prev_last, (int, float))
-            and isinstance(new_last, (int, float))
-            and prev_last > 0
-            and new_last > 0
-        ):
-            ratio = new_last / prev_last
-            if ratio > 10.0 or ratio < 0.1:
-                print(
-                    f"[SCALE] Resetting {spec['key']} history ({prev_last} -> {new_last})",
-                    flush=True,
-                )
-                return dataset
+        if isinstance(new_last, (int, float)) and new_last > 0:
+            if isinstance(prev_last, (int, float)) and prev_last > 0:
+                ratio = new_last / prev_last
+                if ratio > 10.0 or ratio < 0.1:
+                    print(
+                        f"[SCALE] Resetting {spec['key']} history ({prev_last} -> {new_last})",
+                        flush=True,
+                    )
+                    return dataset
+            for series_key in ("monthly_bars", "weekly_bars"):
+                prev_series = prev_dataset.get(series_key)
+                if not isinstance(prev_series, list):
+                    continue
+                for bar in prev_series:
+                    val = bar.get("close") if isinstance(bar, dict) else None
+                    if isinstance(val, (int, float)) and val > 0:
+                        if val > new_last * 10.0 or val < new_last * 0.1:
+                            print(
+                                f"[SCALE] Resetting {spec['key']} history (prev bar anomaly {val} vs {new_last})",
+                                flush=True,
+                            )
+                            return dataset
 
     prev_daily = prev_dataset.get("daily_bars")
     prev_weekly = prev_dataset.get("weekly_bars")
