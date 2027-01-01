@@ -185,8 +185,8 @@ INDEX_SPECS: list[dict[str, Any]] = [
     # 달러 관련 (6)
     {"key": "FX_DXY", "category": "fx", "sector": "달러 관련", "country": "글로벌", "name": "달러 인덱스", "symbol": "DX-Y.NYB", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "country", "globeCode": "US"},
     {"key": "FX_KRWUSD", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "1000원/달러", "symbol": "KRWUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "scale": 1000, "globeMode": "pair", "globePair": ["KR", "US"]},
-    {"key": "FX_USDJPY", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "달러/엔", "symbol": "JPY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["US", "JP"]},
-    {"key": "FX_USDCNY", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "달러/위안", "symbol": "CNY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["US", "CN"]},
+    {"key": "FX_USDJPY", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "100엔/달러", "symbol": "JPY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "scale": 100, "invert": True, "globeMode": "pair", "globePair": ["JP", "US"]},
+    {"key": "FX_USDCNY", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "위안/달러", "symbol": "CNY=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "invert": True, "globeMode": "pair", "globePair": ["CN", "US"]},
     {"key": "FX_EURUSD", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "유로/달러", "symbol": "EURUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["EU", "US"]},
     {"key": "FX_GBPUSD", "category": "fx", "sector": "달러 관련", "country": "환율", "name": "파운드/달러", "symbol": "GBPUSD=X", "source": "yahoo", "chartType": "candlestick", "unit": "", "globeMode": "pair", "globePair": ["GB", "US"]},
     # 한국 원 관련 (43): 주요(5) -> 핵심 교역·금융 -> 아시아·신흥·중동 -> 유럽·에너지·신흥 -> 기타 지역
@@ -602,7 +602,7 @@ def load_existing_json(path: Path, default: dict[str, Any]) -> dict[str, Any]:
 
 def _round_val(val: float, spec: dict[str, Any]) -> float:
     """Round price/rate according to asset precision."""
-    if spec.get("symbol") in ("EURUSD=X", "GBPUSD=X", "KRWUSD=X"):
+    if spec.get("symbol") in ("EURUSD=X", "GBPUSD=X", "KRWUSD=X", "JPY=X", "CNY=X"):
         return round(float(val), 4)
     if spec.get("category") in ("rate", "policy", "bond"):
         return round(float(val), 3)
@@ -743,16 +743,31 @@ def _parse_chart_bars(spec: dict[str, Any], range_arg: str, interval_arg: str) -
     closes = quote.get("close", [])
 
     scale = float(spec.get("scale", 1.0))
+    invert = bool(spec.get("invert", False))
     dedup_bars: dict[str, dict[str, Any]] = {}
     for ts, o_val, h_val, l_val, c_val in zip(timestamps, opens, highs, lows, closes):
         if c_val is None:
             continue
-        c_f = float(c_val) * scale
-        o_f = (float(o_val) if o_val is not None else float(c_val)) * scale
-        h_raw = (float(h_val) if h_val is not None else float(c_val)) * scale
-        l_raw = (float(l_val) if l_val is not None else float(c_val)) * scale
-        h_f = max(o_f, h_raw, l_raw, c_f)
-        l_f = min(o_f, h_raw, l_raw, c_f)
+        if invert:
+            c_raw = float(c_val)
+            if c_raw <= 0.0:
+                continue
+            o_raw = float(o_val) if o_val is not None and float(o_val) > 0.0 else c_raw
+            h_raw = float(h_val) if h_val is not None and float(h_val) > 0.0 else c_raw
+            l_raw = float(l_val) if l_val is not None and float(l_val) > 0.0 else c_raw
+            c_f = scale / c_raw
+            o_f = scale / o_raw
+            h_cand = scale / l_raw
+            l_cand = scale / h_raw
+            h_f = max(o_f, h_cand, l_cand, c_f)
+            l_f = min(o_f, h_cand, l_cand, c_f)
+        else:
+            c_f = float(c_val) * scale
+            o_f = (float(o_val) if o_val is not None else float(c_val)) * scale
+            h_raw = (float(h_val) if h_val is not None else float(c_val)) * scale
+            l_raw = (float(l_val) if l_val is not None else float(c_val)) * scale
+            h_f = max(o_f, h_raw, l_raw, c_f)
+            l_f = min(o_f, h_raw, l_raw, c_f)
         dt_str = datetime.fromtimestamp(int(ts), tz=tz).strftime("%Y-%m-%d")
         dedup_bars[dt_str] = {
             "time": dt_str,
@@ -1175,8 +1190,8 @@ def _merge_with_previous_dataset(
     if not isinstance(prev_dataset, dict) or not prev_dataset:
         return dataset
 
-    # Discard unscaled historical series when a spec switches unit scale (e.g. IDR 1 -> 100).
-    if float(spec.get("scale", 1.0)) != 1.0:
+    # Discard unscaled/uninverted historical series when a spec switches unit scale or inversion.
+    if float(spec.get("scale", 1.0)) != 1.0 or bool(spec.get("invert", False)):
         prev_last = prev_dataset.get("last_close")
         new_last = dataset.get("last_close")
         if (
